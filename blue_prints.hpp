@@ -9,6 +9,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 
+using std::cout;
 using std::string;
 using std::vector;
 
@@ -19,20 +20,21 @@ using std::vector;
 class Config
 {
 	public:
-		string				serverName = "default";
-		char				methods = 7;
+		Config();
+		string				serverName;
+		char				methods;
 		string				root;
-		size_t				bodySize = 1048576;
+		size_t				bodySize;
 		string				alias;
 		vector<int>			listen;
 		vector<string>		index;
-		bool				showDir = false;
-		bool				upload = false;
+		bool				showDir;
+		bool				upload;
 		string				uploadDir;
 		vector<string>		extention;
 		vector<string>		executable;
-		int					status = 200;
-		string				URL = "";
+		int					status;
+		string				URL;
 		vector<int>			errorCode;
 		vector<string>		errorPage;
 		int					logFile;
@@ -41,6 +43,7 @@ class Config
 class Location
 {
 	public:
+		Location();
 		string			wayPoint;
 		Config			conf;
 };
@@ -48,6 +51,7 @@ class Location
 class Server
 {
 	public:
+		Server();
 		Config				conf;
 		vector<Location>	locations;
 };
@@ -57,10 +61,10 @@ class WebServer
 	private:
 		vector<string>	serverNames;
 	public:
-		WebServer();
-		vector<int>		fdsSocket;
+		WebServer(std::ifstream &file);
 		vector<Server>	servers;
 		int				getIndexServer(string name); //*check if name included in serverNames
 };
+
 
 #endif
