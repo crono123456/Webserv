@@ -13,9 +13,11 @@ using std::cout;
 using std::string;
 using std::vector;
 
-#define GET 1
-#define POST 2
-#define DELETE 4
+typedef enum __method__{
+	GET = 1,
+	POST = 2,
+	DELETE = 4
+} method;
 
 class Config
 {
@@ -54,6 +56,18 @@ class Server
 		Server();
 		Config				conf;
 		vector<Location>	locations;
+};
+
+class HttpRequest
+{
+	public:
+		size_t	index;
+		method	request_method;
+		string	path;
+		int		status;
+		string	contentType;
+		string	contentSize;
+		string	body;
 };
 
 class WebServer
