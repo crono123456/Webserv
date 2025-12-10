@@ -75,7 +75,7 @@ class WebServer
 	private:
 		vector<string>	serverNames;
 	public:
-		WebServer(std::ifstream &file);
+		WebServer(string &configFile);
 		vector<Server>	servers;
 		int				getIndexServer(string name); //*check if name included in serverNames
 };
