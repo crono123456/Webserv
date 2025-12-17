@@ -1,0 +1,101 @@
+#ifndef __JSONVALUE_HPP__
+#define __JSONVALUE_HPP__
+
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <map>
+#include <exception>
+#include <algorithm>
+#include <cstring>
+#include <sstream>
+#include <cmath>
+#include <limits.h>
+
+using	std::string;
+using	std::map;
+using	std::pair;
+using	std::vector;
+using	std::ostream;
+using	std::exception;
+
+class	json;
+
+#define DATA_BUFFER_SIZE 48
+
+enum _type
+{
+	NONE,
+	BOOL,
+	LONG,
+	ULONG,
+	STRING,
+	JSON,
+	VECTOR
+};
+
+class JsonValue
+{
+	private:
+		
+		
+		class BadCastExeption : public exception
+		{
+			private:
+				string _message;
+			public:
+				BadCastExeption(enum _type a, enum _type b);
+				~BadCastExeption() throw();
+				const char	*what(void) const throw();
+		};
+		union __safeAlignementStorage__
+		{
+			char	buffer[DATA_BUFFER_SIZE];
+			long long	align;
+		};
+		
+		enum _type	_t;
+		union __safeAlignementStorage__ _val;
+		void	destroyResources();
+		void	setupData(const char data[DATA_BUFFER_SIZE]);
+	public:
+		JsonValue();
+		JsonValue(const JsonValue           &t);
+		JsonValue(const int               &val);
+		JsonValue(const unsigned int      &val);
+		JsonValue(const long              &val);
+		JsonValue(const unsigned long     &val);
+		JsonValue(const string            &val);
+		JsonValue(const json              &val);
+		JsonValue(const vector<JsonValue> &val);
+		~JsonValue();
+		JsonValue			&operator=(const JsonValue           &e);
+		JsonValue			&operator=(const int               &val);
+		JsonValue			&operator=(const unsigned int      &val);
+		JsonValue			&operator=(const long              &val);
+		JsonValue			&operator=(const unsigned long     &val);
+		JsonValue			&operator=(const string            &val);
+		JsonValue			&operator=(const json              &val);
+		JsonValue			&operator=(const vector<JsonValue> &val);
+		long				toLong() const;
+		unsigned long		toULong() const;
+		string				toPrintable() const;
+		string				toString() const;
+		json				toJson() const;
+		vector<JsonValue>	toVector() const;
+		bool	isNull() const;
+		bool	isLong() const;
+		bool	isULong() const;
+		bool	isString() const;
+		bool	isJson() const;
+		bool	isVector() const;
+		friend ostream	&operator<<(ostream &out,const JsonValue &t);
+		operator	bool() const;
+		operator	long() const;
+		operator	unsigned long() const;
+		operator	string() const;
+		operator	json() const;
+		operator	vector<JsonValue>() const;
+};
+
+#endif
