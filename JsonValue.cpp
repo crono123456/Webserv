@@ -24,7 +24,7 @@ static string	to_string(long value)
 	bool sign = value < 0;
 	if (value == 0)
 		return "0";
-	if (value == -LONG_MIN)
+	if (value == LONG_MIN)
 		return ("-9223372036854775808");
 	if (sign)
 		value = -value;
