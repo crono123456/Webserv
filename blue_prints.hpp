@@ -8,10 +8,9 @@
 #include <netinet/in.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include "Json.hpp"
 
 using std::cout;
-using std::string;
-using std::vector;
 
 typedef enum __method__{
 	GET = 1,
@@ -60,14 +59,7 @@ class Server
 
 class HttpRequest
 {
-	public:
-		size_t	index;
-		method	request_method;
-		string	path;
-		int		status;
-		string	contentType;
-		string	contentSize;
-		string	body;
+	
 };
 
 class WebServer
