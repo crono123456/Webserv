@@ -1,16 +1,20 @@
 #ifndef __BLUE_PRINT_HPP__
 #define __BLUE_PRINT_HPP__
 
-#include <iostream>
-#include <fstream>
-#include <vector>
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
+#include <stdlib.h>
+#include <string.h>
 #include <fcntl.h>
+#include <bitset>	//! optionally
 #include "Json.hpp"
 
 using std::cout;
+using std::endl;
+using std::cerr;
+
+#define LOG(x) cout << "<" << x << ">\n"
 
 typedef enum __method__{
 	GET = 1,
@@ -22,23 +26,25 @@ class Config
 {
 	public:
 		Config();
+		string	arrDirective[15];
 		string				serverName;
 		char				methods;
 		string				root;
 		size_t				bodySize;
-		string				alias;
-		vector<int>			listen;
+		vector<int>			IP;
+		vector<int>			PORT;
 		vector<string>		index;
 		bool				showDir;
 		bool				upload;
 		string				uploadDir;
-		vector<string>		extention;
-		vector<string>		executable;
+		map<string, string>	cgi;
 		int					status;
 		string				URL;
-		vector<int>			errorCode;
-		vector<string>		errorPage;
+		map<int, string>	errorPage;
 		int					logFile;
+		vector<Location>	locations;
+		int		fillDirective(int start, int end, string configFile);
+		int		parseListen(string str);
 };
 
 class Location
@@ -54,7 +60,6 @@ class Server
 	public:
 		Server();
 		Config				conf;
-		vector<Location>	locations;
 };
 
 class HttpRequest
@@ -72,5 +77,8 @@ class WebServer
 		int				getIndexServer(string name); //*check if name included in serverNames
 };
 
+void	splitWithSep(string str, vector<string>& values, string seperator);
+void	splitStr(string str, vector<string>& values);
+int		strIsDigit(string& str);
 
 #endif
