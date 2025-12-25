@@ -13,6 +13,7 @@
 using std::cout;
 using std::endl;
 using std::cerr;
+using std::runtime_error;
 
 #define LOG(x) cout << "<" << x << ">\n"
 
@@ -21,6 +22,21 @@ typedef enum __method__{
 	POST = 2,
 	DELETE = 4
 } method;
+
+typedef enum __directive__{
+	LISTEN,
+	ROOT,
+	INDEX,
+	METHOD,
+	SHOWDIR,
+	UPLOAD,
+	UPLOADDIR,
+	CGI,
+	CMBODYSIZE,
+	ERRORPAGE,
+	LOGFILE,
+	RETURN,
+} directive;
 
 class Location;
 
@@ -46,8 +62,8 @@ class Config
 		map<int, string>	errorPage;
 		int					logFile;
 		vector<Location>	locations;
-		int		fillDirective(int start, int end, string configFile);
-		int		parseListen(string str);
+		void	parseListen(string str);
+		void	fillDirective(int start, int end, string configFile);
 };
 
 class Location
@@ -75,9 +91,10 @@ class WebServer
 	private:
 		vector<string>	serverNames;
 	public:
-		WebServer(string &configFile);
+		WebServer();
 		vector<Server>	servers;
 		int				getIndexServer(string name); //*check if name included in serverNames
+		void			parseConfigFile(string& configFile);
 };
 
 void	splitWithSep(string str, vector<string>& values, string seperator);

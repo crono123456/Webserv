@@ -29,9 +29,11 @@ int	check_extention(string nameFile, string	extention)
 
 int main(int ac, char *av[])
 {
+	WebServer		web;
 	std::ifstream	readFile(av[1]);
 	string			configFile;
 	int				fd;
+
 	if (ac != 2)
 		return (std::cerr << "Should be: ./webserv [configuration file]\n", 1);
 	if (!check_extention(av[1], ".conf"))
@@ -52,7 +54,15 @@ int main(int ac, char *av[])
 	}
 	close(fd);
 	getline(readFile, configFile, '\0');
-	WebServer web(configFile);
+	try
+	{
+		web.parseConfigFile(configFile);
+	}
+	catch(const std::exception& e)
+	{
+		std::cerr << e.what() << '\n';
+		return 1;
+	}
 	readFile.close();
 	return 0;
 }

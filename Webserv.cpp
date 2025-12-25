@@ -1,6 +1,6 @@
 #include "blue_prints.hpp"
 
-static int	checkBlockServer(int &i, string configFile, vector<Server>& servers)
+static void	checkBlockServer(int &i, string configFile, vector<Server>& servers)
 {
 	int	o = 0;
 	int	c = 0;
@@ -10,7 +10,7 @@ static int	checkBlockServer(int &i, string configFile, vector<Server>& servers)
 	while (isspace(configFile[i]))
 		i++;
 	if (configFile[i] != '{')
-		return (cerr << "Must be '{'\n", 0);
+		throw runtime_error("Must be '{'");
 	if (configFile[i] == '{')
 		start = i;
 	while (configFile[i])
@@ -21,20 +21,18 @@ static int	checkBlockServer(int &i, string configFile, vector<Server>& servers)
 			c++;
 		if (o == c)
 		{
-			if (!servers[n].conf.fillDirective(start + 1, i-1, configFile))
-				return 0;
+			servers[n].conf.fillDirective(start + 1, i-1, configFile);
 			n++;
 			break;
 		}
 		i++;
 	}
 	if (o != c)
-		return (cerr << "Unexpected  '{}'\n", 0);
+		throw runtime_error("Unexpected  '{}'");
 	//cout << configFile[i] << endl;	//!
-	return 1;
 }
 
-static int	checkBlocks(string configFile, vector<Server>& servers)
+static void	checkBlocks(string configFile, vector<Server>& servers)
 {
 	int	    i = 0;
 	string	str;
@@ -48,38 +46,19 @@ static int	checkBlocks(string configFile, vector<Server>& servers)
 		if (configFile.substr(i, 6) == "server")
 		{
 			i += 6;
-			if (!checkBlockServer(i, configFile, servers))
-				return (0);
+			checkBlockServer(i, configFile, servers);
 		}
 		else
-			return (cerr << "Invalid Block\n", 0);
+			throw runtime_error("Invalid Block");
 		i++;
 	}
 	cout << "Good\n";	//!
-	return 1;
 }
 
+WebServer::WebServer() {}
 
-
-WebServer::WebServer(string &configFile)
+void	WebServer::parseConfigFile(string& configFile)
 {
-	size_t	findIndexServer;
-	size_t	i = 0;
-
 	servers.push_back(Server());
-	checkBlocks(configFile, servers);	//! if Fail return 0
-	findIndexServer = configFile.find("server");
-	//if (findIndexServer == -1UL)
-	//	cout << "Server Not Found\n";	//!	Print Error & Out
-	i += findIndexServer + 6;
-	//cout << "[" << configFile[i] << "]" << std::endl;
-
-	//while (configFile[i])
-	//{
-	//	if (isspace(configFile[i]))
-	//		i++;
-	//	if (configFile[i] == '{') { cout << "good\n"; break; }
-	//	else { cout << "\'{\'not found\n"; break; }
-	//	i++;
-	//}
+	checkBlocks(configFile, servers);
 }

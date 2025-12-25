@@ -1,17 +1,17 @@
 #include "blue_prints.hpp"
 
-static int	convToBytes(string str, size_t& bodySize)
+static void	convToBytes(string str, size_t& bodySize)
 {
 	int i = 0;
 	int	n = 1024;
 	if (!isdigit(str[i]))
-		return (cerr << "Invalid size of body\n", 0);
+		throw runtime_error("Invalid size of body\n");
 	while (str[i])
 	{
 		if (!isdigit(str[i]) && str[i + 1] == '\0')
 			break ;
 		else if (!isdigit(str[i]) && str[i + 1])
-			return (cerr << "Invalid size of body\n", 0);
+			throw runtime_error("Invalid size of body\n");
 		i++;
 	}
 	if (str[i] == 'K')
@@ -21,11 +21,10 @@ static int	convToBytes(string str, size_t& bodySize)
 	else if (str[i] == 'G')
 		bodySize = powf(n, 3) * atoi(str.c_str());
 	else
-		return (cerr << "Invalid character\n", 0);
-	return 1;
+		throw runtime_error("Invalid character\n");
 }
 
-static int	checkMethods(vector<string> &values, char& methods)
+static void	checkMethods(vector<string> &values, char& methods)
 {
 	size_t	i = 0;
 	char	m = 0;
@@ -38,14 +37,10 @@ static int	checkMethods(vector<string> &values, char& methods)
 		else if (values[i] == "DELETE")
 			m |= DELETE;
 		else
-		{
-			cerr << "Invalid Method: " << values[i] << endl;
-			return 0;
-		}
+			throw runtime_error(string("Invalid Method: ") + values[i]);
 		i++;
 	}
 	methods = m;
-	return 1;
 }
 
 static void fillArrayIndex(vector<string>& arr, vector<string>& values)
@@ -59,113 +54,110 @@ static void fillArrayIndex(vector<string>& arr, vector<string>& values)
 	}
 }
 
-int	applyDirective(int& num, Config& conf, vector<string> values)
+static void	checkPermission(vector<string>& values, bool& var)
 {
-	//LOG(name);
-	//{
-	//	size_t j = 0;
+	if (values.size() !=  1)
+		throw runtime_error("Error: Many values");
+	if (values[0] == "off")
+		var = false;
+	else if (values[0] == "on")
+		var = true;
+	else
+		throw runtime_error("Invalid value : " + values[0]);
+}
 
-	//	while (j < values.size())
-	//	{
-	//		LOG(values[j]);
-	//		j++;
-	//	}
-	//}
+static void	applyDirective(int& num, Config& conf, vector<string> values)
+{
+	int	nbr;
+
 	switch (num)
 	{
-		case 0:
+		case LISTEN:
 			if (values.size() !=  1)
-				return (cerr << "Error: Many values\n", 0);
-			if (!conf.parseListen(values[0]))
-				return 0;
+				throw runtime_error("Error: Many values");
+			conf.parseListen(values[0]);			
 			break;
-		case 1:
+		case ROOT:
 			if (values.size() !=  1)
-				return (cerr << "Error: Many values\n", 0);
+				throw runtime_error("Error: Many values");
 			conf.root = values[0];
 			break;
-		case 2:
+		case INDEX:
 			fillArrayIndex(conf.index, values);
 			break;
-		case 3:
+		case METHOD:
 			if (values.size() >  3)
-				return (cerr << "Error: Many values\n", 0);
-			if (!checkMethods(values, conf.methods))
-				return 0;
+				throw runtime_error("Error: Many values");
+			checkMethods(values, conf.methods);
 			break;
-		case 4:
-			if (values.size() !=  1)
-				return (cerr << "Error: Many values\n", 0);
-			if (values[0] == "off")
-				conf.showDir = false;
-			else if (values[0] == "on")
-				conf.showDir = true;
-			else
-				return (cerr << "Invalid value : " << values[0] << endl, 0);
+		case SHOWDIR:
+			checkPermission(values, conf.showDir);
 			break;
-		case 5:
-			if (values.size() !=  1)
-				return (cerr << "Error: Many values\n", 0);
-			if (values[0] == "off")
-				conf.upload = false;
-			else if (values[0] == "on")
-				conf.upload = true;
-			else
-				return (cerr << "Invalid value : " << values[0] << endl, 0);
+		case UPLOAD:
+			checkPermission(values, conf.upload);
 			break;
-		case 6:
+		case UPLOADDIR:
 			if (values.size() !=  1)
-				return (cerr << "Error: Many values\n", 0);
+				throw runtime_error("Error: Many values");
 			conf.uploadDir = values[0];
 			break;
-		case 7:
+		case CGI:
 			if (values.size() !=  2)
-				return (cerr << "Error: Many values\n", 0);
+				throw runtime_error("Error: Many values");
 			conf.cgi[values[0]] = values[1];
 			break;
-		case 8:
+		case CMBODYSIZE:
 			if (values.size() !=  1)
-				return (cerr << "Error: Many values\n", 0);
-			if (!convToBytes(values[0], conf.bodySize))
-				return 0;
+				throw runtime_error("Error: Many values");
+			convToBytes(values[0], conf.bodySize);
 			break;
 		case 9:
 			if (values.size() !=  2)
-				return (cerr << "Error: Many values\n", 0);
+				throw runtime_error("Error: Many values");
 			if (!strIsDigit(values[0]))
-				return (cerr << "Error: must be digit\n", 0);
-			conf.errorPage[atoi(values[0].c_str())] = values[1];
+				throw runtime_error("Error: must be digit");
+
+			nbr = atoi(values[0].c_str());
+			if (values[0].size() > 3 || nbr < 100 || nbr >= 600)
+				throw runtime_error("Error: must be between 100 and 599");
+			conf.errorPage[nbr] = values[1];
 			break;
 		case 10:
 			if (values.size() !=  1)
-				return (cerr << "Error: Many values\n", 0);
+				throw runtime_error("Error: Many values");
 			conf.logFile = open(values[0].c_str(), O_CREAT|O_WRONLY, 0644);
 			if (conf.logFile < 0)
-				return (std::cerr << "\"" << values[0] << "\" not found\n", 0);
+				throw runtime_error(values[0] + ": not found");
 			break;
 		case 11:
 			if (values.size() != 2)
-				return (cerr << "Error: Many values\n", 0);
-			conf.status = atoi(values[0].c_str());
+				throw runtime_error("Error: Many values");
+			if (!strIsDigit(values[0]))
+				throw runtime_error("Error: must be digit");
+			nbr = atoi(values[0].c_str());
+			if (values[0].size() > 3 || nbr < 100 || nbr >= 600)
+				throw runtime_error("Error: must be between 100 and 599");
+			conf.status = nbr;
 			conf.URL = values[1];
 	}
-	return 1;
 }
 
-
-int	checkNames(Config& conf, string& name, int& num)
+void	checkNames(Config& conf, string& name, int& num)
 {
 	int i = 0;
 	while (conf.arrDirective[i] != "")
 	{
 		if (conf.arrDirective[i] == name)
-			return (num = i, 1);
+		{
+			num = i;
+			return ;
+		}
 		i++;
 	}
-	return (cerr << name << ": Invalid directive\n", 0);
+	throw runtime_error(name + ": Invalid directive");
 }
 
-int	Config::fillDirective(int start, int end, string configFile)
+void	Config::fillDirective(int start, int end, string configFile)
 {
 	string	directive;
 	int		f;
@@ -199,17 +191,14 @@ int	Config::fillDirective(int start, int end, string configFile)
 			//locations.push_back(Location());
 			//locations[locations.size() - 1].wayPoint = values[0];
 		}
-		if (!checkNames(*this, name, num))
-			return (0);
+		checkNames(*this, name, num);
 		values.erase(values.begin());
 		if (values.size() == 0)
-			return (cerr << "Value of " << name << " is empty\n", 0);
-		if (!applyDirective(num, *this, values))
-			return (0);
+			throw runtime_error(string("Value of ") + name + " is empty");
+		applyDirective(num, *this, values);
 		start += f - start;
 	}
 	cout << "--------------------------------\n";
-	return 1;
 }
 
 Config::Config()
