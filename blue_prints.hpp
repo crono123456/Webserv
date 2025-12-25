@@ -22,10 +22,13 @@ typedef enum __method__{
 	DELETE = 4
 } method;
 
+class Location;
+
 class Config
 {
 	public:
 		Config();
+		~Config();
 		string	arrDirective[15];
 		string				serverName;
 		char				methods;

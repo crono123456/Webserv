@@ -2,18 +2,25 @@ NAME = webserv
 
 FLAG = -Wextra -Werror -Wall -std=c++98
 
-SRC = main.cpp
+SRC = \
+	main.cpp \
+	Webserv.cpp \
+	Config.cpp \
+	parseListen.cpp \
+	strIsDigit.cpp \
+	splitString.cpp \
+	Server.cpp
 
-#HDR = 
+HDR = blue_prints.hpp
 
 OBJ = $(SRC:.cpp=.o)
 
 all : $(NAME)
 
 $(NAME) : $(OBJ)
-	c++ $(FLAG) $< -o $@
+	c++ $(FLAG) $^ -o $@
 
-%.o : %.cpp
+%.o : %.cpp $(HDR)
 	c++ $(FLAG) -c $< -o $@
 
 clean:
