@@ -21,7 +21,7 @@ static void	checkBlockServer(int &i, string configFile, vector<Server>& servers)
 			c++;
 		if (o == c)
 		{
-			servers[n].conf.fillDirective(start + 1, i-1, configFile);
+			servers[n].conf.fillDirective(start + 1, i - 1, configFile, "server");
 			n++;
 			break;
 		}

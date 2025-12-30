@@ -9,7 +9,8 @@ SRC = \
 	parseListen.cpp \
 	strIsDigit.cpp \
 	splitString.cpp \
-	Server.cpp
+	checkSimilarity.cpp \
+	Location.cpp
 
 HDR = blue_prints.hpp
 

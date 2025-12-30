@@ -91,16 +91,17 @@ void	Config::parseListen(string str)
 		PORT.push_back(atoi(str.c_str()));
 	}
 
+	checkSimilarity(IP, PORT);
 
+	//{
+	//	size_t j = 0;
 
-	{
-		size_t j = 0;
+	//	while (j < IP.size())
+	//	{
+	//		LOG(IP[j]);
+	//		LOG(PORT[j]);
+	//		j++;
+	//	}
+	//}
 
-		while (j < IP.size())
-		{
-			LOG(IP[j]);
-			LOG(PORT[j]);
-			j++;
-		}
-	}
 }

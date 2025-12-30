@@ -66,7 +66,7 @@ static void	checkPermission(vector<string>& values, bool& var)
 		throw runtime_error("Invalid value : " + values[0]);
 }
 
-static void	applyDirective(int& num, Config& conf, vector<string> values)
+static void	applyDirective(int& num, Config& conf, vector<string> values, string &nameBlock)
 {
 	int	nbr;
 
@@ -83,6 +83,8 @@ static void	applyDirective(int& num, Config& conf, vector<string> values)
 			conf.root = values[0];
 			break;
 		case INDEX:
+			if (nameBlock == "location")
+				conf.index.clear();
 			fillArrayIndex(conf.index, values);
 			break;
 		case METHOD:
@@ -104,6 +106,8 @@ static void	applyDirective(int& num, Config& conf, vector<string> values)
 		case CGI:
 			if (values.size() !=  2)
 				throw runtime_error("Error: Many values");
+			if (nameBlock == "location")
+				conf.cgi.clear();
 			conf.cgi[values[0]] = values[1];
 			break;
 		case CMBODYSIZE:
@@ -111,25 +115,26 @@ static void	applyDirective(int& num, Config& conf, vector<string> values)
 				throw runtime_error("Error: Many values");
 			convToBytes(values[0], conf.bodySize);
 			break;
-		case 9:
+		case ERRORPAGE:
 			if (values.size() !=  2)
 				throw runtime_error("Error: Many values");
 			if (!strIsDigit(values[0]))
 				throw runtime_error("Error: must be digit");
-
 			nbr = atoi(values[0].c_str());
 			if (values[0].size() > 3 || nbr < 100 || nbr >= 600)
 				throw runtime_error("Error: must be between 100 and 599");
+			if (nameBlock == "location")
+				conf.errorPage.clear();
 			conf.errorPage[nbr] = values[1];
 			break;
-		case 10:
+		case LOGFILE:
 			if (values.size() !=  1)
 				throw runtime_error("Error: Many values");
 			conf.logFile = open(values[0].c_str(), O_CREAT|O_WRONLY, 0644);
-			if (conf.logFile < 0)
-				throw runtime_error(values[0] + ": not found");
+			//if (conf.logFile < 0)
+			//	throw runtime_error(values[0] + ": not found");
 			break;
-		case 11:
+		case RETURN:
 			if (values.size() != 2)
 				throw runtime_error("Error: Many values");
 			if (!strIsDigit(values[0]))
@@ -142,26 +147,71 @@ static void	applyDirective(int& num, Config& conf, vector<string> values)
 	}
 }
 
-void	checkNames(Config& conf, string& name, int& num)
+static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 {
 	int i = 0;
-	while (conf.arrDirective[i] != "")
+	while (i < NUM_ELEMENT)
 	{
 		if (conf.arrDirective[i] == name)
 		{
-			num = i;
+			if (!conf.numOfSim[i])
+			{
+				num = i;
+				conf.numOfSim[i]++;
+			}
+			else if (conf.numOfSim[i] == -1)
+				num = i;
+			else
+				throw runtime_error(name + ": SPAM");
 			return ;
 		}
 		i++;
 	}
-	throw runtime_error(name + ": Invalid directive");
+	throw runtime_error(name + ": Invalid directive in " + nameBlock + " block");
 }
 
-void	Config::fillDirective(int start, int end, string configFile)
+static void	initialArrDirective(string arrDirective[], string nameBlock)
+{
+	if (nameBlock == "server")
+		arrDirective[0]  = "listen";
+	else
+		arrDirective[0] = "";
+	arrDirective[1]  = "root";
+	arrDirective[2]  = "index";
+	arrDirective[3]  = "method";
+	arrDirective[4]  = "showdir";
+	arrDirective[5]  = "upload";
+	arrDirective[6]  = "uploaddir";
+	arrDirective[7]  = "cgi";
+	arrDirective[8]  = "client_max_body_size";
+	arrDirective[9]  = "error_page";
+	arrDirective[10] = "logfile";
+	arrDirective[11] = "return";
+}
+
+static void	initialNumOfSim(int numOfSim[])
+{
+	numOfSim[0]  = -1;
+	numOfSim[1]  = 0;
+	numOfSim[2]  = 0;
+	numOfSim[3]  = 0;
+	numOfSim[4]  = 0;
+	numOfSim[5]  = 0;
+	numOfSim[6]  = 0;
+	numOfSim[7]  = -1;
+	numOfSim[8]  = 0;
+	numOfSim[9]  = -1;
+	numOfSim[10] = 0;
+	numOfSim[11] = 0;
+}
+
+void	Config::fillDirective(int start, int end, string configFile, string nameBlock)
 {
 	string	directive;
 	int		f;
 
+	initialArrDirective(arrDirective, nameBlock);
+	initialNumOfSim(numOfSim);
 	while (isspace(configFile[start]))
 		start++;
 	while (start < end)
@@ -172,30 +222,27 @@ void	Config::fillDirective(int start, int end, string configFile)
 
 		while (isspace(configFile[start]))
 			start++;
+		if (start >= end)
+			break;
 		f = configFile.find('\n', start);
 		directive = configFile.substr(start, f - start);
 		//LOG(directive); //!
 		splitStr(directive, values);
 		name = values[0];
+		//@	Location Block-----------------------------|
 		if (name == "location")
 		{
-			{
-				size_t j = 0;
-
-				while (j < values.size())
-				{
-					LOG(values[j]);
-					j++;
-				}
-			}
-			//locations.push_back(Location());
-			//locations[locations.size() - 1].wayPoint = values[0];
+			locations.push_back(Location());
+			locations[locations.size() - 1].conf = *this;
+			locations[locations.size() - 1].parseLocationBlock(configFile, start, values);
+			continue;
 		}
-		checkNames(*this, name, num);
+		//@--------------------------------------------|
+		checkNames(*this, name, num, nameBlock);
 		values.erase(values.begin());
 		if (values.size() == 0)
 			throw runtime_error(string("Value of ") + name + " is empty");
-		applyDirective(num, *this, values);
+		applyDirective(num, *this, values, nameBlock);
 		start += f - start;
 	}
 	cout << "--------------------------------\n";
@@ -210,21 +257,45 @@ Config::Config()
 	upload = false;
 	status = 200;
 	logFile = -1;
+	//@		IP.push_back(0);
+	//@		PORT.push_back(80);
 
-	arrDirective[0]  = "listen";
-	arrDirective[1]  = "root";
-	arrDirective[2]  = "index";
-	arrDirective[3]  = "method";
-	arrDirective[4]  = "showdir";
-	arrDirective[5]  = "upload";
-	arrDirective[6]  = "uploaddir";
-	arrDirective[7]  = "cgi";
-	arrDirective[8]  = "client_max_body_size";
-	arrDirective[9]  = "error_page";
-	arrDirective[10] = "logfile";
-	arrDirective[11] = "return";
+	//arrDirective[0]  = "listen";
+	//arrDirective[1]  = "root";					//&
+	//arrDirective[2]  = "index";					//&
+	//arrDirective[3]  = "method";				//&
+	//arrDirective[4]  = "showdir";				//&
+	//arrDirective[5]  = "upload";				//&
+	//arrDirective[6]  = "uploaddir";				//&
+	//arrDirective[7]  = "cgi";			//@
+	//arrDirective[8]  = "client_max_body_size";	//&
+	//arrDirective[9]  = "error_page";	//@
+	//arrDirective[10] = "logfile";				//&
+	//arrDirective[11] = "return";				//&
+
+	
+	//numOfSim[0]  = -1;
+	//numOfSim[1]  = 0;
+	//numOfSim[2]  = 0;
+	//numOfSim[3]  = 0;
+	//numOfSim[4]  = 0;
+	//numOfSim[5]  = 0;
+	//numOfSim[6]  = 0;
+	//numOfSim[7]  = -1;
+	//numOfSim[8]  = 0;
+	//numOfSim[9]  = -1;
+	//numOfSim[10] = 0;
+	//numOfSim[11] = 0;
 }
 
+
+//Config::Config(const Config& obj) { *this = obj; }
+
+Config&	Config::operator=(const Config& obj)
+{
+	new (this) Config(obj);
+	return *this;
+}
 
 Config::~Config()
 {
