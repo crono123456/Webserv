@@ -5,7 +5,6 @@
 #include <netinet/in.h>
 #include <unistd.h>
 #include <stdlib.h>
-//#include <string.h>
 #include <fcntl.h>
 #include <bitset>	//! optionally
 #include "Json.hpp"
@@ -40,7 +39,7 @@ typedef enum __directive__{
 	RETURN,
 } directive;
 
-class Location;
+class Block;
 
 class Config
 {
@@ -66,26 +65,18 @@ class Config
 		string						URL;
 		map<int, string>			errorPage;
 		int							logFile;
-		vector<Location>			locations;
+		vector<Block>				locations;
 		void	parseListen(string str);
-		void	fillDirective(int start, int end, string configFile, string nameBlock);
+		void	fillDirective(int start, int end, string& configFile, string nameBlock, vector<Block>& servers);
 };
 
-class Location
+class Block
 {
 	public:
-		Location();
+		Block();
 		string			wayPoint;
 		Config			conf;
-		void			checkWayPoint(string& configFile, int& start, vector<string>& values);
-		void			parseLocationBlock(string& configFile, int& start, vector<string>& values);
-};
-
-class Server
-{
-	public:
-		//Server();
-		Config				conf;
+		void			parseBlock(string& configFile, int& start, vector<string>& values, vector<Block>& servers);
 };
 
 class HttpRequest
@@ -99,7 +90,7 @@ class WebServer
 		vector<string>	serverNames;
 	public:
 		WebServer();
-		vector<Server>	servers;
+		vector<Block>	servers;
 		int				getIndexServer(string name); //*check if name included in serverNames
 		void			parseConfigFile(string& configFile);
 };
@@ -107,8 +98,7 @@ class WebServer
 void	splitWithSep(string str, vector<string>& values, string seperator);
 void	splitStr(string str, vector<string>& values);
 int		strIsDigit(string& str);
-void	checkSimilarity(vector<string> v1, vector<string> v2);
-void	checkSimilarity(vector<int> v1, vector<string> v2);
 void	checkSimilarity(vector<int> v1, vector<int> v2);
+void	checkSimilarity(vector<Block>& blocks, string& wayPoint, string& nameBlock);
 
 #endif

@@ -172,7 +172,7 @@ static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 
 static void	initialArrDirective(string arrDirective[], string nameBlock)
 {
-	if (nameBlock == "server")
+	if (nameBlock != "location")
 		arrDirective[0]  = "listen";
 	else
 		arrDirective[0] = "";
@@ -205,7 +205,7 @@ static void	initialNumOfSim(int numOfSim[])
 	numOfSim[11] = 0;
 }
 
-void	Config::fillDirective(int start, int end, string configFile, string nameBlock)
+void	Config::fillDirective(int start, int end, string& configFile, string nameBlock, vector<Block>& servers)
 {
 	string	directive;
 	int		f;
@@ -229,15 +229,23 @@ void	Config::fillDirective(int start, int end, string configFile, string nameBlo
 		//LOG(directive); //!
 		splitStr(directive, values);
 		name = values[0];
-		//@	Location Block-----------------------------|
+		//@--Location Block-----------------------------@
 		if (name == "location")
 		{
-			locations.push_back(Location());
+			locations.push_back(Block());
 			locations[locations.size() - 1].conf = *this;
-			locations[locations.size() - 1].parseLocationBlock(configFile, start, values);
+			locations[locations.size() - 1].parseBlock(configFile, start, values, servers);
 			continue;
 		}
-		//@--------------------------------------------|
+		//#--Host Block---------------------------------#
+		else if (name == "host" && nameBlock == "server")
+		{
+			servers.push_back(Block());
+			servers[servers.size() - 1].parseBlock(configFile, start, values, servers);
+			continue;
+		}
+		else if (name == "host" && (nameBlock == "host" || nameBlock == "location"))
+			throw runtime_error("Error: Can not be host inside host or host inside location");
 		checkNames(*this, name, num, nameBlock);
 		values.erase(values.begin());
 		if (values.size() == 0)
@@ -245,7 +253,7 @@ void	Config::fillDirective(int start, int end, string configFile, string nameBlo
 		applyDirective(num, *this, values, nameBlock);
 		start += f - start;
 	}
-	cout << "--------------------------------\n";
+	cout << "\033[1;32m======================> \033[0m" << nameBlock << " ✅\n\033[0m";
 }
 
 Config::Config()
@@ -259,33 +267,6 @@ Config::Config()
 	logFile = -1;
 	//@		IP.push_back(0);
 	//@		PORT.push_back(80);
-
-	//arrDirective[0]  = "listen";
-	//arrDirective[1]  = "root";					//&
-	//arrDirective[2]  = "index";					//&
-	//arrDirective[3]  = "method";				//&
-	//arrDirective[4]  = "showdir";				//&
-	//arrDirective[5]  = "upload";				//&
-	//arrDirective[6]  = "uploaddir";				//&
-	//arrDirective[7]  = "cgi";			//@
-	//arrDirective[8]  = "client_max_body_size";	//&
-	//arrDirective[9]  = "error_page";	//@
-	//arrDirective[10] = "logfile";				//&
-	//arrDirective[11] = "return";				//&
-
-	
-	//numOfSim[0]  = -1;
-	//numOfSim[1]  = 0;
-	//numOfSim[2]  = 0;
-	//numOfSim[3]  = 0;
-	//numOfSim[4]  = 0;
-	//numOfSim[5]  = 0;
-	//numOfSim[6]  = 0;
-	//numOfSim[7]  = -1;
-	//numOfSim[8]  = 0;
-	//numOfSim[9]  = -1;
-	//numOfSim[10] = 0;
-	//numOfSim[11] = 0;
 }
 
 

@@ -10,7 +10,7 @@ SRC = \
 	strIsDigit.cpp \
 	splitString.cpp \
 	checkSimilarity.cpp \
-	Location.cpp
+	Block.cpp
 
 HDR = blue_prints.hpp
 

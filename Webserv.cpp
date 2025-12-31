@@ -1,11 +1,10 @@
 #include "blue_prints.hpp"
 
-static void	checkBlockServer(int &i, string configFile, vector<Server>& servers)
+static void	checkBlockServer(int i, string configFile)
 {
 	int	o = 0;
 	int	c = 0;
 	int	start = 0;
-	int	n = 0;
 
 	while (isspace(configFile[i]))
 		i++;
@@ -20,22 +19,18 @@ static void	checkBlockServer(int &i, string configFile, vector<Server>& servers)
 		else if (configFile[i] == '}')
 			c++;
 		if (o == c)
-		{
-			servers[n].conf.fillDirective(start + 1, i - 1, configFile, "server");
-			n++;
-			break;
-		}
+			return ;
 		i++;
 	}
 	if (o != c)
 		throw runtime_error("Unexpected  '{}'");
-	//cout << configFile[i] << endl;	//!
 }
 
-static void	checkBlocks(string configFile, vector<Server>& servers)
+static void	checkBlocks(string configFile, vector<Block>& servers)
 {
-	int	    i = 0;
-	string	str;
+	vector<string>	values;
+	int				i = 0;
+	int				n = 0;
 
 	while (configFile[i])
 	{
@@ -43,22 +38,32 @@ static void	checkBlocks(string configFile, vector<Server>& servers)
 			i++;
 		if (!configFile[i])
 			break;
-		if (configFile.substr(i, 6) == "server")
+		if (!n && configFile.substr(i, 6) == "server")
 		{
-			i += 6;
-			checkBlockServer(i, configFile, servers);
+			checkBlockServer(i + 6, configFile);
+			servers[servers.size() - 1].parseBlock(configFile, i, values, servers);
+			n = 1;
 		}
 		else
 			throw runtime_error("Invalid Block");
 		i++;
 	}
-	cout << "Good\n";	//!
 }
 
 WebServer::WebServer() {}
 
 void	WebServer::parseConfigFile(string& configFile)
 {
-	servers.push_back(Server());
+	servers.push_back(Block());
 	checkBlocks(configFile, servers);
+	//{
+	//	size_t j = 0;
+	//	cout << "size of servers: " << servers.size() << endl;
+	//	while (j < servers.size())
+	//	{
+	//		LOG(servers[j].wayPoint);
+	//		j++;
+	//	}
+	//}
+
 }
