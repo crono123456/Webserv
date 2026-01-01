@@ -12,7 +12,7 @@ void	Block::parseBlock(string& configFile, int& start, vector<string>& values, v
 	if (values[0] != "server")
 	{
 		if (values.size() != 2)
-			throw runtime_error("Error: Must be " + values[0] + " one way point");
+			throw runtime_error("Must be " + values[0] + " one way point");
 		this->wayPoint = values[1];
 		if (values[0] == "host")
 			checkSimilarity(servers, this->wayPoint, values[0]);

@@ -60,7 +60,7 @@ int main(int ac, char *av[])
 	}
 	catch(const std::exception& e)
 	{
-		std::cerr << e.what() << '\n';
+		std::cerr << "\033[1;31mError➜\t\033[0m" << e.what() << "\n";
 		return 1;
 	}
 	readFile.close();

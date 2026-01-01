@@ -11,7 +11,7 @@ void	checkSimilarity(vector<Block>& blocks, string& wayPoint, string& nameBlock)
 	while (i < blocks.size() - 1)
 	{
 		if (wayPoint == blocks[i].wayPoint)
-			throw runtime_error("Error: There are similarities");
+			throw runtime_error("There are similarities");
 		i++;
 	}
 }
@@ -31,7 +31,7 @@ void	checkSimilarity(vector<int> v1, vector<int> v2)
 		while (i < v1.size())
 		{
 			if ((v1[j] == v1[i]) && (v2[j] == v2[i]))
-				throw runtime_error("Error: There are similarities");
+				throw runtime_error("There are similarities");
 			i++;
 		}
 		j++;

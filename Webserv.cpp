@@ -42,6 +42,11 @@ static void	checkBlocks(string configFile, vector<Block>& servers)
 		{
 			checkBlockServer(i + 6, configFile);
 			servers[servers.size() - 1].parseBlock(configFile, i, values, servers);
+			if (servers[0].conf.IP.size() > 1 && servers[0].conf.IP[0] == 0 && servers[0].conf.PORT[0] == 80)
+			{
+				servers[0].conf.IP.erase(servers[0].conf.IP.begin());
+				servers[0].conf.PORT.erase(servers[0].conf.PORT.begin());
+			}
 			n = 1;
 		}
 		else
@@ -57,11 +62,13 @@ void	WebServer::parseConfigFile(string& configFile)
 	servers.push_back(Block());
 	checkBlocks(configFile, servers);
 	//{
-	//	size_t j = 0;
-	//	cout << "size of servers: " << servers.size() << endl;
-	//	while (j < servers.size())
+	//	size_t j;
+
+	//	cout << "size of listens: " << servers[0].conf.IP.size()<< endl;
+	//	j = 0;
+	//	while (j < servers[0].conf.IP.size())
 	//	{
-	//		LOG(servers[j].wayPoint);
+	//		cout << servers[0].conf.IP[j] << " " << servers[0].conf.PORT[j] << endl;
 	//		j++;
 	//	}
 	//}

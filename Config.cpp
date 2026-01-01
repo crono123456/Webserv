@@ -57,7 +57,7 @@ static void fillArrayIndex(vector<string>& arr, vector<string>& values)
 static void	checkPermission(vector<string>& values, bool& var)
 {
 	if (values.size() !=  1)
-		throw runtime_error("Error: Many values");
+		throw runtime_error("Many values");
 	if (values[0] == "off")
 		var = false;
 	else if (values[0] == "on")
@@ -74,12 +74,12 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 	{
 		case LISTEN:
 			if (values.size() !=  1)
-				throw runtime_error("Error: Many values");
+				throw runtime_error("Many values");
 			conf.parseListen(values[0]);			
 			break;
 		case ROOT:
 			if (values.size() !=  1)
-				throw runtime_error("Error: Many values");
+				throw runtime_error("Many values");
 			conf.root = values[0];
 			break;
 		case INDEX:
@@ -89,7 +89,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			break;
 		case METHOD:
 			if (values.size() >  3)
-				throw runtime_error("Error: Many values");
+				throw runtime_error("Many values");
 			checkMethods(values, conf.methods);
 			break;
 		case SHOWDIR:
@@ -100,48 +100,48 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			break;
 		case UPLOADDIR:
 			if (values.size() !=  1)
-				throw runtime_error("Error: Many values");
+				throw runtime_error("Many values");
 			conf.uploadDir = values[0];
 			break;
 		case CGI:
 			if (values.size() !=  2)
-				throw runtime_error("Error: Many values");
+				throw runtime_error("Many values");
 			if (nameBlock == "location")
 				conf.cgi.clear();
 			conf.cgi[values[0]] = values[1];
 			break;
 		case CMBODYSIZE:
 			if (values.size() !=  1)
-				throw runtime_error("Error: Many values");
+				throw runtime_error("Many values");
 			convToBytes(values[0], conf.bodySize);
 			break;
 		case ERRORPAGE:
 			if (values.size() !=  2)
-				throw runtime_error("Error: Many values");
+				throw runtime_error("Many values");
 			if (!strIsDigit(values[0]))
-				throw runtime_error("Error: must be digit");
+				throw runtime_error("must be digit");
 			nbr = atoi(values[0].c_str());
 			if (values[0].size() > 3 || nbr < 100 || nbr >= 600)
-				throw runtime_error("Error: must be between 100 and 599");
+				throw runtime_error("must be between 100 and 599");
 			if (nameBlock == "location")
 				conf.errorPage.clear();
 			conf.errorPage[nbr] = values[1];
 			break;
 		case LOGFILE:
 			if (values.size() !=  1)
-				throw runtime_error("Error: Many values");
+				throw runtime_error("Many values");
 			conf.logFile = open(values[0].c_str(), O_CREAT|O_WRONLY, 0644);
 			//if (conf.logFile < 0)
 			//	throw runtime_error(values[0] + ": not found");
 			break;
 		case RETURN:
 			if (values.size() != 2)
-				throw runtime_error("Error: Many values");
+				throw runtime_error("Many values");
 			if (!strIsDigit(values[0]))
-				throw runtime_error("Error: must be digit");
+				throw runtime_error("must be digit");
 			nbr = atoi(values[0].c_str());
 			if (values[0].size() > 3 || nbr < 100 || nbr >= 600)
-				throw runtime_error("Error: must be between 100 and 599");
+				throw runtime_error("must be between 100 and 599");
 			conf.status = nbr;
 			conf.URL = values[1];
 	}
@@ -167,7 +167,7 @@ static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 		}
 		i++;
 	}
-	throw runtime_error(name + ": Invalid directive in " + nameBlock + " block");
+	throw runtime_error("Invalid directive in " + nameBlock + " block");
 }
 
 static void	initialArrDirective(string arrDirective[], string nameBlock)
@@ -229,8 +229,10 @@ void	Config::fillDirective(int start, int end, string& configFile, string nameBl
 		//LOG(directive); //!
 		splitStr(directive, values);
 		name = values[0];
+		if ((name == "location" && nameBlock == name) || (name == "host" && nameBlock != "server"))
+			throw runtime_error("Can not be " + name + " inside " + nameBlock);
 		//@--Location Block-----------------------------@
-		if (name == "location")
+		else if (name == "location")
 		{
 			locations.push_back(Block());
 			locations[locations.size() - 1].conf = *this;
@@ -244,8 +246,6 @@ void	Config::fillDirective(int start, int end, string& configFile, string nameBl
 			servers[servers.size() - 1].parseBlock(configFile, start, values, servers);
 			continue;
 		}
-		else if (name == "host" && (nameBlock == "host" || nameBlock == "location"))
-			throw runtime_error("Error: Can not be host inside host or host inside location");
 		checkNames(*this, name, num, nameBlock);
 		values.erase(values.begin());
 		if (values.size() == 0)
@@ -253,7 +253,10 @@ void	Config::fillDirective(int start, int end, string& configFile, string nameBl
 		applyDirective(num, *this, values, nameBlock);
 		start += f - start;
 	}
-	cout << "\033[1;32m======================> \033[0m" << nameBlock << " ✅\n\033[0m";
+	//&--Valid Block------------------------------------&
+	nameBlock[0] = toupper(nameBlock[0]);
+	cout << "\033[1m" <<  nameBlock <<  ":\033[0;32m OK\n\033[0m";
+	usleep(500000);	//?	comment this if u don't want it
 }
 
 Config::Config()
@@ -265,8 +268,8 @@ Config::Config()
 	upload = false;
 	status = 200;
 	logFile = -1;
-	//@		IP.push_back(0);
-	//@		PORT.push_back(80);
+	IP.push_back(0);
+	PORT.push_back(80);
 }
 
 

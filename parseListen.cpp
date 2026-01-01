@@ -24,7 +24,7 @@ static void checkNumValid(vector<string>& ip)
 	while (i < ip.size())
 	{
 		if (ip[i].size() > 3 || atoi(ip[i].c_str()) > 255)
-			throw runtime_error("Error: must be less than 256");
+			throw runtime_error("must be less than 256");
 		i++;
 	}
 }
@@ -39,7 +39,7 @@ void	partIP(string str, vector<int>& IP, vector<int>& PORT, int p)
 
 	splitWithSep(str, listen, ":");
 	if (p && listen.size() != 2)
-		throw runtime_error("Error: must be IP and PORT");
+		throw runtime_error("must be IP and PORT");
 	i = 0;
 	while (listen[0][i])
 	{
@@ -63,7 +63,7 @@ void	partIP(string str, vector<int>& IP, vector<int>& PORT, int p)
 		if (!strIsDigit(listen[1]))
 			throw runtime_error("Invalid PORT: must be digit");
 		if (listen[1].size() > 5 || atoi(listen[1].c_str()) > 65535)
-			throw runtime_error("Error: must be less than 65536");
+			throw runtime_error("must be less than 65536");
 		PORT.push_back(atoi(listen[1].c_str()));
 	}
 	else
