@@ -40,13 +40,16 @@ static void	checkBlocks(string configFile, vector<Block>& servers)
 			break;
 		if (!n && configFile.substr(i, 6) == "server")
 		{
+			Block	serverBlock;
+
 			checkBlockServer(i + 6, configFile);
-			servers[servers.size() - 1].parseBlock(configFile, i, values, servers);
-			if (servers[0].conf.IP.size() > 1 && servers[0].conf.IP[0] == 0 && servers[0].conf.PORT[0] == 80)
+			serverBlock.parseBlock(configFile, i, values, servers);
+			if (!serverBlock.conf.IP.size())
 			{
-				servers[0].conf.IP.erase(servers[0].conf.IP.begin());
-				servers[0].conf.PORT.erase(servers[0].conf.PORT.begin());
+				serverBlock.conf.IP.push_back(0);
+				serverBlock.conf.PORT.push_back(80);
 			}
+			servers.push_back(serverBlock);
 			n = 1;
 		}
 		else
@@ -59,18 +62,34 @@ WebServer::WebServer() {}
 
 void	WebServer::parseConfigFile(string& configFile)
 {
-	servers.push_back(Block());
+	string	parseMssg[] = {
+		"\033[96m================ PARSING STATUS ================\033[0m\n",
+		"\033[96m------------------------------------------------\033[0m\n",
+		"\033[1;32m                 RESULT: SUCCESS              \033[0m\n",
+		"\033[96m================================================\033[0m\n\n\n",
+	};
+	cout << parseMssg[0];
 	checkBlocks(configFile, servers);
-	//{
-	//	size_t j;
+	cout << parseMssg[1];
+	cout << parseMssg[2];
+	cout << parseMssg[3];
 
-	//	cout << "size of listens: " << servers[0].conf.IP.size()<< endl;
-	//	j = 0;
-	//	while (j < servers[0].conf.IP.size())
+
+
+	//{
+	//	size_t	j = 0;
+	//	size_t	len = servers.back().conf.locations.size();
+
+	//	cout << "\033[33m================ DEBUG ================\033[0m\n";
+
+	//	while (j < len)
 	//	{
-	//		cout << servers[0].conf.IP[j] << " " << servers[0].conf.PORT[j] << endl;
+	//		cout << "Way Point: " << servers.back().conf.locations[j].wayPoint << endl;
+	//		cout << "index of location: " << servers.back().conf.locations[j].conf.index[0] << endl;
+	//		//cout << "IP: " << servers[j].conf.IP[0] << " PORT: " << servers[j].conf.PORT[0] << endl;
 	//		j++;
 	//	}
+	//	cout << "\033[33m=======================================\033[0m\n";
 	//}
 
 }

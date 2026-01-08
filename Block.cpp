@@ -15,10 +15,9 @@ void	Block::parseBlock(string& configFile, int& start, vector<string>& values, v
 			throw runtime_error("Must be " + values[0] + " one way point");
 		this->wayPoint = values[1];
 		if (values[0] == "host")
-			checkSimilarity(servers, this->wayPoint, values[0]);
+			checkSimilarity(servers, this->wayPoint);
 		else
-			checkSimilarity(conf.locations, this->wayPoint, values[0]);
-
+			checkSimilarity(conf.locations, this->wayPoint);
 	}
 	start = f + 1;
 	while (configFile[f])
@@ -29,10 +28,7 @@ void	Block::parseBlock(string& configFile, int& start, vector<string>& values, v
 			c++;
 		if (o == c)
 		{
-			if (values[0] == "location")
-				this->conf.fillDirective(start, f-1, configFile, values[0], servers);
-			else
-				servers[servers.size() - 1].conf.fillDirective(start, f - 1, configFile, values[0], servers);
+			conf.fillDirective(start, f - 1, configFile, values[0], servers);
 			start = f + 1;
 			return ;
 		}

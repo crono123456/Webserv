@@ -4,6 +4,7 @@ static void	convToBytes(string str, size_t& bodySize)
 {
 	int i = 0;
 	int	n = 1024;
+
 	if (!isdigit(str[i]))
 		throw runtime_error("Invalid size of body\n");
 	while (str[i])
@@ -28,6 +29,7 @@ static void	checkMethods(vector<string> &values, char& methods)
 {
 	size_t	i = 0;
 	char	m = 0;
+
 	while (i < values.size())
 	{
 		if (values[i] == "GET")
@@ -75,7 +77,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 		case LISTEN:
 			if (values.size() !=  1)
 				throw runtime_error("Many values");
-			conf.parseListen(values[0]);			
+			conf.parseListen(values[0]);
 			break;
 		case ROOT:
 			if (values.size() !=  1)
@@ -144,6 +146,13 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 				throw runtime_error("must be between 100 and 599");
 			conf.status = nbr;
 			conf.URL = values[1];
+			break;
+		case DELETESTATIC:
+			checkPermission(values, conf.deleteStatic);
+			break;
+		case POSTSTATIC:
+			checkPermission(values, conf.postStatic);
+			break;
 	}
 }
 
@@ -187,6 +196,8 @@ static void	initialArrDirective(string arrDirective[], string nameBlock)
 	arrDirective[9]  = "error_page";
 	arrDirective[10] = "logfile";
 	arrDirective[11] = "return";
+	arrDirective[12] = "post_static_file";
+	arrDirective[13] = "delete_static_file";
 }
 
 static void	initialNumOfSim(int numOfSim[])
@@ -203,6 +214,8 @@ static void	initialNumOfSim(int numOfSim[])
 	numOfSim[9]  = -1;
 	numOfSim[10] = 0;
 	numOfSim[11] = 0;
+	numOfSim[12] = 0;
+	numOfSim[13] = 0;
 }
 
 void	Config::fillDirective(int start, int end, string& configFile, string nameBlock, vector<Block>& servers)
@@ -234,22 +247,36 @@ void	Config::fillDirective(int start, int end, string& configFile, string nameBl
 		//@--Location Block-----------------------------@
 		else if (name == "location")
 		{
-			locations.push_back(Block());
-			locations[locations.size() - 1].conf = *this;
-			locations[locations.size() - 1].parseBlock(configFile, start, values, servers);
+			Block	locationBlock;
+
+			locationBlock.conf = *this;
+			locationBlock.parseBlock(configFile, start, values, servers);
+			locations.push_back(locationBlock);
+
+
+			//locations.push_back(Block());
+			//locations[locations.size() - 1].conf = *this;
+			//locations[locations.size() - 1].parseBlock(configFile, start, values, servers);
 			continue;
 		}
-		//#--Host Block---------------------------------#
-		else if (name == "host" && nameBlock == "server")
+		//*--Host Block---------------------------------*
+		else if (name == "host")
 		{
-			servers.push_back(Block());
-			servers[servers.size() - 1].parseBlock(configFile, start, values, servers);
+			Block	hostBlock;
+
+			hostBlock.parseBlock(configFile, start, values, servers);
+			if (!hostBlock.conf.IP.size())
+			{
+				hostBlock.conf.IP.push_back(0);
+				hostBlock.conf.PORT.push_back(80);
+			}
+			servers.push_back(hostBlock);
 			continue;
 		}
 		checkNames(*this, name, num, nameBlock);
 		values.erase(values.begin());
 		if (values.size() == 0)
-			throw runtime_error(string("Value of ") + name + " is empty");
+			throw runtime_error("Value of [" + name + "] is empty");
 		applyDirective(num, *this, values, nameBlock);
 		start += f - start;
 	}
@@ -266,19 +293,10 @@ Config::Config()
 	bodySize = 1048576;
 	showDir = false;
 	upload = false;
+	postStatic = false;
+	deleteStatic = false;
 	status = 200;
 	logFile = -1;
-	IP.push_back(0);
-	PORT.push_back(80);
-}
-
-
-//Config::Config(const Config& obj) { *this = obj; }
-
-Config&	Config::operator=(const Config& obj)
-{
-	new (this) Config(obj);
-	return *this;
 }
 
 Config::~Config()

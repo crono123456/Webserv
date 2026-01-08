@@ -14,9 +14,9 @@ using std::endl;
 using std::cerr;
 using std::runtime_error;
 
-#define LOG(x) cout << "<" << x << ">\n"
+#define LOG(x) cout << "<" << x << ">\n"	//!	For Debug
 
-#define NUM_ELEMENT 12
+#define NUM_ELEMENT 14
 
 typedef enum __method__{
 	GET = 1,
@@ -37,6 +37,8 @@ typedef enum __directive__{
 	ERRORPAGE,
 	LOGFILE,
 	RETURN,
+	POSTSTATIC,
+	DELETESTATIC,
 } directive;
 
 class Block;
@@ -46,26 +48,26 @@ class Config
 	public:
 		Config();
 		~Config();
-		//Config(const Config& obj);
-		Config& operator=(const Config& obj);
-		string						arrDirective[NUM_ELEMENT];
-		int							numOfSim[NUM_ELEMENT];
-		string						serverName;
-		char						methods;
-		string						root;
-		size_t						bodySize;
-		vector<int>					IP;
-		vector<int>					PORT;
-		vector<string>				index;
-		bool						showDir;
-		bool						upload;
-		string						uploadDir;
-		map<string, string>			cgi;
-		int							status;
-		string						URL;
-		map<int, string>			errorPage;
-		int							logFile;
-		vector<Block>				locations;
+		string				arrDirective[NUM_ELEMENT];
+		int					numOfSim[NUM_ELEMENT];
+		string				serverName;
+		char				methods;
+		string				root;
+		size_t				bodySize;
+		vector<int>			IP;
+		vector<int>			PORT;
+		vector<string>		index;
+		bool				deleteStatic;
+		bool				postStatic;
+		bool				showDir;
+		bool				upload;
+		string				uploadDir;
+		map<string, string>	cgi;
+		int					status;
+		string				URL;
+		map<int, string>	errorPage;
+		int					logFile;
+		vector<Block>		locations;
 		void	parseListen(string str);
 		void	fillDirective(int start, int end, string& configFile, string nameBlock, vector<Block>& servers);
 };
@@ -74,9 +76,9 @@ class Block
 {
 	public:
 		Block();
-		string			wayPoint;
-		Config			conf;
-		void			parseBlock(string& configFile, int& start, vector<string>& values, vector<Block>& servers);
+		string	wayPoint;
+		Config	conf;
+		void	parseBlock(string& configFile, int& start, vector<string>& values, vector<Block>& servers);
 };
 
 class HttpRequest
@@ -99,6 +101,7 @@ void	splitWithSep(string str, vector<string>& values, string seperator);
 void	splitStr(string str, vector<string>& values);
 int		strIsDigit(string& str);
 void	checkSimilarity(vector<int> v1, vector<int> v2);
+void	checkSimilarity(vector<Block>& blocks, string& wayPoint);
 void	checkSimilarity(vector<Block>& blocks, string& wayPoint, string& nameBlock);
 
 #endif

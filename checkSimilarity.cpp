@@ -1,20 +1,20 @@
 #include "blue_prints.hpp"
 
-void	checkSimilarity(vector<Block>& blocks, string& wayPoint, string& nameBlock)
-{
-	size_t	i = 0;
+//void	checkSimilarity(vector<Block>& blocks, string& wayPoint, string& nameBlock)
+//{
+//	size_t	i = 0;
 
-	if (nameBlock == "host" && blocks.size() <= 2)
-		return ;
-	else if (nameBlock == "location" && blocks.size() <= 1)
-		return ;
-	while (i < blocks.size() - 1)
-	{
-		if (wayPoint == blocks[i].wayPoint)
-			throw runtime_error("There are similarities");
-		i++;
-	}
-}
+//	if (nameBlock == "host" && blocks.size() < 2)
+//		return ;
+//	else if (nameBlock == "location" && blocks.size() <= 1)
+//		return ;
+//	while (i < blocks.size() - 1)
+//	{
+//		if (wayPoint == blocks[i].wayPoint)
+//			throw runtime_error("There are similarities");
+//		i++;
+//	}
+//}
 
 void	checkSimilarity(vector<int> v1, vector<int> v2)
 {
@@ -25,15 +25,27 @@ void	checkSimilarity(vector<int> v1, vector<int> v2)
 		return ;
 
 	j = 0;
-	while (j < v1.size())
+	while (j < v1.size() - 1)
 	{
 		i = j + 1;
-		while (i < v1.size())
+		while (i < v1.size() - 1)
 		{
 			if ((v1[j] == v1[i]) && (v2[j] == v2[i]))
 				throw runtime_error("There are similarities");
 			i++;
 		}
 		j++;
+	}
+}
+
+void	checkSimilarity(vector<Block>& blocks, string& wayPoint)
+{
+	size_t	i = 0;
+
+	while (i < blocks.size())
+	{
+		if (blocks[i].wayPoint == wayPoint)
+			throw runtime_error("There are similarities");
+		i++;
 	}
 }
