@@ -6,11 +6,15 @@ SRC = \
 	main.cpp \
 	Webserv.cpp \
 	Config.cpp \
-	parseListen.cpp \
+	Block.cpp \
 	strIsDigit.cpp \
 	splitString.cpp \
+	parseListen.cpp \
 	checkSimilarity.cpp \
-	Block.cpp
+	convertToBytes.cpp \
+	checkPermission.cpp \
+	indexDirective.cpp \
+	methodDirective.cpp
 
 HDR = blue_prints.hpp
 

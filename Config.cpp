@@ -1,73 +1,5 @@
 #include "blue_prints.hpp"
 
-static void	convToBytes(string str, size_t& bodySize)
-{
-	int i = 0;
-	int	n = 1024;
-
-	if (!isdigit(str[i]))
-		throw runtime_error("Invalid size of body\n");
-	while (str[i])
-	{
-		if (!isdigit(str[i]) && str[i + 1] == '\0')
-			break ;
-		else if (!isdigit(str[i]) && str[i + 1])
-			throw runtime_error("Invalid size of body\n");
-		i++;
-	}
-	if (str[i] == 'K')
-		bodySize = n * atoi(str.c_str());
-	else if (str[i] == 'M')
-		bodySize = powf(n, 2) * atoi(str.c_str());
-	else if (str[i] == 'G')
-		bodySize = powf(n, 3) * atoi(str.c_str());
-	else
-		throw runtime_error("Invalid character\n");
-}
-
-static void	checkMethods(vector<string> &values, char& methods)
-{
-	size_t	i = 0;
-	char	m = 0;
-
-	while (i < values.size())
-	{
-		if (values[i] == "GET")
-			m |= GET;
-		else if (values[i] == "POST")
-			m |= POST;
-		else if (values[i] == "DELETE")
-			m |= DELETE;
-		else
-			throw runtime_error(string("Invalid Method: ") + values[i]);
-		i++;
-	}
-	methods = m;
-}
-
-static void fillArrayIndex(vector<string>& arr, vector<string>& values)
-{
-	size_t i = 0;
-
-	while (i < values.size())
-	{
-		arr.push_back(values[i]);
-		i++;
-	}
-}
-
-static void	checkPermission(vector<string>& values, bool& var)
-{
-	if (values.size() !=  1)
-		throw runtime_error("Many values");
-	if (values[0] == "off")
-		var = false;
-	else if (values[0] == "on")
-		var = true;
-	else
-		throw runtime_error("Invalid value : " + values[0]);
-}
-
 static void	applyDirective(int& num, Config& conf, vector<string> values, string &nameBlock)
 {
 	int	nbr;
@@ -87,6 +19,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 		case INDEX:
 			if (nameBlock == "location")
 				conf.index.clear();
+			checkSimilarity(values);
 			fillArrayIndex(conf.index, values);
 			break;
 		case METHOD:
@@ -115,7 +48,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 		case CMBODYSIZE:
 			if (values.size() !=  1)
 				throw runtime_error("Many values");
-			convToBytes(values[0], conf.bodySize);
+			convertToBytes(values[0], conf.max_body_size);
 			break;
 		case ERRORPAGE:
 			if (values.size() !=  2)
@@ -181,7 +114,7 @@ static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 
 static void	initialArrDirective(string arrDirective[], string nameBlock)
 {
-	if (nameBlock != "location")
+	if (nameBlock == "server")
 		arrDirective[0]  = "listen";
 	else
 		arrDirective[0] = "";
@@ -252,11 +185,6 @@ void	Config::fillDirective(int start, int end, string& configFile, string nameBl
 			locationBlock.conf = *this;
 			locationBlock.parseBlock(configFile, start, values, servers);
 			locations.push_back(locationBlock);
-
-
-			//locations.push_back(Block());
-			//locations[locations.size() - 1].conf = *this;
-			//locations[locations.size() - 1].parseBlock(configFile, start, values, servers);
 			continue;
 		}
 		//*--Host Block---------------------------------*
@@ -265,11 +193,6 @@ void	Config::fillDirective(int start, int end, string& configFile, string nameBl
 			Block	hostBlock;
 
 			hostBlock.parseBlock(configFile, start, values, servers);
-			if (!hostBlock.conf.IP.size())
-			{
-				hostBlock.conf.IP.push_back(0);
-				hostBlock.conf.PORT.push_back(80);
-			}
 			servers.push_back(hostBlock);
 			continue;
 		}
@@ -280,17 +203,17 @@ void	Config::fillDirective(int start, int end, string& configFile, string nameBl
 		applyDirective(num, *this, values, nameBlock);
 		start += f - start;
 	}
-	//&--Valid Block------------------------------------&
+	//#--Valid Block------------------------------------
 	nameBlock[0] = toupper(nameBlock[0]);
 	cout << "\033[1m" <<  nameBlock <<  ":\033[0;32m OK\n\033[0m";
-	usleep(500000);	//?	comment this if u don't want it
+	usleep(300000);	//?	comment this if u don't want it
 }
 
 Config::Config()
 {
 	serverName = "default";
 	methods = 7;
-	bodySize = 1048576;
+	max_body_size = 1048576;
 	showDir = false;
 	upload = false;
 	postStatic = false;

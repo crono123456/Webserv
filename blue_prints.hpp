@@ -53,7 +53,7 @@ class Config
 		string				serverName;
 		char				methods;
 		string				root;
-		size_t				bodySize;
+		size_t				max_body_size;
 		vector<int>			IP;
 		vector<int>			PORT;
 		vector<string>		index;
@@ -102,6 +102,12 @@ void	splitStr(string str, vector<string>& values);
 int		strIsDigit(string& str);
 void	checkSimilarity(vector<int> v1, vector<int> v2);
 void	checkSimilarity(vector<Block>& blocks, string& wayPoint);
-void	checkSimilarity(vector<Block>& blocks, string& wayPoint, string& nameBlock);
+void	checkSimilarity(vector<string> &values);
+//void	checkSimilarity(vector<Block>& blocks, string& wayPoint, string& nameBlock);
+//#------------Directive Functions------------------------------
+void	convertToBytes(string str, size_t& max_body_size);
+void	checkPermission(vector<string>& values, bool& var);
+void	checkMethods(vector<string> &values, char& methods);
+void	fillArrayIndex(vector<string>& arr, vector<string>& values);
 
 #endif

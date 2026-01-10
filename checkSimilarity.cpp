@@ -49,3 +49,20 @@ void	checkSimilarity(vector<Block>& blocks, string& wayPoint)
 		i++;
 	}
 }
+
+void	checkSimilarity(vector<string> &values)
+{
+	size_t	i = 0;
+
+	while (i < values.size())
+	{
+		size_t	j = i + 1;
+		while (j < values.size())
+		{
+			if (values[i] == values[j])
+				throw runtime_error("There are similarities");
+			j++;
+		}
+		i++;
+	}
+}

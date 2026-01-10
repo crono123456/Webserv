@@ -70,6 +70,11 @@ void	WebServer::parseConfigFile(string& configFile)
 	};
 	cout << parseMssg[0];
 	checkBlocks(configFile, servers);
+	if (servers.size() > 1)
+	{
+		servers.insert(servers.begin(), servers.back());
+		servers.erase(servers.end());
+	}
 	cout << parseMssg[1];
 	cout << parseMssg[2];
 	cout << parseMssg[3];
@@ -77,17 +82,15 @@ void	WebServer::parseConfigFile(string& configFile)
 
 
 	//{
-	//	size_t	j = 0;
-	//	size_t	len = servers.back().conf.locations.size();
+	//	size_t	i = 0;
+	//	size_t	len = servers.size();
 
 	//	cout << "\033[33m================ DEBUG ================\033[0m\n";
 
-	//	while (j < len)
+	//	while (i < len)
 	//	{
-	//		cout << "Way Point: " << servers.back().conf.locations[j].wayPoint << endl;
-	//		cout << "index of location: " << servers.back().conf.locations[j].conf.index[0] << endl;
-	//		//cout << "IP: " << servers[j].conf.IP[0] << " PORT: " << servers[j].conf.PORT[0] << endl;
-	//		j++;
+	//		cout << "-----------------------Way Point: " << servers[i].wayPoint << endl;
+	//		i++;
 	//	}
 	//	cout << "\033[33m=======================================\033[0m\n";
 	//}
