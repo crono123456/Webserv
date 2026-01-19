@@ -21,14 +21,11 @@ void	checkSimilarity(vector<int> v1, vector<int> v2)
 	size_t	j;
 	size_t	i;
 
-	if (v1.size() == 1)
-		return ;
-
 	j = 0;
-	while (j < v1.size() - 1)
+	while (j < v1.size())
 	{
 		i = j + 1;
-		while (i < v1.size() - 1)
+		while (i < v1.size())
 		{
 			if ((v1[j] == v1[i]) && (v2[j] == v2[i]))
 				throw runtime_error("There are similarities");
@@ -65,4 +62,16 @@ void	checkSimilarity(vector<string> &values)
 		}
 		i++;
 	}
+}
+
+void	checkSimilarity(string& key, map<string, string>& m)
+{
+	if (m.find(key) != m.end())
+		throw runtime_error("There are similarities in key");
+}
+
+void	checkSimilarity(int& key, map<int, string>& m)
+{
+	if (m.find(key) != m.end())
+		throw runtime_error("There are similarities in key");
 }

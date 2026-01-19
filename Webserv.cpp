@@ -53,9 +53,11 @@ static void	checkBlocks(string configFile, vector<Block>& servers)
 			n = 1;
 		}
 		else
-			throw runtime_error("Invalid Block");
+			throw runtime_error("Must contain only a server block");
 		i++;
 	}
+	if (!n)
+		throw runtime_error("Server block does not exist");
 }
 
 WebServer::WebServer() {}
@@ -80,16 +82,23 @@ void	WebServer::parseConfigFile(string& configFile)
 	cout << parseMssg[3];
 
 
+	//#------DEBUG---------------------------------
 
 	//{
 	//	size_t	i = 0;
-	//	size_t	len = servers.size();
+	//	size_t	len = servers[0].conf.locations.size();
 
 	//	cout << "\033[33m================ DEBUG ================\033[0m\n";
 
 	//	while (i < len)
 	//	{
-	//		cout << "-----------------------Way Point: " << servers[i].wayPoint << endl;
+	//		cout << "-----------------------Way Point: " << servers[0].conf.locations[i].wayPoint << endl;
+	//		size_t	j = 0;
+	//		while (j < servers[0].conf.locations[i].conf.auth.size())
+	//		{
+	//			cout << "auth: " << servers[0].conf.locations[i].conf.auth[j] << endl;
+	//			j++;
+	//		}
 	//		i++;
 	//	}
 	//	cout << "\033[33m=======================================\033[0m\n";

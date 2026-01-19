@@ -13,7 +13,7 @@ SRC = \
 	checkSimilarity.cpp \
 	convertToBytes.cpp \
 	checkPermission.cpp \
-	indexDirective.cpp \
+	fillVector.cpp \
 	methodDirective.cpp
 
 HDR = blue_prints.hpp

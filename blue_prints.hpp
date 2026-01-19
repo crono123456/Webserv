@@ -16,7 +16,7 @@ using std::runtime_error;
 
 #define LOG(x) cout << "<" << x << ">\n"	//!	For Debug
 
-#define NUM_ELEMENT 14
+#define NUM_ELEMENT 16
 
 typedef enum __method__{
 	GET = 1,
@@ -37,8 +37,10 @@ typedef enum __directive__{
 	ERRORPAGE,
 	LOGFILE,
 	RETURN,
-	POSTSTATIC,
-	DELETESTATIC,
+	POST_STATIC,
+	DELETE_STATIC,
+	AUTH,
+	KEY_WORD,
 } directive;
 
 class Block;
@@ -50,13 +52,14 @@ class Config
 		~Config();
 		string				arrDirective[NUM_ELEMENT];
 		int					numOfSim[NUM_ELEMENT];
-		string				serverName;
 		char				methods;
 		string				root;
 		size_t				max_body_size;
 		vector<int>			IP;
 		vector<int>			PORT;
 		vector<string>		index;
+		vector<string>		auth;
+		vector<string>		keyWord;
 		bool				deleteStatic;
 		bool				postStatic;
 		bool				showDir;
@@ -88,8 +91,6 @@ class HttpRequest
 
 class WebServer
 {
-	private:
-		vector<string>	serverNames;
 	public:
 		WebServer();
 		vector<Block>	servers;
@@ -103,11 +104,13 @@ int		strIsDigit(string& str);
 void	checkSimilarity(vector<int> v1, vector<int> v2);
 void	checkSimilarity(vector<Block>& blocks, string& wayPoint);
 void	checkSimilarity(vector<string> &values);
+void	checkSimilarity(int& key, map<int, string>& m);
+void	checkSimilarity(string& key, map<string, string>& m);
 //void	checkSimilarity(vector<Block>& blocks, string& wayPoint, string& nameBlock);
 //#------------Directive Functions------------------------------
 void	convertToBytes(string str, size_t& max_body_size);
 void	checkPermission(vector<string>& values, bool& var);
 void	checkMethods(vector<string> &values, char& methods);
-void	fillArrayIndex(vector<string>& arr, vector<string>& values);
+void	fillVector(vector<string>& arr, vector<string>& values, string &nameBlock);
 
 #endif

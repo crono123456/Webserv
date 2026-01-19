@@ -54,6 +54,7 @@ int main(int ac, char *av[])
 	}
 	close(fd);
 	getline(readFile, configFile, '\0');
+	readFile.close();
 	try
 	{
 		web.parseConfigFile(configFile);
@@ -63,6 +64,5 @@ int main(int ac, char *av[])
 		std::cerr << "\033[1;31mError ➜ \033[0m" << e.what() << "\n";
 		return 1;
 	}
-	readFile.close();
 	return 0;
 }

@@ -17,10 +17,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			conf.root = values[0];
 			break;
 		case INDEX:
-			if (nameBlock == "location")
-				conf.index.clear();
-			checkSimilarity(values);
-			fillArrayIndex(conf.index, values);
+			fillVector(conf.index, values, nameBlock);
 			break;
 		case METHOD:
 			if (values.size() >  3)
@@ -43,6 +40,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 				throw runtime_error("Many values");
 			if (nameBlock == "location")
 				conf.cgi.clear();
+			checkSimilarity(values[0], conf.cgi);
 			conf.cgi[values[0]] = values[1];
 			break;
 		case CMBODYSIZE:
@@ -60,6 +58,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 				throw runtime_error("must be between 100 and 599");
 			if (nameBlock == "location")
 				conf.errorPage.clear();
+			checkSimilarity(nbr, conf.errorPage);
 			conf.errorPage[nbr] = values[1];
 			break;
 		case LOGFILE:
@@ -80,12 +79,17 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			conf.status = nbr;
 			conf.URL = values[1];
 			break;
-		case DELETESTATIC:
-			checkPermission(values, conf.deleteStatic);
-			break;
-		case POSTSTATIC:
+		case POST_STATIC:
 			checkPermission(values, conf.postStatic);
 			break;
+		case DELETE_STATIC:
+			checkPermission(values, conf.deleteStatic);
+			break;
+		case AUTH:
+			fillVector(conf.auth, values, nameBlock);
+			break;
+		case KEY_WORD:
+			fillVector(conf.keyWord, values, nameBlock);
 	}
 }
 
@@ -131,6 +135,8 @@ static void	initialArrDirective(string arrDirective[], string nameBlock)
 	arrDirective[11] = "return";
 	arrDirective[12] = "post_static_file";
 	arrDirective[13] = "delete_static_file";
+	arrDirective[14] = "auth";
+	arrDirective[15] = "keyword";
 }
 
 static void	initialNumOfSim(int numOfSim[])
@@ -149,6 +155,8 @@ static void	initialNumOfSim(int numOfSim[])
 	numOfSim[11] = 0;
 	numOfSim[12] = 0;
 	numOfSim[13] = 0;
+	numOfSim[14] = 0;
+	numOfSim[15] = 0;
 }
 
 void	Config::fillDirective(int start, int end, string& configFile, string nameBlock, vector<Block>& servers)
@@ -205,14 +213,14 @@ void	Config::fillDirective(int start, int end, string& configFile, string nameBl
 	}
 	//#--Valid Block------------------------------------
 	nameBlock[0] = toupper(nameBlock[0]);
-	cout << "\033[1m" <<  nameBlock <<  ":\033[0;32m OK\n\033[0m";
+	cout << "\033[1m" <<  nameBlock <<  "\033[0;32m [OK]\n\033[0m";
 	usleep(300000);	//?	comment this if u don't want it
 }
 
 Config::Config()
 {
-	serverName = "default";
-	methods = 7;
+	//serverName = "default";
+	methods = 1;
 	max_body_size = 1048576;
 	showDir = false;
 	upload = false;
