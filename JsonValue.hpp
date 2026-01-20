@@ -61,6 +61,8 @@ class JsonValue
 	public:
 		JsonValue();
 		JsonValue(const JsonValue           &t);
+		JsonValue(const bool              &val);
+		JsonValue(const char              *val);
 		JsonValue(const int               &val);
 		JsonValue(const unsigned int      &val);
 		JsonValue(const long              &val);
@@ -70,6 +72,8 @@ class JsonValue
 		JsonValue(const vector<JsonValue> &val);
 		~JsonValue();
 		JsonValue			&operator=(const JsonValue           &e);
+		JsonValue			&operator=(const bool              &val);
+		JsonValue			&operator=(const char              *val);
 		JsonValue			&operator=(const int               &val);
 		JsonValue			&operator=(const unsigned int      &val);
 		JsonValue			&operator=(const long              &val);
@@ -77,6 +81,7 @@ class JsonValue
 		JsonValue			&operator=(const string            &val);
 		JsonValue			&operator=(const json              &val);
 		JsonValue			&operator=(const vector<JsonValue> &val);
+		bool				toBool() const;
 		long				toLong() const;
 		unsigned long		toULong() const;
 		string				toPrintable() const;
@@ -84,18 +89,13 @@ class JsonValue
 		json				toJson() const;
 		vector<JsonValue>	toVector() const;
 		bool	isNull() const;
+		bool	isBool() const;
 		bool	isLong() const;
 		bool	isULong() const;
 		bool	isString() const;
 		bool	isJson() const;
 		bool	isVector() const;
 		friend ostream	&operator<<(ostream &out,const JsonValue &t);
-		operator	bool() const;
-		operator	long() const;
-		operator	unsigned long() const;
-		operator	string() const;
-		operator	json() const;
-		operator	vector<JsonValue>() const;
 };
 
 #endif

@@ -4,24 +4,24 @@ json::json(){}
 
 json::json(const json &j):_data(j._data){}
 
-json::json(map<string, JsonValue> data) : _data(data){}
+json::json(const map<string, JsonValue> &data) : _data(data){}
 
-json::json(pair<string, JsonValue> node){
+json::json(const pair<string, JsonValue> &node){
 	_data.insert(node);
 }
 
 string	json::toString() const
 {
 	std::string	value = "{";
-	for (iter it = _data.begin(); it != _data.end(); it++)
+	for (const_iterator it = begin(); it != end(); it++)
 	{
-		iter	next = it;
+		const_iterator	next = it;
 		string	str = it->second.toPrintable();
 		if (it->second.isString())
 			str = string("\"") + str + "\"";
 		std::advance(next, 1);
 		value += "\"" + it->first + "\": " + str;
-		if (next != _data.end())
+		if (next != end())
 			value += ", ";
 	}
 	
@@ -29,16 +29,53 @@ string	json::toString() const
 	return (value);
 }
 
-bool	json::find(const string &key) const{
-	return (_data.find(key) != _data.end());
+
+json::iterator	json::begin(){
+	return (_data.begin());
+}
+
+json::const_iterator	json::begin() const{
+	return (_data.begin());
+}
+
+json::iterator	json::end(){
+	return (_data.end());
+}
+
+json::const_iterator	json::end() const{
+	return (_data.end());
+}
+
+void	json::erase(const string &key){
+	_data.erase(key);
+}
+
+json::iterator	json::find(const string &key){
+	return (_data.find(key));
+}
+
+json::const_iterator	json::find(const string &key) const{
+	return (_data.find(key));
+}
+
+JsonValue	&json::at(const string &key){
+	iterator	it = find(key);
+	if (it == end())
+		throw std::out_of_range("key out of range");
+	return (it->second);
+}
+
+vector<string>	json::getKeys() const{
+	vector<string>	keys;
+	for (const_iterator it = begin(); it != end(); it++)
+		keys.push_back(it->first);
+	return (keys);
 }
 
 json	&json::operator=(const json &j)
 {
 	if (this != &j)
-	{
 		_data = j._data;
-	}
 	return (*this);
 }
 

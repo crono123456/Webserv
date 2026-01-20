@@ -18,6 +18,13 @@ const char	*JsonValue::BadCastExeption::what() const throw()
 
 //!---------------STATIC_HELPERS---------------!
 
+static string	to_string(bool value)
+{
+	if (value)
+		return ("true");
+	return ("false");
+}
+
 static string	to_string(long value)
 {
 	string	val;
@@ -117,24 +124,27 @@ void	JsonValue::setupData(const char data[DATA_BUFFER_SIZE])
 string	JsonValue::toPrintable() const{
 	switch (_t)
 	{
-	case NONE:
-		return "null";
-	
-	case STRING:
-		return (*reinterpret_cast<const string *>(_val.buffer));
+		case NONE:
+			return "null";
+		
+		case BOOL:
+			return (to_string(*reinterpret_cast<const bool *>(_val.buffer)));
 
-	case ULONG:
-		return (to_string(*reinterpret_cast<const unsigned long *>(_val.buffer)));
+		case STRING:
+			return (*reinterpret_cast<const string *>(_val.buffer));
 
-	case JSON:
-			return (*reinterpret_cast<const json *>(_val.buffer)).toString();
+		case ULONG:
+			return (to_string(*reinterpret_cast<const unsigned long *>(_val.buffer)));
 
-	case VECTOR:
-		return (to_string(*reinterpret_cast<const vector<JsonValue> *>(_val.buffer)));
+		case JSON:
+				return (*reinterpret_cast<const json *>(_val.buffer)).toString();
 
-	default:
-		return (to_string(*reinterpret_cast<const long *>(_val.buffer)));
-		break;
+		case VECTOR:
+			return (to_string(*reinterpret_cast<const vector<JsonValue> *>(_val.buffer)));
+
+		default:
+			return (to_string(*reinterpret_cast<const long *>(_val.buffer)));
+			break;
 	}
 }
 
@@ -148,6 +158,14 @@ JsonValue::JsonValue(const JsonValue &j) : _t(j._t){
 	setupData(j._val.buffer);
 }
 
+JsonValue::JsonValue(const bool &val) : _t(BOOL){
+	*reinterpret_cast<bool *>(_val.buffer) = val;
+}
+
+JsonValue::JsonValue(const char *val) : _t(STRING){
+	new (_val.buffer) string(val);
+}
+
 JsonValue::JsonValue(const int &val) : _t(LONG){
 	*reinterpret_cast<long *>(_val.buffer) = val;
 }
@@ -157,11 +175,11 @@ JsonValue::JsonValue(const long &val) : _t(LONG){
 }
 
 JsonValue::JsonValue(const unsigned int &val) : _t(ULONG){
-	*reinterpret_cast<long *>(_val.buffer) = val;
+	*reinterpret_cast<unsigned long *>(_val.buffer) = val;
 }
 
 JsonValue::JsonValue(const unsigned long &val) : _t(ULONG){
-	*reinterpret_cast<long *>(_val.buffer) = val;
+	*reinterpret_cast<unsigned long *>(_val.buffer) = val;
 }
 
 JsonValue::JsonValue(const string &val) : _t(STRING){
@@ -189,6 +207,22 @@ JsonValue	&JsonValue::operator=(const JsonValue &t)
 	return (*this);
 }
 
+JsonValue	&JsonValue::operator=(const bool &val)
+{
+	destroyResources();
+	_t = BOOL;
+	*reinterpret_cast<bool *>(_val.buffer) = val;
+	return (*this);
+}
+
+JsonValue	&JsonValue::operator=(const char *val)
+{
+	destroyResources();
+	_t = STRING;
+	new (_val.buffer) string(val);
+	return (*this);
+}
+
 JsonValue	&JsonValue::operator=(const int	&val)
 {
 	destroyResources();
@@ -209,7 +243,7 @@ JsonValue	&JsonValue::operator=(const unsigned int &val)
 {
 	destroyResources();
 	_t = ULONG;
-	*reinterpret_cast<long *>(_val.buffer) = val;
+	*reinterpret_cast<unsigned long *>(_val.buffer) = val;
 	return (*this);
 }
 
@@ -217,7 +251,7 @@ JsonValue	&JsonValue::operator=(const unsigned long &val)
 {
 	destroyResources();
 	_t = ULONG;
-	*reinterpret_cast<long *>(_val.buffer) = val;
+	*reinterpret_cast<unsigned long *>(_val.buffer) = val;
 	return (*this);
 }
 
@@ -254,21 +288,27 @@ ostream	&operator<<(ostream &out,const JsonValue &t)
 
 //!---------------SAFE_CONVERSION---------------!
 
+bool	JsonValue::toBool() const{
+	if (_t != BOOL)
+		throw BadCastExeption(_t, BOOL);
+	return (*reinterpret_cast<const bool *>(_val.buffer));
+}
+
 long	JsonValue::toLong() const{
-	if (_t != LONG && _t != ULONG)
+	if (_t != LONG)
 		throw BadCastExeption(_t, LONG);
 	return (*reinterpret_cast<const long *>(_val.buffer));
 }
 
 unsigned long	JsonValue::toULong() const{
-	if (_t != LONG && _t != ULONG)
+	if (_t != ULONG)
 		throw BadCastExeption(_t, ULONG);
 	return (*reinterpret_cast<const unsigned long *>(_val.buffer));
 }
 
 string	JsonValue::toString() const{
 	if (_t != STRING)
-		throw BadCastExeption(_t, LONG);
+		throw BadCastExeption(_t, STRING);
 	return (*reinterpret_cast<const string *>(_val.buffer));
 }
 
@@ -279,35 +319,9 @@ json	JsonValue::toJson() const{
 }
 
 vector<JsonValue>	JsonValue::toVector() const{
-	if (_t != JSON)
+	if (_t != VECTOR)
 		throw BadCastExeption(_t, VECTOR);
 	return (*reinterpret_cast<const vector<JsonValue> *>(_val.buffer));
-}
-
-//!---------------SAFE_IMPLICIT_CONVERSION---------------!
-
-JsonValue::operator bool() const{
-	throw BadCastExeption(_t, BOOL);
-}
-
-JsonValue::operator long() const{
-	return (toLong());
-}
-
-JsonValue::operator unsigned long() const{
-	return (toULong());
-}
-
-JsonValue::operator string() const{
-	return (toString());
-}
-
-JsonValue::operator json() const{
-	return (toJson());
-}
-
-JsonValue::operator vector<JsonValue>() const{
-	return (toVector());
 }
 
 
@@ -315,6 +329,10 @@ JsonValue::operator vector<JsonValue>() const{
 
 bool	JsonValue::isNull() const{
 	return (_t == NONE);
+}
+
+bool	JsonValue::isBool() const{
+	return (_t == BOOL);
 }
 
 bool	JsonValue::isLong() const{

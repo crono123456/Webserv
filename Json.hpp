@@ -6,18 +6,27 @@
 class json
 {
 	private:
-		typedef map<string, JsonValue>::const_iterator iter;
 		map<string, JsonValue>	_data;
 	public:
+		typedef map<string, JsonValue>::const_iterator const_iterator;
+		typedef map<string, JsonValue>::iterator iterator;
 		json();
 		json(const json &j);
-		json(map<string, JsonValue> data);
-		json(pair<string, JsonValue> node);
+		json(const map<string, JsonValue> &data);
+		json(const pair<string, JsonValue> &node);
 		~json();
-		JsonValue	&operator[](const string &key);
-		json	&operator=(const json &j);
-		string	toString() const;
-		bool	find(const string &key) const;
+		JsonValue		&operator[](const string &key);
+		json			&operator=(const json &j);
+		string			toString() const;
+		iterator		begin();
+		const_iterator	begin() const;
+		iterator		end();
+		const_iterator	end() const;
+		JsonValue		&at(const string &key);
+		vector<string>	getKeys() const;
+		void			erase(const string &key);
+		iterator		find(const string &key);
+		const_iterator	find(const string &key) const;
 		friend ostream	&operator<<(ostream &out,const json &t);
 };
 
