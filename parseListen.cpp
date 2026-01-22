@@ -92,16 +92,4 @@ void	Config::parseListen(string str)
 	}
 
 	checkSimilarity(IP, PORT);
-
-	//{
-	//	size_t j = 0;
-
-	//	while (j < IP.size())
-	//	{
-	//		LOG(IP[j]);
-	//		LOG(PORT[j]);
-	//		j++;
-	//	}
-	//}
-
 }

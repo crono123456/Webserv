@@ -26,13 +26,4 @@ void	splitWithSep(string str, vector<string>& values, string seperator)
 	s = str.substr(0, end);
 	if (!s.empty())
 		values.push_back(s);
-	//{
-	//	size_t j = 0;
-
-	//	while (j < values.size())
-	//	{
-	//		LOG(values[j]);
-	//		j++;
-	//	}
-	//}
 }

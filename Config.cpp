@@ -86,10 +86,13 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			checkPermission(values, conf.deleteStatic);
 			break;
 		case AUTH:
+			if (values.size() < 2)
+				throw runtime_error("must be great than one value");
 			fillVector(conf.auth, values, nameBlock);
 			break;
 		case KEY_WORD:
 			fillVector(conf.keyWord, values, nameBlock);
+			break;
 	}
 }
 
