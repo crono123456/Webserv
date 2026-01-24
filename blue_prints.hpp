@@ -16,7 +16,7 @@ using std::runtime_error;
 
 #define LOG(x) cout << "<" << x << ">\n"	//!	For Debug
 
-#define NUM_ELEMENT 16
+#define NUM_ELEMENT 17
 
 typedef enum __method__{
 	GET = 1,
@@ -26,21 +26,22 @@ typedef enum __method__{
 
 typedef enum __directive__{
 	LISTEN,
-	ROOT,
-	INDEX,
+	CGI,
+	ERRORPAGE,
 	METHOD,
 	SHOWDIR,
 	UPLOAD,
 	UPLOADDIR,
-	CGI,
+	ROOT,
 	CMBODYSIZE,
-	ERRORPAGE,
+	INDEX,
 	LOGFILE,
 	RETURN,
 	POST_STATIC,
 	DELETE_STATIC,
 	AUTH,
 	KEY_WORD,
+	TODELETE_SESSION
 } directive;
 
 class Block;
@@ -70,6 +71,7 @@ class Config
 		string				URL;
 		map<int, string>	errorPage;
 		int					logFile;
+		string				toDelete_session;
 		vector<Block>		locations;
 		void	parseListen(string str);
 		void	fillDirective(int start, int end, string& configFile, string nameBlock, vector<Block>& servers);

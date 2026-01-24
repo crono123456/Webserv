@@ -93,6 +93,10 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 		case KEY_WORD:
 			fillVector(conf.keyWord, values, nameBlock);
 			break;
+		case TODELETE_SESSION:
+			if (values.size() != 1)
+				throw runtime_error("Many values");
+			conf.toDelete_session = values[0];
 	}
 }
 
@@ -125,41 +129,52 @@ static void	initialArrDirective(string arrDirective[], string nameBlock)
 		arrDirective[0]  = "listen";
 	else
 		arrDirective[0] = "";
-	arrDirective[1]  = "root";
-	arrDirective[2]  = "index";
+	arrDirective[1]  = "cgi";
+	arrDirective[2]  = "error_page";
 	arrDirective[3]  = "method";
 	arrDirective[4]  = "showdir";
 	arrDirective[5]  = "upload";
 	arrDirective[6]  = "uploaddir";
-	arrDirective[7]  = "cgi";
+	arrDirective[7]  = "root";
 	arrDirective[8]  = "client_max_body_size";
-	arrDirective[9]  = "error_page";
+	arrDirective[9]  = "index";
 	arrDirective[10] = "logfile";
 	arrDirective[11] = "return";
 	arrDirective[12] = "post_static_file";
 	arrDirective[13] = "delete_static_file";
 	arrDirective[14] = "auth";
 	arrDirective[15] = "keyword";
+	arrDirective[16] = "toDelete_session";
 }
 
 static void	initialNumOfSim(int numOfSim[])
 {
-	numOfSim[0]  = -1;
-	numOfSim[1]  = 0;
-	numOfSim[2]  = 0;
-	numOfSim[3]  = 0;
-	numOfSim[4]  = 0;
-	numOfSim[5]  = 0;
-	numOfSim[6]  = 0;
-	numOfSim[7]  = -1;
-	numOfSim[8]  = 0;
-	numOfSim[9]  = -1;
-	numOfSim[10] = 0;
-	numOfSim[11] = 0;
-	numOfSim[12] = 0;
-	numOfSim[13] = 0;
-	numOfSim[14] = 0;
-	numOfSim[15] = 0;
+	int	i = 0;
+	while (i < NUM_ELEMENT)
+	{
+		if (i >= 3)
+			numOfSim[i] = 0;
+		else
+			numOfSim[i] = -1;
+		i++;
+	}
+	//numOfSim[0]  = -1;
+	//numOfSim[1]  = -1;
+	//numOfSim[2]  = -1;
+	//numOfSim[3]  = 0;
+	//numOfSim[4]  = 0;
+	//numOfSim[5]  = 0;
+	//numOfSim[6]  = 0;
+	//numOfSim[7]  = 0;
+	//numOfSim[8]  = 0;
+	//numOfSim[9]  = 0;
+	//numOfSim[10] = 0;
+	//numOfSim[11] = 0;
+	//numOfSim[12] = 0;
+	//numOfSim[13] = 0;
+	//numOfSim[14] = 0;
+	//numOfSim[15] = 0;
+	//numOfSim[16] = 0;
 }
 
 void	Config::fillDirective(int start, int end, string& configFile, string nameBlock, vector<Block>& servers)
@@ -231,6 +246,7 @@ Config::Config()
 	deleteStatic = false;
 	status = 200;
 	logFile = -1;
+	toDelete_session = "delete.d";
 }
 
 Config::~Config()
