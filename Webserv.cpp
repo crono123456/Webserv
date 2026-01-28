@@ -93,13 +93,13 @@ void	WebServer::parseConfigFile(string& configFile)
 	//	while (i < len)
 	//	{
 	//		cout << "-----------------------Way Point: " << servers[i].wayPoint << endl;
-	//		//size_t	j = 0;
-	//		//while (j < servers[i].conf.index.size())
-	//		//{
-	//		//	cout << "index: " << servers[i].conf.index[j] << endl;
-	//		//	j++;
-	//		//}
-	//		cout << "toDelete_session: " << servers[i].conf.toDelete_session << endl;
+	//		size_t	j = 0;
+	//		while (j < servers[i].conf.index.size())
+	//		{
+	//			cout << "index: " << servers[i].conf.index[j] << endl;
+	//			j++;
+	//		}
+	//		//cout << "toDelete_session: " << servers[i].conf.toDelete_session << endl;
 	//		i++;
 	//	}
 	//	cout << "\033[33m=======================================\033[0m\n";

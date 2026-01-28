@@ -27,37 +27,46 @@ int	check_extention(string nameFile, string	extention)
 	return (1);
 }
 
-int main(int ac, char *av[])
+int checkConfigFile(WebServer &web, string av)
 {
-	WebServer		web;
-	std::ifstream	readFile(av[1]);
+	std::ifstream	readFile(av.c_str());
 	string			configFile;
 	int				fd;
 
-	if (ac != 2)
-		return (std::cerr << "Should be: ./webserv [configuration file]\n", 1);
-	if (!check_extention(av[1], ".conf"))
-		return (std::cerr << "Invalid File Format\n", 1);
-	fd = open(av[1], __O_DIRECTORY);
+	
+	if (!check_extention(av, ".conf"))
+		return (std::cerr << "Invalid File Format\n", 0);
+	fd = open(av.c_str(), __O_DIRECTORY);
 	if (fd != -1)
 	{
 		readFile.close();
 		close(fd);
-		std::cerr << "[" << av[1] << "] Is Directory\n";
-		return 1;
+		std::cerr << "[" << av << "] Is Directory\n";
+		return 0;
 	}
 	else if (!readFile.is_open())
 	{
 		close(fd);
-		std::cerr << "[" << av[1] << "] not found\n";
-		return 1;
+		std::cerr << "[" << av << "] not found\n";
+		return 0;
 	}
 	close(fd);
 	getline(readFile, configFile, '\0');
 	readFile.close();
+	web.parseConfigFile(configFile);
+	return 1;
+}
+
+int main(int ac, char *av[])
+{
+	WebServer		web;
+	
+	if (ac != 2)
+		return (std::cerr << "Should be: ./webserv [configuration file]\n", 1);
 	try
 	{
-		web.parseConfigFile(configFile);
+		if (!checkConfigFile(web, av[1]))
+			return 1;
 	}
 	catch(const std::exception& e)
 	{
