@@ -86,11 +86,6 @@ class Block
 		void	parseBlock(string& configFile, int& start, vector<string>& values, vector<Block>& servers);
 };
 
-class HttpRequest
-{
-	
-};
-
 class WebServer
 {
 	public:
@@ -102,7 +97,8 @@ class WebServer
 
 void	splitWithSep(string str, vector<string>& values, string seperator);
 void	splitStr(string str, vector<string>& values);
-int		strIsDigit(string& str);
+bool	strIsDigit(string& str);
+bool	strIsSpace(string& str);
 void	checkSimilarity(vector<int> v1, vector<int> v2);
 void	checkSimilarity(vector<Block>& blocks, string& wayPoint);
 void	checkSimilarity(vector<string> &values);

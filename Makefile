@@ -8,6 +8,7 @@ SRC = \
 	Config.cpp \
 	Block.cpp \
 	strIsDigit.cpp \
+	strIsSpace.cpp \
 	splitString.cpp \
 	parseListen.cpp \
 	checkSimilarity.cpp \
