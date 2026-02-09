@@ -10,6 +10,18 @@ json::json(const pair<string, JsonValue> &node){
 	_data.insert(node);
 }
 
+bool	json::empty(){ return (_data.empty()); }
+
+static string	&replacenl(string &str) {
+	size_t pos = str.find("\n");
+	while (pos != std::string::npos)
+	{
+		str.replace(pos, 1,"\\n");
+		pos = str.find("\n");
+	}
+	return (str);
+}
+
 string	json::toString() const
 {
 	std::string	value = "{";
@@ -18,7 +30,7 @@ string	json::toString() const
 		const_iterator	next = it;
 		string	str = it->second.toPrintable();
 		if (it->second.isString())
-			str = string("\"") + str + "\"";
+			str = string("\"") + replacenl(str) + "\"";
 		std::advance(next, 1);
 		value += "\"" + it->first + "\": " + str;
 		if (next != end())

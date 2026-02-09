@@ -81,13 +81,19 @@ class JsonValue
 		JsonValue			&operator=(const string            &val);
 		JsonValue			&operator=(const json              &val);
 		JsonValue			&operator=(const vector<JsonValue> &val);
-		bool				toBool() const;
-		long				toLong() const;
-		unsigned long		toULong() const;
 		string				toPrintable() const;
-		string				toString() const;
-		json				toJson() const;
-		vector<JsonValue>	toVector() const;
+		bool				&toBool();
+		long				&toLong();
+		unsigned long		&toULong();
+		string				&toString();
+		json				&toJson();
+		vector<JsonValue>	&toVector();
+		const bool				&toBool() const;
+		const long				&toLong() const;
+		const unsigned long		&toULong() const;
+		const string			&toString() const;
+		const json				&toJson() const;
+		const vector<JsonValue>	&toVector() const;
 		bool	isNull() const;
 		bool	isBool() const;
 		bool	isLong() const;
@@ -97,5 +103,10 @@ class JsonValue
 		bool	isVector() const;
 		friend ostream	&operator<<(ostream &out,const JsonValue &t);
 };
+
+string	to_string(bool value);
+string	to_string(long value);
+string	to_string(unsigned long value);
+
 
 #endif
