@@ -4,14 +4,11 @@ static void	checkBlockServer(int i, string configFile)
 {
 	int	o = 0;
 	int	c = 0;
-	int	start = 0;
 
 	while (isspace(configFile[i]))
 		i++;
 	if (configFile[i] != '{')
 		throw runtime_error("Must be '{'");
-	if (configFile[i] == '{')
-		start = i;
 	while (configFile[i])
 	{
 		if (configFile[i] == '{')
@@ -72,11 +69,6 @@ void	WebServer::parseConfigFile(string& configFile)
 	};
 	cout << parseMssg[0];
 	checkBlocks(configFile, servers);
-	if (servers.size() > 1)
-	{
-		servers.insert(servers.begin(), servers.back());
-		servers.erase(servers.end());
-	}
 	cout << parseMssg[1];
 	cout << parseMssg[2];
 	cout << parseMssg[3];
