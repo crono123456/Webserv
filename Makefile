@@ -15,9 +15,13 @@ SRC = \
 	convertToBytes.cpp \
 	checkPermission.cpp \
 	fillVector.cpp \
-	methodDirective.cpp
+	methodDirective.cpp \
+	Json.cpp \
+	JsonValue.cpp \
+	Event.cpp \
+	EventManager.cpp
 
-HDR = blue_prints.hpp
+HDR = multiplexing.hpp
 
 OBJ = $(SRC:.cpp=.o)
 

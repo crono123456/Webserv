@@ -1,0 +1,155 @@
+#include "multiplexing.hpp"
+
+EventManager::EventManager(): _special_event(0), _current_queue(0), _running(false) {}
+
+EventManager::~EventManager(){
+	for (size_t i = 0; i < _fds.size(); i++)
+	{
+		if (_fds[i].fd >= 0)
+			close(_fds[i].fd);
+	}
+}
+
+void	EventManager::check(){
+	int	p;
+	int timeout = 30000;
+	// if (_fds.empty())
+	// 	return ;
+	if (_special_event)
+		timeout = 10;
+	p = poll(_fds.data(), _fds.size(), timeout);
+	//std::cout << "poll special: " << _special_event << std::endl;
+	//std::cout << "poll event: " << p << std::endl;
+	if (p < 0)
+		throw std::runtime_error(strerror(errno));
+}
+
+void	EventManager::startServer()
+{
+	size_t	i = 0;
+	_running = true;
+	// for (size_t i = 0; i < 3; i++)
+	while (_running)
+	{
+		//std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
+		swapQueue();
+		check();
+		runEvents();
+		i++;
+	}
+}
+
+void	EventManager::stop(){ _running = false; }
+
+void	EventManager::addSpEvent(){ _special_event++; }
+
+void	EventManager::removeSpEvent(){ _special_event--; }
+
+void	EventManager::swapQueue(){ _current_queue = (_current_queue + 1) % 2; }
+
+void	EventManager::addToFreeQueue(const Event &ev) { _queue[(_current_queue + 1) % 2].push_back(ev); }
+
+json	EventManager::getData(size_t index){ return (_metadata[index].at("data").toJson()); }
+
+void	EventManager::runEvents(){
+	vector<Event>	&queue = _queue[_current_queue];
+
+	if (queue.empty())
+		throw std::runtime_error("no events");
+	//std::cout << "events: " << queue.size() << "\n";
+	for(size_t i = 0; i < queue.size(); i++)
+	{
+		Event	&ev = queue[i];
+		//std::cout << "type: " << ev.getEventString() << std::endl;
+		ev.execute();
+	}
+	queue.clear();
+}
+
+storage	EventManager::isfree(){
+	if (!_free_space.empty())
+		return (REPLACE);
+	else if (_fds.size() < MAXPOLLFD)
+		return (NEW);
+	return (FULL);
+}
+
+size_t	EventManager::addNewFd(pollfd pfd, json metadata, storage store){
+	size_t	i;
+	removeSpEvent();
+	if (store == REPLACE)
+	{
+		i = _free_space.front();
+		_free_space.erase(_free_space.begin());
+		_fds[i] = pfd;
+		_metadata[i] = metadata;
+	}
+	else
+	{
+		i = _fds.size();
+		_fds.push_back(pfd);
+		_metadata.push_back(metadata);
+	}
+	return (i);
+}
+
+void	EventManager::createEvent(iotype type, json input){
+	addSpEvent();
+	input["type"] = type;
+	addToFreeQueue(Event(this, -1, 0, ADDFD, type, input));
+}
+
+void	EventManager::removeFd(size_t index){
+	removeSpEvent();
+	//std::cout << "removed: " << _fds[index].fd << std::endl;
+	close(_fds[index].fd);
+	if (index + 1 == _fds.size())
+	{
+		_fds.erase(_fds.begin() + index);
+		_metadata.erase(_metadata.begin() + index);
+	}else
+	{
+		_fds[index].fd = -1;
+		_free_space.push_back(index);
+	}
+}
+
+int	EventManager::getRevent(size_t index){
+	return (_fds[index].revents);
+}
+
+int	EventManager::getFd(size_t index){
+	return (_fds[index].fd);
+}
+
+void	EventManager::setPollEvent(size_t index, int event){
+	_fds[index].events = event;
+}
+
+json	EventManager::toJson(){
+	json	ar;
+	ar["fd_data"] = vector<JsonValue>();
+	vector<JsonValue>	*arr = &ar.at("fd_data").toVector();
+	for (size_t i = 0; i < _fds.size(); i++)
+	{
+		json	j;
+		j["fd"] = _fds[i].fd;
+		j["event"] = _fds[i].events;
+		j["revent"] = _fds[i].revents;
+		j["metadata"] = _metadata[i];
+		arr->push_back(j);
+	}
+	ar["queue1"] = vector<JsonValue>();
+	arr = &(ar.at("queue1").toVector());
+	for (size_t i = 0; i < _queue[0].size(); i++)
+		arr->push_back(_queue[0][i].toJson());
+	ar["queue2"] = vector<JsonValue>();
+	arr = &(ar.at("queue2").toVector());
+	for (size_t i = 0; i < _queue[1].size(); i++)
+		arr->push_back(_queue[1][i].toJson());
+	ar["free_space"] = vector<JsonValue>();
+	arr = &(ar.at("free_space").toVector());
+	for (size_t i = 0; i < _free_space.size(); i++)
+		arr->push_back(JsonValue(_free_space[i]));
+	return (ar);
+}

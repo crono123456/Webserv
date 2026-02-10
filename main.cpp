@@ -1,4 +1,4 @@
-#include "blue_prints.hpp"
+#include "multiplexing.hpp"
 
 int	creatSocketServer()
 {
@@ -59,13 +59,13 @@ int checkConfigFile(WebServer &web, string av)
 
 int main(int ac, char *av[])
 {
-	WebServer		web;
+	EventManager	manager;
 	
 	if (ac != 2)
 		return (std::cerr << "Should be: ./webserv [configuration file]\n", 1);
 	try
 	{
-		if (!checkConfigFile(web, av[1]))
+		if (!checkConfigFile(manager.config, av[1]))
 			return 1;
 	}
 	catch(const std::exception& e)
