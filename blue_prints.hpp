@@ -73,6 +73,7 @@ class Config
 		int					logFile;
 		string				toDelete_session;
 		vector<Block>		locations;
+		static int			shouldReturn;
 		void	parseListen(string str);
 		void	fillDirective(int start, int end, string& configFile, string nameBlock, vector<Block>& servers);
 };

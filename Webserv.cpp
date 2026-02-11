@@ -44,7 +44,7 @@ static void	checkBlocks(string configFile, vector<Block>& servers)
 			if (!serverBlock.conf.IP.size())
 			{
 				serverBlock.conf.IP.push_back(0);
-				serverBlock.conf.PORT.push_back(80);
+				serverBlock.conf.PORT.push_back(htons(80));
 			}
 			servers.push_back(serverBlock);
 			n = 1;
@@ -76,25 +76,26 @@ void	WebServer::parseConfigFile(string& configFile)
 
 	//#------DEBUG---------------------------------
 
-	//{
-	//	size_t	i = 0;
-	//	size_t	len = servers.size();
+	// {
+	// 	size_t	i = 0;
+	// 	size_t	len = servers.back().conf.IP.size();
 
-	//	cout << "\033[33m================ DEBUG ================\033[0m\n";
+	// 	cout << "\033[33m================ DEBUG ================\033[0m\n";
 
-	//	while (i < len)
-	//	{
-	//		cout << "-----------------------Way Point: " << servers[i].wayPoint << endl;
-	//		size_t	j = 0;
-	//		while (j < servers[i].conf.index.size())
-	//		{
-	//			cout << "index: " << servers[i].conf.index[j] << endl;
-	//			j++;
-	//		}
-	//		//cout << "toDelete_session: " << servers[i].conf.toDelete_session << endl;
-	//		i++;
-	//	}
-	//	cout << "\033[33m=======================================\033[0m\n";
-	//}
+	// 	while (i < len)
+	// 	{
+	// 		// cout << "-----------------------Way Point: " << servers[i].wayPoint << endl;
+	// 		// size_t	j = 0;
+	// 		// while (j < servers[i].conf.index.size())
+	// 		// {
+	// 		// 	cout << "index: " << servers[i].conf.index[j] << endl;
+	// 		// 	j++;
+	// 		// }
+	// 		cout << "ip: " << ntohs(servers.back().conf.IP[i]) << endl;
+	// 		cout << "port: " << ntohs(servers.back().conf.PORT[i]) << endl;
+	// 		i++;
+	// 	}
+	// 	cout << "\033[33m=======================================\033[0m\n";
+	// }
 
 }

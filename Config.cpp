@@ -1,5 +1,7 @@
 #include "blue_prints.hpp"
 
+int Config::shouldReturn = 0;
+
 static void	applyDirective(int& num, Config& conf, vector<string> values, string &nameBlock)
 {
 	int	nbr;
@@ -78,6 +80,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 				throw runtime_error("must be between 100 and 599");
 			conf.status = nbr;
 			conf.URL = values[1];
+			Config::shouldReturn = 1;
 			break;
 		case POST_STATIC:
 			checkPermission(values, conf.postStatic);
@@ -103,6 +106,9 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 {
 	int i = 0;
+
+	if (Config::shouldReturn)
+		throw runtime_error("There should be nothing after return");
 	while (i < NUM_ELEMENT)
 	{
 		if (conf.arrDirective[i] == name)

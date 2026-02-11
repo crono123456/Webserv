@@ -57,17 +57,17 @@ void	partIP(string str, vector<int>& IP, vector<int>& PORT, int p)
 	memset(&nbr, atoi(strIP[1].c_str()), 3);
 	memset(&nbr, atoi(strIP[2].c_str()), 2);
 	memset(&nbr, atoi(strIP[3].c_str()), 1);
-	IP.push_back(nbr);
+	IP.push_back(htons(nbr));
 	if (p)
 	{
 		if (!strIsDigit(listen[1]))
 			throw runtime_error("Invalid PORT: must be digit");
 		if (listen[1].size() > 5 || atoi(listen[1].c_str()) > 65535)
 			throw runtime_error("must be less than 65536");
-		PORT.push_back(atoi(listen[1].c_str()));
+		PORT.push_back(htons(atoi(listen[1].c_str())));
 	}
 	else
-		PORT.push_back(80);
+		PORT.push_back(htons(80));
 }
 
 void	Config::parseListen(string str)
@@ -88,7 +88,7 @@ void	Config::parseListen(string str)
 		if (!strIsDigit(str))
 			throw runtime_error("Invalid PORT: must be digit");
 		IP.push_back(0);
-		PORT.push_back(atoi(str.c_str()));
+		PORT.push_back(htons(atoi(str.c_str())));
 	}
 
 	checkSimilarity(IP, PORT);
