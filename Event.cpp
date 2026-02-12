@@ -134,18 +134,7 @@ void	EventManager::Event::addFd(json &input){
 	//std::cout << "<[END]>\n";
 }
 
-static void	getIpPort(sockaddr_in &info, json &data){
-	unsigned char	*buff;
-	string	string;
-	
-	buff = reinterpret_cast<unsigned char *>(&info.sin_addr.s_addr);
-	string = to_string((long)buff[0]) + '.';
-	string += to_string((long)buff[1]) + '.';
-	string += to_string((long)buff[2]) + '.';
-	string += to_string((long)buff[3]);
-	data["ip"] = string;
-	data["port"] = to_string((long)ntohs(info.sin_port)); 
-}
+
 
 void	EventManager::Event::acceptClient(json &input){
 	(void)input;

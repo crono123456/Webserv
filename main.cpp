@@ -67,6 +67,8 @@ int main(int ac, char *av[])
 	{
 		if (!checkConfigFile(manager.config, av[1]))
 			return 1;
+		manager.setupServer();
+		manager.startServer();
 	}
 	catch(const std::exception& e)
 	{

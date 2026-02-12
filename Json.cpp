@@ -73,7 +73,7 @@ json::const_iterator	json::find(const string &key) const{
 JsonValue	&json::at(const string &key){
 	iterator	it = find(key);
 	if (it == end())
-		throw std::out_of_range("key out of range");
+		throw std::out_of_range(key + ": key out of range");
 	return (it->second);
 }
 

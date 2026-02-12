@@ -1,5 +1,18 @@
 #include "multiplexing.hpp"
 
+void	getIpPort(sockaddr_in &info, json &data){
+	unsigned char	*buff;
+	string	string;
+	
+	buff = reinterpret_cast<unsigned char *>(&info.sin_addr.s_addr);
+	string = to_string((long)buff[0]) + '.';
+	string += to_string((long)buff[1]) + '.';
+	string += to_string((long)buff[2]) + '.';
+	string += to_string((long)buff[3]);
+	data["ip"] = string;
+	data["port"] = to_string((long)ntohs(info.sin_port)); 
+}
+
 EventManager::EventManager(): _special_event(0), _current_queue(0), _running(false) {}
 
 EventManager::~EventManager(){
@@ -22,6 +35,35 @@ void	EventManager::check(){
 	//std::cout << "poll event: " << p << std::endl;
 	if (p < 0)
 		throw std::runtime_error(strerror(errno));
+}
+
+json	createSocket(int ip, int port){
+	json		data;
+	int			sock;
+	sockaddr_in	sockdata;
+
+	sock = socket(AF_INET, SOCK_STREAM, 0);
+	if (sock == -1)
+		throw	runtime_error(string("socket: ") + strerror(errno));
+	sockdata.sin_family = AF_INET;
+	sockdata.sin_addr.s_addr = ip;
+	sockdata.sin_port = port;
+	if (bind(sock, (sockaddr *)&sockdata, sizeof(sockdata)) == -1)
+		(void)close(sock), throw runtime_error(string("bind: ") + strerror(errno));
+	if (listen(sock, 10) == -1)
+		(void)close(sock), throw runtime_error(string("listen: ") + strerror(errno));
+	data["fd"] = sock;
+	getIpPort(sockdata, data);
+	return (data);
+}
+
+void	EventManager::setupServer(){
+	vector<int>	&ips = config.servers.back().conf.IP;
+	vector<int>	&ports = config.servers.back().conf.PORT;
+
+	for (size_t i = 0; i < ips.size(); i++)
+		createEvent(SOCKET, createSocket(ips[i], ports[i]));
+	
 }
 
 void	EventManager::startServer()

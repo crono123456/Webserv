@@ -100,4 +100,6 @@ class EventManager
 		json	toJson();
 };
 
+void	getIpPort(sockaddr_in &info, json &data);
+
 #endif
