@@ -46,6 +46,58 @@ void	Response::updateStatusCode(int statusCode)
 	throw std::runtime_error(ss.str());
 }
 
+json	Response::toJson(void)
+{
+	json	Data;
+
+	Data["status_code"] = status_code;
+	Data["type"] = type;
+	Data["request"] = request;
+	Data["pid"] = pid;
+	Data["iCanKillit"] = iCanKillit;
+	Data["start"] = start;
+	Data["bytesSent"] = bytesSent;
+	Data["buffer"] = buffer;
+	Data["path"] = path;
+	Data["Query_string"] = Query_string;
+	Data["Path_info"] = Path_info;
+	Data["extension"] = extension;
+	Data["cgiFile"] = cgiFile;
+	Data["contentType"] = contentType;
+	Data["bodySize"] = bodySize;
+	Data["normalSize"] = normalSize;
+	Data["icanRead"] = icanRead;
+	Data["statusText"] = statusText;
+	Data["Cookie"] = Cookie;
+	Data["location"] = location;
+	return (Data);
+}
+
+Response	Response::toValue(json &Data)
+{
+	status_code = Data["status_code"].toLong();
+	type = Data["type"].toLong();
+	request = Data["request"].toJson();
+	pid = Data["pid"].toLong();
+	iCanKillit = Data["iCanKillit"].toBool();
+	start = Data["start"].toLong();
+	bytesSent = Data["bytesSent"].toLong();
+	buffer = Data["buffer"].toString();
+	path = Data["path"].toString();
+	Query_string = Data["Query_string"].toString();
+	Path_info = Data["Path_info"].toString();
+	extension = Data["extension"].toString();
+	cgiFile = Data["cgiFile"].toString();
+	contentType = Data["contentType"].toString();
+	bodySize = Data["bodySize"].toLong();
+	normalSize = Data["normalSize"].toLong();
+	icanRead = Data["icanRead"].toBool();
+	statusText = Data["statusText"].toString();
+	Cookie = Data["Cookie"].toString();
+	location = Data["location"].toString();
+	return (*this);
+}
+
 void	Response::closeFile(std::string name)
 {
 	std::vector<std::string>::iterator it =

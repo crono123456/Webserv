@@ -6,8 +6,8 @@
 #include <vector>
 #include <algorithm>
 #include <sstream>
-#include "../teamFiles/blue_prints.hpp"
-#include "../teamFiles/Json.hpp"
+#include "../blue_prints.hpp"
+#include "../Json.hpp"
 # include <iostream>
 # include <cstring>
 # include <cstdlib>
@@ -61,45 +61,47 @@ class Response
 		std::string					Cookie;
 		std::string					location;
         Response(json request, Block blue_print, std::map<std::string, json>	&sess);
-		void									checkDiUpload(void);
-        int										checkfile(void);
-		int										searchInMap(void);
-        void									ft_setResponseMembers(void);
-        void									ft_parsURL(void);
-        int										ft_findeErrorPage(void);
-        void									ft_isPathSafe(void);
-        void									ft_pathType(void);
-        void									ft_finde(void);
-        void									ft_parsPath(void);
-        void									ft_extensions(std::string str);
-        int										ft_findQuary(std::string real, std::string &newstr);
-		void									ft_treatExFilAndDer(void);
-		void									ft_PosteStaticFile(void);
-		std::string								generateHttpHeaders(void);
-		std::string								getStatusText(void);
-		std::string								getDate(void);
-		std::string								generateHttpErrorPage(std::string statusCode);
-		std::string								getContentType(void);
-		std::string								getContentLength(void);
-		std::string								ft_checkNewurl(std::string url, std::string newPath);
-        void									ft_readStaticFile(std::string FileName);
-		void									ft_free(void);
-        void									session(void);
-		void                                    fillinfo(void);
-        std::string								generateRandom(int num);
-        void									ft_getContentFile(void);
-		void									ft_listDer(void);
-		void									ft_geneHtml(void);
-		void									ft_Delete(void);
-		void									deleteStaticFile(void);
-		void									ft_PostMethod(void);
-        void									checkForIndexFiles();
-		void									splitInfo(std::string &str, char delimiter);
-		void									closeFile(std::string name);
-		void									trackedFiles(void);
-		void									SendBffer(void);
-		void									updateStatusCode(int statusCode);
-		void									searchForAnyQuary(size_t size, size_t index);
+		void		checkDiUpload(void);
+        int			checkfile(void);
+		int			searchInMap(void);
+        void		ft_setResponseMembers(void);
+        void		ft_parsURL(void);
+        int			ft_findeErrorPage(void);
+        void		ft_isPathSafe(void);
+        void		ft_pathType(void);
+        void		ft_finde(void);
+        void		ft_parsPath(void);
+        void		ft_extensions(std::string str);
+        int			ft_findQuary(std::string real, std::string &newstr);
+		void		ft_treatExFilAndDer(void);
+		void		ft_PosteStaticFile(void);
+		std::string	generateHttpHeaders(void);
+		std::string	getStatusText(void);
+		std::string	getDate(void);
+		std::string	generateHttpErrorPage(std::string statusCode);
+		std::string	getContentType(void);
+		std::string	getContentLength(void);
+		std::string	ft_checkNewurl(std::string url, std::string newPath);
+        void		ft_readStaticFile(std::string FileName);
+		void		ft_free(void);
+        void		session(void);
+		void		fillinfo(void);
+        std::string	generateRandom(int num);
+        void		ft_getContentFile(void);
+		void		ft_listDer(void);
+		void		ft_geneHtml(void);
+		void		ft_Delete(void);
+		void		deleteStaticFile(void);
+		void		ft_PostMethod(void);
+        void		checkForIndexFiles();
+		void		splitInfo(std::string &str, char delimiter);
+		void		closeFile(std::string name);
+		void		trackedFiles(void);
+		void		SendBffer(void);
+		void		updateStatusCode(int statusCode);
+		void		searchForAnyQuary(size_t size, size_t index);
+		json		toJson(void);
+		Response	toValue(json &Data);
         // std::map<std::string, json>::iterator	split(std::string &str, char delimiter);
         ~Response(void);
 };
