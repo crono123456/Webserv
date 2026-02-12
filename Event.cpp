@@ -170,31 +170,6 @@ void	EventManager::Event::acceptClient(json &input){
 	//std::cout << "<[END]>\n";
 }
 
-void	EventManager::Event::readRequest(json &input){
-	(void)input;
-	//std::cout << "called read request\n";
-	int			pevent = getRevent();
-	char	buff[2000];
-	//std::cout << _index << ", " << pevent << ", " << POLLHUP << std::endl;
-	if (pevent & (POLLERR | POLLHUP))
-		return (remove());
-	if (!(pevent & POLLIN))
-		return (requeue());
-	//std::cout << "<[START]>\n";
-	ssize_t size = recv(getFd(), buff, 1999, 0);
-	if (size == -1)
-		return (requeue());
-	if (!size)
-		return (remove());
-	buff[size] = 0;
-	//std::cout << "buff: " << buff << std::endl;
-	json	j;
-	j["buffer"] = buff;
-	setPollEvent(POLLOUT);
-	nextEvent(SENDRESPONSE, j);
-	//std::cout << "<[END]>\n";
-}
-
 void	EventManager::Event::sendResponse(json &input){
 	(void)input;
 	//std::cout << "called send response\n";
