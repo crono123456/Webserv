@@ -36,7 +36,7 @@ enum	storage{
 
 class EventManager
 {
-	private:
+	public:
 		class	Event
 		{
 			public:
@@ -69,14 +69,6 @@ class EventManager
 				json	toJson() const;
 				string	getEventString() const;
 		};
-		vector<pollfd>	_fds;
-		vector<json>	_metadata;
-		vector<size_t>	_free_space;
-		size_t			_special_event;
-		vector<Event>	_queue[2];
-		int				_current_queue;
-		bool			_running;
-	public:
 		WebServer	config;
 		EventManager();
 		~EventManager();
@@ -98,6 +90,14 @@ class EventManager
 		void	runEvents();
 		void	swapQueue();
 		json	toJson();
+	private:
+		vector<pollfd>	_fds;
+		vector<json>	_metadata;
+		vector<size_t>	_free_space;
+		size_t			_special_event;
+		vector<Event>	_queue[2];
+		int				_current_queue;
+		bool			_running;
 };
 
 void	getIpPort(sockaddr_in &info, json &data);
