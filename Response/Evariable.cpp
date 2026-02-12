@@ -1,0 +1,90 @@
+#include "Evariable.hpp"
+
+char	*ft_strcopy(std::string str)
+{
+	size_t	i = 0;
+
+	char	*dest = new	char[str.size() + 1];
+	while (str[i])
+	{
+		dest[i] = str[i];
+		i++;
+	}
+	dest[i] = '\0';
+	return (dest);
+}
+
+void	Evariable::ft_setenv(void)
+{
+	std::map<std::string, std::string>::iterator	it = mymap.begin();
+	std::string										str;
+	size_t											i = 0;
+	while (it != mymap.end())
+	{
+		str = it->first + "=" + it->second;
+		env[i] = ft_strcopy(str);
+		i++;
+		it++;
+	}
+	env[i] = NULL;
+}
+
+std::string toUpper(const std::string &s)
+{
+    size_t      i = 0;
+    std::string result = s;
+
+    while (i < result.size())
+    {
+        result[i] = std::toupper(result[i]);
+        i++;
+    }
+    return(result);
+}
+
+Evariable::Evariable(Response &response)
+{
+	size_t				i = 0;
+	std::stringstream	ss;
+	std::string keys[] = {
+		"GATEWAY_INTERFACE",
+		"SCRIPT_NAME",
+		"SCRIPT_FILENAME",
+		"QUERY_STRING",
+		"SERVER_NAME",
+		"SERVER_SOFTWARE"
+	};
+	mymap[keys[0]] = "CGI/1.1";
+	mymap[keys[1]] = response.request["PATH"].toString();
+	if (mymap[keys[1]][0] != '/')
+		mymap[keys[1]].insert(0, "/");
+	mymap[keys[2]] = response.cgiFile;
+	mymap[keys[3]] = response.Query_string;
+	mymap[keys[4]] = "serverName";
+	mymap[keys[5]] = "MyServer/0.1";
+	while (i < response.request.getKeys().size())
+	{
+		if (response.request.getKeys()[i] == "content_length" || response.request.getKeys()[i] == "clientFd" || response.request.getKeys()[i] == "port")
+		{
+			ss << response.request[response.request.getKeys()[i]].toLong();
+			mymap[toUpper(response.request.getKeys()[i])] = ss.str();
+			ss.clear();
+			ss.str("");
+		}
+		else if (response.request.getKeys()[i] != "request_methodL")
+			mymap[toUpper(response.request.getKeys()[i])] = response.request[response.request.getKeys()[i]].toString();
+		i++;
+	}
+	env = new char*[mymap.size() + 1];
+	ft_setenv();
+	response.env = env;
+}
+
+Evariable::~Evariable(void)
+{
+}
+
+char	**Evariable::getenv(void)
+{
+	return (env);
+}

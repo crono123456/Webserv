@@ -1,0 +1,1081 @@
+#include "Response.hpp"
+
+void	ft_fillTest(json &request, Block &blue_print)
+{
+	Block	first_block;
+
+	blue_print.wayPoint = "/test";
+	blue_print.conf.locations.push_back(first_block);
+	blue_print.conf.locations[0].conf.cgi[".py"] = "/usr/bin/python3";
+	blue_print.conf.locations[0].conf.methods = GET | DELETE | POST;
+	blue_print.conf.locations[0].conf.root = "/home/osouadi/Desktop";
+	blue_print.conf.locations[0].conf.max_body_size = 8000;
+	blue_print.conf.locations[0].conf.toDelete_session = "/my_webserver/make_response/UserSpace/delete.d";
+	blue_print.conf.locations[0].conf.index.push_back("index.html");
+	blue_print.conf.locations[0].conf.index.push_back("index1.html");
+	blue_print.conf.locations[0].conf.index.push_back("index2.html");
+	blue_print.conf.locations[0].conf.deleteStatic = true;
+	blue_print.conf.locations[0].conf.postStatic = true;
+	blue_print.conf.locations[0].conf.showDir = true;
+	blue_print.conf.locations[0].conf.auth.push_back("/my_webserver/make_response/UserSpace/login.html");
+	blue_print.conf.locations[0].conf.auth.push_back("/my_webserver/make_response/UserSpace/game.html");
+	blue_print.conf.locations[0].conf.keyWord.push_back("username");
+	blue_print.conf.locations[0].conf.keyWord.push_back("password");
+	blue_print.conf.locations[0].conf.upload = true;
+	blue_print.conf.locations[0].conf.uploadDir = "/upload";
+	blue_print.conf.locations[0].conf.status = 301;
+	blue_print.conf.locations[0].conf.URL = "";
+	blue_print.conf.locations[0].conf.errorPage[402] = "my_webserver/404.html";
+	blue_print.conf.locations[0].conf.errorPage[403] = "my_webserver/403.html";
+	blue_print.conf.locations[0].conf.errorPage[200] = "my_webserver/200.html";
+	request["http_version"] = "HTTP/1.1";
+	request["Host"] = "localhost:8080";
+	request["User-Agent"] = "Mozilla/5.0";
+	request["Accept"] = "text/html,application/xhtml+xml";
+	request["Connection"] = "keep-alive";
+	request["serverPort"] = "8080";
+	request["port"] = 8080;
+}
+
+void	Response::updateStatusCode(int statusCode)
+{
+	std::stringstream	ss;
+
+	ss << statusCode;
+	this->status_code = statusCode;
+	throw std::runtime_error(ss.str());
+}
+
+void	Response::closeFile(std::string name)
+{
+	std::vector<std::string>::iterator it =
+	std::find(this->filesToClose.begin(), this->filesToClose.end(), name);
+
+	if (this->arryFilesO[name] >= 0)
+		close(this->arryFilesO[name]);
+	this->arryFilesO[name] = -1;
+	if (it != this->filesToClose.end())
+		this->filesToClose.erase(it);
+}
+
+void	Response::trackedFiles(void)
+{
+	size_t									i = 0;
+	std::map<std::string, int>::iterator	it;
+
+	while (i < this->filesToClose.size())
+	{
+		it = this->arryFilesO.find(this->filesToClose[i]);
+		if (it != this->arryFilesO.end())
+		{
+			if (it->second >= 0)
+				close(it->second);
+			it->second = -1;
+		}
+		i++;
+	}
+	this->filesToClose.clear();
+}
+
+void	Response::ft_free(void)
+{
+	size_t	i = 0;
+
+	while (this->env && this->env[i])
+	{
+		delete[] this->env[i];
+		i++;
+	}
+	if (this->env)
+		delete[] this->env;
+	this->env = NULL;
+}
+
+std::string	Response::ft_checkNewurl(std::string url, std::string newPath)
+{
+	size_t			size;
+
+	size = url.rfind('/');
+	if (size == url.size() - 1)
+	{
+		if (url != "/")
+		{
+			url.erase(size, 1);
+			size = url.rfind('/');
+		}
+	}
+	if (newPath == "..")
+	{
+		if (size == 0 || size == std::string::npos)
+            return "/";
+		url.erase(size, url.size() - size);
+		return (url);
+	}
+	else if (newPath == ".")
+		return (url);
+	if(url[url.size() - 1] != '/')
+		url += '/';
+	return (url + newPath);
+}
+
+void	Response::ft_geneHtml(void)
+{
+    size_t  i = 0;
+
+	this->extension = ".html";
+	this->buffer +=
+		"<!DOCTYPE html>\n"
+		"<html lang=\"en\">\n"
+		"<head>\n"
+		"    <meta charset=\"UTF-8\">\n"
+		"    <title>Index of " + this->path + "</title>\n"
+		"    <style>\n"
+		"        body {\n"
+		"            font-family: monospace;\n"
+		"            background: #000;\n"
+		"            color: #fff;\n"
+		"            font-size: 18px;\n"
+		"        }\n"
+		"        h1 {\n"
+		"            font-size: 25px;\n"
+		"            margin-bottom: 30px;\n"
+		"        }\n"
+		"        table {\n"
+		"            width: 100%;\n"
+		"            border-collapse: collapse;\n"
+		"        }\n"
+		"        th, td {\n"
+		"            padding: 4px 8px;\n"
+		"            text-align: left;\n"
+		"        }\n"
+		"        th {\n"
+		"            border-bottom: 1px solid #aaa;\n"
+		"        }\n"
+		"        a {\n"
+		"            text-decoration: none;\n"
+		"        }\n"
+		"        a:hover {\n"
+		"            text-decoration: underline;\n"
+		"        }\n"
+		"    </style>\n"
+		"</head>\n"
+		"<body>\n"
+		"    <h1>" + this->path + "</h1>\n"
+		"    <table>\n"
+		"        <tr>\n"
+		"            <th>Name</th>\n"
+		"        </tr>\n";
+		while (i < this->directory_content.size() && i != 50)
+		{
+			this->buffer +=
+			"        <tr style=\"border-bottom:1px solid #ddd;\">\n"
+			"            <td style=\"padding:6px 10px;\">\n"
+			"                  <a href=\""
+			+ ft_checkNewurl(this->request["PATH"].toString(),
+							this->directory_content[i]) +
+			"\" style=\"text-decoration:none;color:#0066cc;\">"
+			+ this->directory_content[i] +
+			"</a>\n"
+			"            </td>\n"
+			"        </tr>\n";
+			i++;
+		}
+        this->buffer +=
+		"    </table>\n"
+		"</body>\n"
+		"</html>\n";
+}
+
+void	Response::checkForIndexFiles(void)
+{
+	std::string	path = this->path;
+	size_t		i = 0;
+	struct stat	s;
+
+	while (i < this->blue_print.conf.index.size())
+	{
+		path += this->blue_print.conf.index[i];
+		if (!stat(path.c_str(), &s) && !S_ISDIR(s.st_mode))
+		{
+			this->path = path;
+			return ;
+		}
+		path = this->path;
+		i++;
+	}
+}
+
+void	Response::ft_listDer(void)
+{
+	struct dirent	*smydir;
+
+	checkForIndexFiles();
+	if (this->path[this->path.size() - 1] != '/')
+	{
+		this->type = FIL;
+		this->blue_print.conf.cgi.clear();
+		ft_getContentFile();
+		return ;
+	}
+	DIR	*mydir = opendir(this->path.c_str());
+	if (!mydir)
+		updateStatusCode(500);
+	smydir = readdir(mydir);
+	if (!smydir)
+	{
+		closedir(mydir);
+		updateStatusCode(500);
+	}
+	while (smydir)
+    {
+		this->directory_content.push_back(smydir->d_name);
+	    smydir = readdir(mydir);
+	}
+	closedir(mydir);
+	ft_geneHtml();
+	this->bodySize = this->buffer.size();
+	SendBffer();
+}
+
+int	Response::ft_findeErrorPage(void)
+{
+	struct stat								s;
+	std::map<int, std::string>::iterator	it = this->blue_print.conf.errorPage.find(this->status_code);
+	
+	this->path = this->blue_print.conf.root;
+	if (it != this->blue_print.conf.errorPage.end())
+	{
+		this->path += it->second;
+		if (!stat(this->path.c_str(), &s) && !S_ISDIR(s.st_mode))
+		{
+			this->bodySize = s.st_size;
+			ft_extensions(this->path);
+			ft_readStaticFile("StaticFileFD");
+			return (1);
+		}
+		return (0);
+	}
+	return (0);
+}
+
+std::string Response::generateHttpErrorPage(std::string statusCode)
+{
+    std::string			html;
+
+	if (ft_findeErrorPage())
+		return ("");
+	this->extension = ".html";
+    html += "<!DOCTYPE html>\r\n";
+    html += "<html lang=\"en\">\r\n";
+    html += "<head>\r\n";
+    html += "    <meta charset=\"UTF-8\">\r\n";
+    html += "    <title>" + statusCode + " " + getStatusText() + "</title>\r\n";
+    html += "    <style>\r\n";
+    html += "        body { font-family: Arial, sans-serif; background: #f2f2f2; color: #333; text-align: center; padding: 50px; }\r\n";
+    html += "        h1 { font-size: 50px; }\r\n";
+    html += "        p { font-size: 20px; }\r\n";
+    html += "        .code { font-weight: bold; font-size: 30px; }\r\n";
+    html += "    </style>\r\n";
+    html += "</head>\r\n";
+    html += "<body>\r\n";
+    html += "    <h1>" + statusCode + " " + getStatusText() + "</h1>\r\n";
+    html += "    <p>The server returned an error while trying to process your request.</p>\r\n";
+    html += "    <p class=\"code\">Error " + statusCode + ": " + getStatusText() + "</p>\r\n";
+    html += "</body>\r\n";
+    html += "</html>\r\n";
+    return (html);
+}
+
+void	Response::ft_setResponseMembers(void)
+{
+	this->iCanKillit = 0;
+	this->status_code = 0;
+	this->type = 0;
+	this->pid = 0;
+	this->bodySize = 0;
+	this->normalSize = 0;
+	this->bytesSent = 0;
+	this->icanRead = false;
+	this->arryFilesO["StaticFileFD"] = -1;
+	this->arryFilesO["requestBodyFD"] = -1;
+	this->arryFilesO["cgiOutputFD"] = -1;
+	this->arryFilesO["StaticFileFDP"] = -1;
+	this->arryFilesO["first_arryFdIN"] = -1;
+	this->arryFilesO["first_arryFdOU"] = -1;
+	this->arryFilesO["second_arryFdIN"] = -1;
+	this->arryFilesO["second_arryFdOU"] = -1;
+	this->env = NULL;
+	this->arv = NULL;
+}
+
+void	Response::ft_extensions(std::string str)
+{
+	size_t	index = str.rfind('.');
+
+	this->cgiFile = str;
+	this->path = str;
+	if (index == std::string::npos)
+	{
+		this->extension = "";
+		return ;
+	}
+	this->extension = str.substr(index, str.size() - index);
+}
+
+void	Response::SendBffer(void)
+{
+	ssize_t	size = buffer.size();
+	if (!bytesSent)
+		buffer.insert(0, generateHttpHeaders());
+	// std::cout << "[[[[[[[[[[[" << buffer << "]]]]]]]]]]]\n";
+	ssize_t n = send(this->request["clientFd"].toLong(), this->buffer.c_str(), this->buffer.size(), MSG_DONTWAIT);
+	if (n > 0)
+	{
+		bytesSent += n;
+		if (n > size)
+		{
+			// i shod call this function
+			buffer.erase(0, n);
+		}
+		else
+			buffer.clear();
+	}
+	else if (n == -1 && (errno == EAGAIN || errno == EWOULDBLOCK))
+		return ;
+	else
+	{
+		this->buffer.clear();
+		trackedFiles();
+		updateStatusCode(500);
+	}
+}
+
+void	Response::ft_readStaticFile(std::string FileName)
+{
+	char			buff[BUFFER_SIZE];
+	ssize_t			n;
+	ssize_t			size;
+	
+	if (buffer[0])
+	{
+		SendBffer();
+	}
+	if (this->bytesSent == this->bodySize)
+	{
+		closeFile(FileName.c_str());
+		return ;
+	}
+	if (this->arryFilesO[FileName.c_str()] < 0)
+	{
+		this->arryFilesO[FileName.c_str()] = open(this->path.c_str(), O_RDONLY);
+		this->filesToClose.push_back(FileName.c_str());
+		if (this->arryFilesO[FileName.c_str()] < 0)
+			updateStatusCode(500);
+	}
+	n = read(this->arryFilesO[FileName.c_str()], buff, BUFFER_SIZE - 1);
+	if  (n < 0)
+	{
+		closeFile(FileName.c_str());
+		updateStatusCode(500);
+	}
+	buff[n] = '\0';
+	this->buffer = buff;
+	this->bytesSent += n;
+	size = this->bodySize - this->bytesSent;
+	if (size < 0)
+	{
+		size *= -1;
+		if (size <= n)
+			this->buffer.erase(n - size, size);
+	}
+	this->bytesSent -= n;
+	SendBffer();
+}
+
+int	Response::ft_findQuary(std::string real, std::string &newstr)
+{
+	struct stat	s;
+	std::string	str;
+	size_t		index = 0;
+
+	index = real.find('?', 1);
+	if (index != std::string::npos)
+    	str = real.substr(0, index);
+    while (index <= real.size())
+    {
+		if (stat(str.c_str(), &s))
+			return (0);
+        if (!S_ISDIR(s.st_mode))
+		{
+			newstr = str;
+            return (index + 1);
+		}
+		if (str.size() == real.size())
+			return (0);
+        index = real.find('?', index + 1);
+		if (index == std::string::npos)
+        	index = real.size();
+        str = real.substr(0, index);
+    }
+	return (0);
+}
+
+void	Response::searchForAnyQuary(size_t size, size_t index)
+{
+	if (!size)
+	{
+		size = this->path.find('?', index + 1);
+		if (size != std::string::npos)
+			size++;
+	}
+	if (size != std::string::npos)
+	{
+		this->Query_string = this->path.substr(size, this->path.size() - size);
+		if (size)
+			size--;
+		if (index < size)
+			this->Path_info = this->path.substr(index, size - index);
+	}
+	else
+		this->Path_info = this->path.substr(index, this->path.size() - index);
+}
+
+void	Response::ft_parsPath(void)
+{
+	struct stat		s;
+	std::string		str;
+	size_t			index = 0;
+	size_t			size = 0;
+
+	size = ft_findQuary(this->path, str);
+	index = this->path.find('/', 1);
+	if (index != std::string::npos && !size)
+    	str = this->path.substr(0, index);
+    while (index <= this->path.size() && !size)
+    {
+		if (stat(str.c_str(), &s))
+			return ;
+        if (!S_ISDIR(s.st_mode))
+            break ;
+		if (str.size() == this->path.size())
+			return ;
+        index = this->path.find('/', index + 1);
+		if (index == std::string::npos)
+        	index = this->path.size();
+        str = this->path.substr(0, index);
+    }
+	if (index != std::string::npos)
+		searchForAnyQuary(size, index);
+	ft_extensions(str);
+}
+
+
+void	Response::ft_isPathSafe(void)
+{
+	if (this->request["PATH"].toString().find("/../") == std::string::npos
+		&& this->request["PATH"].toString().find("/..") == std::string::npos)
+		return ;
+	updateStatusCode(403);
+}
+
+void	Response::ft_finde(void)
+{
+	std::string	dest = this->path;
+	size_t		i = 1;
+	long		size = 0;
+	size_t		start = 0;
+	size_t		newsize = 0;
+
+	while (i < this->blue_print.conf.locations.size())
+	{
+		start = this->blue_print.conf.locations[i].wayPoint.size();
+		size = dest.size() - start;
+		if (size <= (long)dest.size() && size >= 0)
+			dest.erase(start, size);
+		if (dest == this->blue_print.conf.locations[i].wayPoint)
+		{
+			size = this->blue_print.conf.locations[i].wayPoint.size();
+			if (newsize <= start)
+			{
+				newsize = size;
+				this->blue_print = this->blue_print.conf.locations[i];
+			}
+		}
+		i++;
+	}
+}
+
+int	Response::searchInMap(void)
+{
+	if (!this->Cookie[0])
+		return (0);
+	this->Cookie.erase(0, 4);
+	std::map<std::string, json>::iterator	it = this->sessions.find(this->Cookie);
+	if (it != this->sessions.end())
+		return (1);
+	return (0);
+}
+
+std::string	Response::generateRandom(int num)
+{
+	int	i = 0;
+	std::string			newstr;
+
+	const std::string	printable =
+		"!\"#$%&'()*+,-./"
+		"0123456789"
+		":<=>?@"
+		"ABCDEFGHIJK\"LMNOPQRSTUVWXYZ"
+		"[\\]^_`"
+		"abcdefghijklmnopqrstuvwxyz"
+		"{|}~";
+	while (i < num)
+	{
+		newstr += printable[rand() % printable.size()];
+		i++;
+	}
+	return (newstr);
+}
+
+// std::map<std::string, json>::iterator	Response::split(std::string &str, char delimiter)
+// {
+// 	size_t	pos;
+
+// 	pos = str.find(delimiter);
+// 	if (pos != std::string::npos)
+// 	{
+// 		std::vector<std::string>::iterator it = std::find(this->blue_print.conf.keyWord.begin(), this->blue_print.conf.keyWord.end(), str.substr(0, pos));
+// 		if (it == this->blue_print.conf.keyWord.end())
+// 		{
+// 			return (sessions.begin());
+// 		}
+// 		std::map<std::string, json>::iterator mapit = sessions.begin();
+// 		while (mapit != sessions.end())
+// 		{
+// 			if (mapit->second.find(*it))
+// 			{
+// 				if (mapit->second[*it].toString() == str.substr(pos + 1, str.size() - (pos + 1)))
+// 				{
+// 					return (mapit);
+// 				}
+// 			}
+// 			mapit++;
+// 		}
+// 		return (mapit);
+// 	}
+// 	return (sessions.end());
+// }
+
+void	Response::splitInfo(std::string &str, char delimiter)
+{
+	size_t		pos;
+	std::string	key;
+
+	pos = str.find(delimiter);
+	if (pos != std::string::npos)
+	{
+		key = str.substr(0, pos);
+		std::vector<std::string>::iterator it = std::find(this->blue_print.conf.keyWord.begin(), this->blue_print.conf.keyWord.end(), key);
+		if (it == this->blue_print.conf.keyWord.end())
+			return ;
+		sessions[this->Cookie][key] = str.substr(pos + 1, str.size() - (pos + 1));
+	}
+}
+
+void	Response::fillinfo(void)
+{
+	this->Cookie = generateRandom(10);
+	this->sessions[this->Cookie];
+	unsigned long				timeout = time(NULL);
+	std::stringstream			ss(this->request["body"].toString());
+	std::string					buff;
+	size_t						i = 0;
+	std::vector<std::string>	Stimeout;
+
+	while (std::getline(ss, buff, '&'))
+		splitInfo(buff, '=');
+	this->sessions[this->Cookie]["Session_timeout"] = timeout + SESSION_TIMEOUT;
+	std::map<std::string, json>::iterator	it = this->sessions.begin();
+	while (it != this->sessions.end())
+	{
+		if (it->second["Session_timeout"].toULong() <= timeout)
+			Stimeout.push_back(it->first);
+		it++;
+	}
+	while (i < Stimeout.size())
+	{
+		sessions.erase(Stimeout[i]);
+		i++;
+	}
+}
+
+void	Response::session(void)
+{
+	// std::stringstream						ss(this->request["body"].toString());
+	// std::string								buff;
+	// std::map<std::string, json>::iterator	it = this->sessions.end();
+
+	srand(time(NULL));
+	fillinfo();
+	// while (std::getline(ss, buff, '&'))
+	// {
+	// 	it = split(buff, '=');
+	// 	if (it == this->sessions.end())
+	// 	{
+	// 		return ;
+	// 	}
+	// 	else
+	// 	{
+	// 		if (!this->Cookie[0])
+	// 			this->Cookie = it->first;
+	// 		else
+	// 		{
+	// 			if (this->Cookie != it->first)
+	// 				this->Cookie = "";
+	// 		}
+	// 	}
+	// }
+}
+
+int	Response::checkfile(void)
+{
+	std::string							file = this->request["PATH"].toString();
+	std::vector<std::string>::iterator	it = std::find(this->blue_print.conf.auth.begin(), this->blue_print.conf.auth.end(), file);
+
+	if (it == this->blue_print.conf.auth.end())
+		return (0);
+	if (*it != this->blue_print.conf.auth[0] && this->request["request_method"].toString() == "GET")
+	{
+		if (searchInMap())
+			return (1);
+		this->location = this->blue_print.conf.auth[0];
+		updateStatusCode(302);
+	}
+	if (*it == this->blue_print.conf.auth[0])
+	{
+		*it++;
+		if (searchInMap())
+		{
+			this->bodySize = 0;
+			this->location = *it;
+			updateStatusCode(302);
+		}
+		if (this->request["request_method"].toString() == "POST")
+		{
+			session();
+			this->bodySize = 0;
+			this->location = *it;
+			updateStatusCode(302);
+		}
+	}
+	return (1);
+}
+
+void	Response::ft_getContentFile(void)
+{
+	if (this->type == FIL)
+	{
+		checkfile();
+		if (!env || this->extension[0] == '\0')
+		{
+			if (!this->blue_print.conf.upload)
+				updateStatusCode(403);
+			ft_readStaticFile("StaticFileFD");
+		}
+		else if (this->extension[0] != '\0' && env)
+		{
+			char	*arv[] =
+			{
+				(char *)this->blue_print.conf.cgi[this->extension].c_str(),
+				(char *)this->cgiFile.c_str(), NULL
+			};
+			this->arv = arv;
+			this->bodySize = 0;
+			ft_executCgi(*this);
+			this->path = this->request["body"].toString() + ".Buff";
+			ft_readStaticFile("StaticFileFD");
+			deleteStaticFile();
+		}
+	}
+	else
+	{
+		if (this->path[this->path.size() - 1] != '/')
+			this->path += "/";
+		if (!this->blue_print.conf.showDir)
+			updateStatusCode(403);
+		ft_listDer();
+	}
+}
+
+void	Response::ft_pathType(void)
+{
+	struct stat	s;
+
+	ft_finde();
+	this->path.insert(0, this->blue_print.conf.root);
+	ft_parsPath();
+	this->request["PATH"] = this->path.substr(this->blue_print.conf.root.size(), this->path.size() - this->blue_print.conf.root.size());
+	if (stat(this->path.c_str(), &s))
+		return ;
+	if (S_ISDIR(s.st_mode))
+	{
+		this->type = DIRE;
+		if (this->path[this->path.size() - 1] != '/')
+			this->path += "/";
+		return ;
+	}
+	this->type = FIL;
+	this->bodySize = s.st_size;
+}
+
+std::string	Response::getContentLength(void)
+{
+	std::stringstream	ss;
+
+	ss << this->bodySize;
+	return ("Content-Length: " + ss.str() + "\r\n");
+}
+
+std::string Response::getStatusText(void)
+{
+	std::map<int, std::string>	myMap;
+
+	if (!this->statusText[0])
+	{
+		myMap[200] = "OK";
+		myMap[201] = "Created";
+		myMap[204] = "No Content";
+		myMap[301] = "Moved Permanently";
+		myMap[302] = "Found";
+		myMap[400] = "Bad Request";
+		myMap[403] = "Forbidden";
+		myMap[404] = "Not Found";
+		myMap[500] = "Internal Server Error";
+		myMap[501] = "Not Implemented";
+		myMap[502] = "Bad Gateway";
+		myMap[503] = "Service Unavailable";
+		return (myMap[this->status_code]);
+	}
+	return (this->statusText);
+}
+
+std::string Response::getDate(void)
+{
+    std::time_t	now = std::time(NULL);
+    char		buff[100];
+    std::tm		*gmt = std::gmtime(&now);
+	std::string	date;
+
+    std::strftime(buff, sizeof(buff), "%a, %d %b %Y %H:%M:%S GMT", gmt);
+	date = buff;
+	date += "\r\nServer: MyServer/0.1";
+    return (date);
+}
+
+std::string	Response::getContentType(void)
+{
+	std::map<std::string, std::string> mimeTypes;
+
+	if (this->bodySize && this->contentType[0] == '\0')
+	{
+		mimeTypes[".html"] = "text/html";
+		mimeTypes[".py"] = "text/html";
+		mimeTypes[".sh"] = "text/html";
+		mimeTypes[".htm"]  = "text/html";
+		mimeTypes[".css"]  = "text/css";
+		mimeTypes[".txt"]  = "text/plain";
+		mimeTypes[".csv"]  = "text/csv";
+		mimeTypes[".xml"]  = "application/xml";
+		mimeTypes[".js"]   = "application/javascript";
+		mimeTypes[".png"]  = "image/png";
+		mimeTypes[".jpg"]  = "image/jpeg";
+		mimeTypes[".jpeg"] = "image/jpeg";
+		mimeTypes[".gif"]  = "image/gif";
+		mimeTypes[".bmp"]  = "image/bmp";
+		mimeTypes[".svg"]  = "image/svg+xml";
+		mimeTypes[".ico"]  = "image/x-icon";
+		mimeTypes[".webp"] = "image/webp";
+		mimeTypes[".pdf"]  = "application/pdf";
+		mimeTypes[".doc"]  = "application/msword";
+		mimeTypes[".docx"] = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+		mimeTypes[".xls"]  = "application/vnd.ms-excel";
+		mimeTypes[".xlsx"] = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+		mimeTypes[".ppt"]  = "application/vnd.ms-powerpoint";
+		mimeTypes[".pptx"] = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+		if (mimeTypes.find(this->extension) != mimeTypes.end())
+			return ("Content-Type: " + mimeTypes[this->extension] + "\r\n");
+		return ("Content-Type: application/octet-stream\r\n");
+	}
+	return ("Content-Type: "+ this->contentType + "\r\n");
+}
+
+void	Response::deleteStaticFile(void)
+{
+	if (std::remove(this->path.c_str()))
+		updateStatusCode(403);
+	if (!this->status_code)
+		this->status_code = 204;
+}
+
+void	Response::ft_Delete(void)
+{
+	if (this->type == DIRE)
+		updateStatusCode(403);
+	else if (this->type == FIL)
+	{
+		if (checkfile())
+			return ;
+		if (this->extension[0] != '\0' && env)
+		{
+			char	*arv[] =
+			{
+				(char *)this->blue_print.conf.cgi[this->extension].c_str(),
+				(char *)this->cgiFile.c_str(), NULL
+			};
+			this->arv = arv;
+			this->bodySize = 0;
+			ft_executCgi(*this);
+			this->path = this->request["body"].toString() + ".Buff";
+			ft_readStaticFile("StaticFileFD");
+			deleteStaticFile();
+		}
+		else if (!env || this->extension[0] == '\0')
+		{
+			if (!this->blue_print.conf.deleteStatic)
+				updateStatusCode(403);
+			deleteStaticFile();
+			SendBffer();
+		}
+	}
+}
+
+void	Response::ft_PostMethod(void)
+{
+	if (this->type == FIL)
+	{
+		if (checkfile())
+			return ;
+		if (this->extension[0] != '\0' && env)
+		{
+			char	*arv[] =
+			{
+				(char *)this->blue_print.conf.cgi[this->extension].c_str(),
+				(char *)this->cgiFile.c_str(), NULL
+			};
+			this->arv = arv;
+			this->bodySize = 0;
+			ft_executCgi(*this);
+			this->path = this->request["body"].toString() + ".Buff";
+			ft_readStaticFile("StaticFileFD");
+			deleteStaticFile();
+		}
+		else
+			updateStatusCode(400);
+	}
+	else
+	{
+		size_t		pos = this->path.rfind('/');
+		std::string	str;
+		std::string	newpath = this->blue_print.conf.root + this->blue_print.conf.uploadDir;
+		str = this->path.substr(0, pos);
+		if (newpath != this->path)
+			updateStatusCode(403);
+		else
+		{
+			srand(time(NULL));
+			this->path.append(generateRandom(10) + ".file");
+			ft_PosteStaticFile();
+		}
+	}
+}
+
+void	Response::ft_parsURL(void)
+{
+	std::stringstream	ss;
+
+	ft_isPathSafe();
+	ft_pathType();
+	if (this->blue_print.conf.URL[0] && this->blue_print.conf.URL != this->path)
+	{
+		if (this->blue_print.conf.status != 301 && this->blue_print.conf.status != 302)
+			updateStatusCode(501);
+		this->status_code = this->blue_print.conf.status;
+		this->location = this->blue_print.conf.URL;
+		ss << this->blue_print.conf.status;
+		throw std::runtime_error(ss.str());
+	}
+	if (!(this->blue_print.conf.methods & this->request["request_methodL"].toLong()))
+		updateStatusCode(403);
+	if (this->extension == ".sh" || this->extension == ".py")
+	{
+		if (this->type == FIL && this->extension[0] != '\0' && this->blue_print.conf.cgi.empty()
+			&& !this->blue_print.conf.cgi[this->extension].c_str()[0])
+			updateStatusCode(501);
+		if (this->type == FIL && this->extension[0] != '\0' && !this->blue_print.conf.cgi.empty())
+			Evariable	test(*this);
+	}
+}
+
+void	Response::checkDiUpload(void)
+{
+	size_t		pos = this->path.rfind('/');
+	std::string	str;
+	std::string	newpath = this->blue_print.conf.root + this->blue_print.conf.uploadDir;
+	if (pos != std::string::npos)
+	{
+		str = this->path.substr(0, pos);
+		if (newpath != str)
+			updateStatusCode(403);
+	}
+}
+
+void	Response::ft_PosteStaticFile(void)
+{
+	ssize_t		num;
+	char		buff[BUFFER_SIZE];
+	long		size;
+
+	if (this->request["PATH"].toString() == this->blue_print.conf.toDelete_session)
+	{
+		if (this->Cookie[0])
+		{
+			this->Cookie.erase(0, 4);
+			if (this->sessions.erase(this->Cookie))
+				this->Cookie += "; Max-Age=0";
+		}
+		this->location = this->blue_print.conf.auth[0];
+		this->bodySize = 0;
+		updateStatusCode(302);
+		return ;
+	}
+	checkDiUpload();
+	if (!this->blue_print.conf.postStatic)
+		updateStatusCode(403);
+	if (this->arryFilesO["StaticFileFDP"] < 0)
+	{
+		this->arryFilesO["StaticFileFDP"] = open(this->path.c_str(), O_RDWR | O_CREAT, 0644);
+		if (this->arryFilesO["StaticFileFDP"] < 0)
+			updateStatusCode(500);
+		this->filesToClose.push_back("StaticFileFDP");
+		this->arryFilesO["requestBodyFD"] = open(this->request["body"].toString().c_str(), O_RDONLY);
+		if (this->arryFilesO["requestBodyFD"] < 0)
+		{
+			closeFile("StaticFileFDP");
+			updateStatusCode(500);
+		}
+		this->filesToClose.push_back("requestBodyFD");
+	}
+	num = read(this->arryFilesO["requestBodyFD"], buff, BUFFER_SIZE - 1);
+	if (num < 0)
+	{
+		trackedFiles();
+		updateStatusCode(500);
+	}
+	buff[num] = '\0';
+	this->bodySize += num;
+	size = this->request["content_length"].toLong() - this->bodySize;
+	if (size >= BUFFER_SIZE)
+		size = BUFFER_SIZE;
+	else if (size < 0)
+	{
+		this->bodySize += size;
+		size += num;
+	}
+	num = write(this->arryFilesO["StaticFileFDP"], buff, size);
+	if (num < 0)
+	{
+		trackedFiles();
+		updateStatusCode(500);
+	}
+	if (this->bodySize == this->request["content_length"].toLong())
+	{
+		trackedFiles();
+		this->bodySize = 0;
+		this->status_code = 201;
+		this->location = this->path;
+		this->path = this->request["body"].toString();
+		deleteStaticFile();
+		SendBffer();
+	}
+}
+
+std::string	Response::generateHttpHeaders(void)
+{
+	std::stringstream	ss;
+	std::string			headers;
+	std::string			str;
+
+	if (!this->status_code)
+		this->status_code = 200;
+	ss << this->status_code;
+	headers = this->request["http_version"].toString() + " ";
+	headers += ss.str() + " " + getStatusText() + "\r\n";
+	if (this->location[0])
+		headers += "Location: " + this->location + "\r\n";
+	headers += "Date: " + getDate() + "\r\n";
+	if (this->bodySize)
+	{
+		headers += getContentLength();
+		headers += getContentType();
+	}
+	if (this->location[0])
+		headers += getContentLength();
+	if (this->Cookie.size() == 14)
+			headers += "Set-Cookie: " + this->Cookie + "\r\n";
+	else if (this->Cookie[0])
+		headers += "Set-Cookie: SID=" + this->Cookie + "\r\n";
+	headers += "Connection: " + this->request["Connection"].toString() + "\r\n" + "\r\n";
+	return (headers);
+}
+
+void		Response::ft_treatExFilAndDer(void)
+{
+	if (this->request["request_method"].toString() == "GET")
+		ft_getContentFile();
+	else if (this->request["request_method"].toString() == "DELETE")
+		ft_Delete();
+	else if (this->request["request_method"].toString() == "POST")
+		ft_PostMethod();
+	else
+		updateStatusCode(501);
+}
+
+Response::Response(json request, Block blue_print, std::map<std::string, json>	&sess) : sessions(sess)
+{
+	try
+	{
+		ft_setResponseMembers();
+		ft_fillTest(request, blue_print);
+		this->request = request;
+		this->blue_print = blue_print;
+		this->Cookie = this->request["cookies"].toString();
+		this->blue_print = this->blue_print.conf.locations[0];
+		this->path = this->request["PATH"].toString();
+		ft_parsURL();
+		if (!this->type)
+		{
+			if (this->request["request_method"].toString() == "POST")
+				ft_PosteStaticFile();
+			else
+				updateStatusCode(404);
+		}
+		else
+			ft_treatExFilAndDer();
+	}
+	catch (const std::exception &e)
+	{
+		if (this->status_code != 302 && this->status_code != 301)
+			this->buffer = generateHttpErrorPage(e.what());
+		if (this->buffer[0])
+			this->bodySize = this->buffer.size();
+		else
+			this->bodySize = 0;
+		SendBffer();
+		if (env && this->status_code != 501)
+			ft_free();
+	}
+}
+
+Response::~Response(void)
+{
+}
