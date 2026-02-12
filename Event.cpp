@@ -179,9 +179,10 @@ void	EventManager::Event::sendResponse(json &input){
 	if (!(pevent & POLLOUT))
 		return (requeue());
 	//std::cout << "<[START]>\n";
-	ssize_t	size = send(getFd(), input.at("buffer").toString().c_str(), input.at("buffer").toString().size(), MSG_DONTWAIT);
+	ssize_t	size = send(getFd(), input.at("method").toString().c_str(), input.at("method").toString().size(), MSG_DONTWAIT);
 	if (size == -1)
 		return (requeue());
+	cerr << input << endl;
 	setPollEvent(POLLIN);
 	nextEvent(READREQUEST, json());
 	//std::cout << "<[END]>\n";
