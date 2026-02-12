@@ -100,6 +100,7 @@ Response	Response::toValue(json &Data)
 
 void	Response::closeFile(std::string name)
 {
+	filesToClose = filesToCloseJ.getKeys();
 	std::vector<std::string>::iterator it =
 	std::find(this->filesToClose.begin(), this->filesToClose.end(), name);
 
@@ -112,6 +113,7 @@ void	Response::closeFile(std::string name)
 
 void	Response::trackedFiles(void)
 {
+	filesToClose = filesToCloseJ.getKeys();
 	size_t									i = 0;
 	std::map<std::string, int>::iterator	it;
 
@@ -407,6 +409,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	char			buff[BUFFER_SIZE];
 	ssize_t			n;
 	ssize_t			size;
+	filesToClose = filesToCloseJ.getKeys();
 	
 	if (buffer[0])
 	{
@@ -986,6 +989,7 @@ void	Response::ft_PosteStaticFile(void)
 	ssize_t		num;
 	char		buff[BUFFER_SIZE];
 	long		size;
+	filesToClose = filesToCloseJ.getKeys();
 
 	if (this->request["PATH"].toString() == this->blue_print.conf.toDelete_session)
 	{

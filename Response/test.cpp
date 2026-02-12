@@ -8,7 +8,7 @@
 #include "Response.hpp"
 #include "Evariable.hpp"
 #include "CgiProcess.hpp"
-#include "../teamFiles/blue_prints.hpp"
+#include "../blue_prints.hpp"
 
 #define PORT 8080
 

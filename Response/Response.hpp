@@ -57,6 +57,7 @@ class Response
 		bool						icanRead;
 		std::map<std::string, int>	arryFilesO;
 		std::vector<std::string>	filesToClose;
+		json						filesToCloseJ;
 		std::string					statusText;
 		std::string					Cookie;
 		std::string					location;
