@@ -62,6 +62,8 @@ class EventManager
 				void	nextEvent(events type, json input);
 				void	remove();
 				void	execute();
+				WebServer	&getConfig();
+				map<string, json>	&getSessions();
 				json	getData();
 				void	setPollEvent(int event);
 				int		getFd();
@@ -69,7 +71,8 @@ class EventManager
 				json	toJson() const;
 				string	getEventString() const;
 		};
-		WebServer	config;
+		WebServer			config;
+		map<string, json>	sessions;
 		EventManager();
 		~EventManager();
 		void	setupServer();
@@ -78,6 +81,8 @@ class EventManager
 		void	addSpEvent();
 		void	removeSpEvent();
 		void	check();
+		WebServer			&getConfig();
+		map<string, json>	&getSessions();
 		int		getFd(size_t index);
 		json	getData(size_t index);
 		void	setPollEvent(size_t index, int event);

@@ -164,6 +164,14 @@ int	EventManager::getFd(size_t index){
 	return (_fds[index].fd);
 }
 
+WebServer	&EventManager::getConfig(){
+	return (config);
+}
+
+map<string, json>	&EventManager::getSessions(){
+	return (sessions);
+}
+
 void	EventManager::setPollEvent(size_t index, int event){
 	_fds[index].events = event;
 }
