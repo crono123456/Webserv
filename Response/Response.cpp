@@ -1130,6 +1130,8 @@ Response::Response(json request, Block blue_print, std::map<std::string, json>	&
 		ft_setResponseMembers();
 		ft_fillTest(request, blue_print);
 		this->request = request;
+		if (this->request["status"].toLong() != 200)
+			updateStatusCode(this->request["status"].toLong());
 		this->blue_print = blue_print;
 		this->Cookie = this->request["cookies"].toString();
 		this->blue_print = this->blue_print.conf.locations[0];
