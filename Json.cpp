@@ -12,14 +12,17 @@ json::json(const pair<string, JsonValue> &node){
 
 bool	json::empty(){ return (_data.empty()); }
 
-static string	&replacenl(string &str) {
-	size_t pos = str.find("\n");
+static string	&replacews(string &str, char start) {
+	string	arr[] = {"\\t", "\\n", "\\v", "\\f", "\\r"};
+	size_t pos = str.find(start);
 	while (pos != std::string::npos)
 	{
-		str.replace(pos, 1,"\\n");
-		pos = str.find("\n");
+		str.replace(pos, 1,arr[start - 9]);
+		pos = str.find(start);
 	}
-	return (str);
+	if (start == 13)
+		return (str);
+	return (replacews(str, start + 1));
 }
 
 string	json::toString() const
@@ -30,7 +33,7 @@ string	json::toString() const
 		const_iterator	next = it;
 		string	str = it->second.toPrintable();
 		if (it->second.isString())
-			str = string("\"") + replacenl(str) + "\"";
+			str = string("\"") + replacews(str, 9) + "\"";
 		std::advance(next, 1);
 		value += "\"" + it->first + "\": " + str;
 		if (next != end())
