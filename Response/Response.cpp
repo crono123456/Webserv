@@ -1136,7 +1136,6 @@ Response::Response(json &request, Block blue_print, std::map<std::string, json>	
 	try
 	{
 		ft_setResponseMembers();
-		std::cout << "****************************hi1" << std::endl;
 		if (request.find("Object") != request.end())
 			toValue(request["Object"].toJson());
 		if (request.find("cookies") == request.end())
@@ -1144,7 +1143,6 @@ Response::Response(json &request, Block blue_print, std::map<std::string, json>	
 		this->request = request;
 		if (this->request["status"].toLong() != 200)
 			updateStatusCode(this->request["status"].toLong());
-		std::cout << "request----------> " << event._manager->toJson() << std::endl;
 		this->blue_print = blue_print;
 		this->Cookie = this->request["cookies"].toString();
 		this->path = this->request["path"].toString();
