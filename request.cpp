@@ -1,8 +1,4 @@
-#include "../multiplexing.hpp"
-
-//#define BYTES 100
-
-//void	request(json &obj);
+#include "multiplexing.hpp"
 
 int	parseBody(json& obj, EventManager::Event& event)
 {
@@ -53,56 +49,50 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
 	return 1;
 }
 
-int	parseHeaders(json& obj, EventManager::Event& event)
+int	parseHeaders(json& obj)
 {
 	//LOG("Header");
 	json&	headers = obj.at("headers").toJson();
 	string&	buff = obj.at("reqMssg").toString();
 	size_t	start = 0;
-	size_t	end = buff.find("\n");
+	size_t	end = buff.find("\r\n");
 	string	line;
-	
+	//cout << "obj: " << obj;
 	while (end != string::npos)
 	{
 		line = buff.substr(start, end - start);
+		//LOG(line);
 		if (line.empty())
 		{
 			obj["body"] = "";
-			buff.erase(0, start + 1); //!
+			buff.erase(0, start + 2); //!
 			return 1;
 		}
 		if (!getKeyValue(headers, obj, end, line))
 		{
 			if (obj.at("status").toLong() == 400)
 				return 1;
-			start = end + 1;
-			end = buff.find("\n", start);
+			start = end + 2;
+			end = buff.find("\r\n", start);
 			continue ;
 		}
-		start = end + 1;
-		end = buff.find("\n", start);
+		start = end + 2;
+		end = buff.find("\r\n", start);
 	}
 	buff.erase(0, start);
-	event.requeue();
 	return 0;
 }
 
-int	parseRequestLine(json &obj, EventManager::Event& event)
+int	parseRequestLine(json &obj)
 {
-	//LOG("Line");
 	vector<string>	words;
 	string& 		buff = obj.at("reqMssg").toString();
-	size_t			f = buff.find("\n");
+	size_t			f = buff.find("\r\n");
 
 	if (f == string::npos)
-	{
-		event.requeue();
 		return 0;
-	}
-	if (obj.find("method") != obj.end())
-		return ;
 	splitStr(buff.substr(0, f), words);
-	if (buff[f + 1] == '\n' || words.size() != 3)
+	if (words.size() != 3)
 	{
 		obj["status"] = 400;
 		return 1;
@@ -121,14 +111,16 @@ int	parseRequestLine(json &obj, EventManager::Event& event)
 	obj["path"] = words[1];
 	obj["httpVersion"] = words[2];
 	obj["headers"] = json();
-	buff.erase(0, f + 1);
-	return 1;
+	obj["parse"] = 1;
+	buff.erase(0, f + 2);
+	return parseHeaders(obj);
 }
 
 void	EventManager::Event::readRequest(json &obj){
 	ssize_t numBytes;
 	int		pevent = getRevent();
 	char	buff[2000];
+	int		(*arrFunc[])(json&) = {&parseRequestLine, &parseHeaders};
 
 	if (pevent & (POLLERR | POLLHUP))
 		return (remove());
@@ -137,20 +129,28 @@ void	EventManager::Event::readRequest(json &obj){
 	if(obj.empty())
 	{
 		obj["reqMssg"] = "";
+		//obj["method"] = "";
 		obj["status"] = 200;
-		obj["isRequeue"] = 0;
+		obj["parse"] = 0;
 	}
 	numBytes = recv(getFd(), buff, 2000, 0);
 	if (numBytes <= 0)
 		return (remove());
 	obj.at("reqMssg").toString().append(buff, 0, numBytes);
-	if (obj.find("headers") == obj.end() && !parseRequestLine(obj, *this))
+	if (!arrFunc[obj.at("parse").toLong()](obj))
+	{
+		requeue();
 		return ;
-	if (obj.find("body") == obj.end() && !parseHeaders(obj, *this))
-		return ;
+	}
+	//obj.at("reqMssg").toString().append(buff, 0, numBytes);
+	//if (obj.find("headers") == obj.end() && !parseRequestLine(obj, *this))
+	//	return ;
+	//if (obj.find("body") == obj.end() && !parseHeaders(obj, *this))
+	//	return ;
 	//if (obj.at("headers").toJson().find("Content-Length") != obj.at("headers").toJson().end())
 	//	parseBody(obj, *this);
-	
+	obj.erase("parse");
+	obj.erase("reqMssg");
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }
