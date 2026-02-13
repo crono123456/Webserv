@@ -25,6 +25,7 @@ class json
 		const_iterator	end() const;
 		JsonValue		&at(const string &key);
 		vector<string>	getKeys() const;
+		void			clear();
 		void			erase(const string &key);
 		iterator		find(const string &key);
 		const_iterator	find(const string &key) const;

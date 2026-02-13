@@ -65,6 +65,10 @@ void	json::erase(const string &key){
 	_data.erase(key);
 }
 
+void	json::clear(){
+	_data.clear();
+}
+
 json::iterator	json::find(const string &key){
 	return (_data.find(key));
 }
