@@ -1,42 +1,5 @@
 #include "Response.hpp"
 
-void	ft_fillTest(json &request, Block &blue_print)
-{
-	Block	first_block;
-
-	blue_print.wayPoint = "/test";
-	blue_print.conf.locations.push_back(first_block);
-	blue_print.conf.locations[0].conf.cgi[".py"] = "/usr/bin/python3";
-	blue_print.conf.locations[0].conf.methods = GET | DELETE | POST;
-	blue_print.conf.locations[0].conf.root = "/home/osouadi/Desktop";
-	blue_print.conf.locations[0].conf.max_body_size = 8000;
-	blue_print.conf.locations[0].conf.toDelete_session = "/my_webserver/make_response/UserSpace/delete.d";
-	blue_print.conf.locations[0].conf.index.push_back("index.html");
-	blue_print.conf.locations[0].conf.index.push_back("index1.html");
-	blue_print.conf.locations[0].conf.index.push_back("index2.html");
-	blue_print.conf.locations[0].conf.deleteStatic = true;
-	blue_print.conf.locations[0].conf.postStatic = true;
-	blue_print.conf.locations[0].conf.showDir = true;
-	blue_print.conf.locations[0].conf.auth.push_back("/my_webserver/make_response/UserSpace/login.html");
-	blue_print.conf.locations[0].conf.auth.push_back("/my_webserver/make_response/UserSpace/game.html");
-	blue_print.conf.locations[0].conf.keyWord.push_back("username");
-	blue_print.conf.locations[0].conf.keyWord.push_back("password");
-	blue_print.conf.locations[0].conf.upload = true;
-	blue_print.conf.locations[0].conf.uploadDir = "/upload";
-	blue_print.conf.locations[0].conf.status = 301;
-	blue_print.conf.locations[0].conf.URL = "";
-	blue_print.conf.locations[0].conf.errorPage[402] = "my_webserver/404.html";
-	blue_print.conf.locations[0].conf.errorPage[403] = "my_webserver/403.html";
-	blue_print.conf.locations[0].conf.errorPage[200] = "my_webserver/200.html";
-	request["http_version"] = "HTTP/1.1";
-	request["Host"] = "localhost:8080";
-	request["User-Agent"] = "Mozilla/5.0";
-	request["Accept"] = "text/html,application/xhtml+xml";
-	request["Connection"] = "keep-alive";
-	request["serverPort"] = "8080";
-	request["port"] = 8080;
-}
-
 void	Response::updateStatusCode(int statusCode)
 {
 	std::stringstream	ss;
@@ -64,7 +27,6 @@ json	Response::toJson(void)
 
 	Data["status_code"] = status_code;
 	Data["type"] = type;
-	// Data["request"] = request;
 	Data["pid"] = pid;
 	Data["iCanKillit"] = iCanKillit;
 	Data["start"] = start;
@@ -104,7 +66,6 @@ void	Response::toValue(json &Data)
 {
 	status_code = Data.at("status_code").isLong();
 	type = Data.at("type").toLong();
-	// request = Data.at("request").toJson();
 	pid = Data.at("pid").toLong();
 	iCanKillit = Data.at("iCanKillit").toBool();
 	start = Data.at("start").toLong();
@@ -156,7 +117,7 @@ void	Response::trackedFiles(void)
 		}
 		i++;
 	}
-	filesToCloseJ.empty();//! nmhi kolxi
+	filesToCloseJ.clear();
 }
 
 void	Response::ft_free(void)
@@ -409,16 +370,18 @@ void	Response::ft_extensions(std::string str)
 void	Response::SendBffer(void)
 {
 	ssize_t	size = buffer.size();
+	ssize_t	newSize;
 
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders(1));
 	// std::cout << "[[[[[[[[[[[" << buffer << "]]]]]]]]]]]" << std::endl;
-	ssize_t n = send(this->request["clientFd"].toLong(), this->buffer.c_str(), this->buffer.size(), MSG_DONTWAIT);
+	newSize = this->buffer.size();
+	ssize_t n = send(this->request["clientFd"].toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	// std::cout << "**************************************>" << n - generateHttpHeaders(1).size() << std::endl;
 	if (n >= 0)
 	{
 		bytesSent += size;
-		if (n < size)
+		if (n < newSize)
 		{
 			buffer.erase(0, n);
 			request["Object"] = toJson();
@@ -1152,8 +1115,8 @@ void		Response::ft_treatExFilAndDer(void)
 
 void	EventManager::Event::sendResponse(json &input){
 	(void)input;
-	//std::cout << "called send response\n";
 	int			pevent = getRevent();
+
 	if (pevent & (POLLERR | POLLHUP))
 		return (remove());
 	if (!(pevent & POLLOUT))
@@ -1166,14 +1129,6 @@ void	EventManager::Event::sendResponse(json &input){
 	else if (input["method"].toString() == "POST")
 		input["request_methodL"] = POST;
 	Response	response(input, getConfig().servers.back(), getSessions(), *this);
-	//std::cout << "<[START]>\n";
-	// ssize_t	size = send(getFd(), input.at("method").toString().c_str(), input.at("method").toString().size(), MSG_DONTWAIT);
-	// if (size == -1)
-	// 	return (requeue());
-	// cerr << input << endl;
-	// setPollEvent(POLLIN);
-	// nextEvent(READREQUEST, json());
-	//std::cout << "<[END]>\n";
 }
 
 Response::Response(json &request, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), request(request), event(event)
@@ -1181,23 +1136,17 @@ Response::Response(json &request, Block blue_print, std::map<std::string, json>	
 	try
 	{
 		ft_setResponseMembers();
-		std::cout << "//////////////////////////////////////////////////////////////" << this->bytesSent << std::endl;
+		std::cout << "****************************hi1" << std::endl;
 		if (request.find("Object") != request.end())
 			toValue(request["Object"].toJson());
-		std::cout << "//////////////////////////////////////////////////////////////" << this->bytesSent << std::endl;
-		
-		// ft_fillTest(request, blue_print);
 		if (request.find("cookies") == request.end())
 			request["cookies"] = "";
 		this->request = request;
-
 		if (this->request["status"].toLong() != 200)
 			updateStatusCode(this->request["status"].toLong());
-		// std::cout << request << std::endl;
+		std::cout << "request----------> " << event._manager->toJson() << std::endl;
 		this->blue_print = blue_print;
 		this->Cookie = this->request["cookies"].toString();
-		// if (this->blue_print.conf.locations.size())
-		// 	this->blue_print = this->blue_print.conf.locations[0];
 		this->path = this->request["path"].toString();
 		ft_parsURL();
 		if (!this->type)
