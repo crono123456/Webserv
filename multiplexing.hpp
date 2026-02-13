@@ -58,6 +58,7 @@ class EventManager
 				void	sendResponse(json &input);
 				void	pipeWrite(json &input);
 				void	pipeRead(json &input);
+				void	addEvent(iotype type, json input);
 				void	requeue();
 				void	nextEvent(events type, json input);
 				void	remove();

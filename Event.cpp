@@ -142,7 +142,9 @@ void	EventManager::Event::addFd(json &input){
 	//std::cout << "<[END]>\n";
 }
 
-
+void	EventManager::Event::addEvent(iotype type, json input){
+	_manager->createEvent(type, input);
+}
 
 void	EventManager::Event::acceptClient(json &input){
 	(void)input;
