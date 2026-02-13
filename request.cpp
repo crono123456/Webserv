@@ -45,7 +45,11 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
 	if (strIsSpace(key))
 		return (obj["status"] = 400, 0);
 	value = line.substr(dPoint + 1, end - dPoint + 1);
-	headers[key] = value;
+	skipWhiteSpaces(value);
+	if (headers.find(key) != headers.end())
+		headers[key] = headers[key].toString().append(", " + value);
+	else
+		headers[key] = value;
 	return 1;
 }
 

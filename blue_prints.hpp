@@ -96,6 +96,7 @@ class WebServer
 		void			parseConfigFile(string& configFile);
 };
 
+void	skipWhiteSpaces(string& str);
 void	splitWithSep(string str, vector<string>& values, string seperator);
 void	splitStr(string str, vector<string>& values);
 bool	strIsDigit(string& str);

@@ -236,9 +236,9 @@ void	Config::fillDirective(int start, int end, string& configFile, string nameBl
 		start += f - start;
 	}
 	//#--Valid Block------------------------------------
-	nameBlock[0] = toupper(nameBlock[0]);
-	cout << "\033[1m" <<  nameBlock <<  "\033[0;32m [OK]\n\033[0m";
-	usleep(300000);	//?	comment this if u don't want it
+	//nameBlock[0] = toupper(nameBlock[0]);
+	//cout << "\033[1m" <<  nameBlock <<  "\033[0;32m [OK]\n\033[0m";
+	//usleep(300000);	//?	comment this if u don't want it
 }
 
 Config::Config()
