@@ -41,10 +41,13 @@ json	createSocket(int ip, int port){
 	json		data;
 	int			sock;
 	sockaddr_in	sockdata;
+	int			opt = 1;
 
 	sock = socket(AF_INET, SOCK_STREAM, 0);
 	if (sock == -1)
 		throw	runtime_error(string("socket: ") + strerror(errno));
+	if (setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
+    	(void)close(sock), throw runtime_error(string("setsockopt: ") + strerror(errno));
 	sockdata.sin_family = AF_INET;
 	sockdata.sin_addr.s_addr = ip;
 	sockdata.sin_port = port;
