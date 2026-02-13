@@ -36,7 +36,7 @@ void	trackedFiles(Response &response)
 		}
 		i++;
 	}
-	filesToClose.clear();
+	response.filesToCloseJ.clear();
 }
 
 int	ft_checkCgiHeaders(std::string str)

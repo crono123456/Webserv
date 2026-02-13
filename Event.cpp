@@ -170,23 +170,23 @@ void	EventManager::Event::acceptClient(json &input){
 	//std::cout << "<[END]>\n";
 }
 
-void	EventManager::Event::sendResponse(json &input){
-	(void)input;
-	//std::cout << "called send response\n";
-	int			pevent = getRevent();
-	if (pevent & (POLLERR | POLLHUP))
-		return (remove());
-	if (!(pevent & POLLOUT))
-		return (requeue());
-	//std::cout << "<[START]>\n";
-	ssize_t	size = send(getFd(), input.at("method").toString().c_str(), input.at("method").toString().size(), MSG_DONTWAIT);
-	if (size == -1)
-		return (requeue());
-	cerr << input << endl;
-	setPollEvent(POLLIN);
-	nextEvent(READREQUEST, json());
-	//std::cout << "<[END]>\n";
-}
+// void	EventManager::Event::sendResponse(json &input){
+// 	(void)input;
+// 	//std::cout << "called send response\n";
+// 	int			pevent = getRevent();
+// 	if (pevent & (POLLERR | POLLHUP))
+// 		return (remove());
+// 	if (!(pevent & POLLOUT))
+// 		return (requeue());
+// 	//std::cout << "<[START]>\n";
+// 	ssize_t	size = send(getFd(), input.at("method").toString().c_str(), input.at("method").toString().size(), MSG_DONTWAIT);
+// 	if (size == -1)
+// 		return (requeue());
+// 	cerr << input << endl;
+// 	setPollEvent(POLLIN);
+// 	nextEvent(READREQUEST, json());
+// 	//std::cout << "<[END]>\n";
+// }
 
 void	EventManager::Event::pipeRead(json &input){
 	(void)input;

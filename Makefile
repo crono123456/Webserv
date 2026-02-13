@@ -21,7 +21,10 @@ SRC = \
 	JsonValue.cpp \
 	Event.cpp \
 	EventManager.cpp \
-	request.cpp
+	request.cpp	\
+	./Response/Response.cpp		\
+	./Response/Evariable.cpp		\
+	./Response/CgiProcess.cpp		\
 
 HDR = multiplexing.hpp
 

@@ -6,7 +6,7 @@
 #include <vector>
 #include <algorithm>
 #include <sstream>
-#include "../blue_prints.hpp"
+#include "../multiplexing.hpp"
 #include "../Json.hpp"
 # include <iostream>
 # include <cstring>
@@ -36,7 +36,7 @@ class Response
 		int							status_code;
 		int							type;
 		std::map<std::string, json>	&sessions;
-		json						request;
+		json						&request;
 		Block						blue_print;
 		int							pid;
 		bool						iCanKillit;
@@ -61,7 +61,8 @@ class Response
 		std::string					statusText;
 		std::string					Cookie;
 		std::string					location;
-        Response(json request, Block blue_print, std::map<std::string, json>	&sess);
+		EventManager::Event			&event;
+        Response(json &request, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event);
 		void		checkDiUpload(void);
         int			checkfile(void);
 		int			searchInMap(void);
@@ -76,7 +77,7 @@ class Response
         int			ft_findQuary(std::string real, std::string &newstr);
 		void		ft_treatExFilAndDer(void);
 		void		ft_PosteStaticFile(void);
-		std::string	generateHttpHeaders(void);
+		std::string	generateHttpHeaders(int check);
 		std::string	getStatusText(void);
 		std::string	getDate(void);
 		std::string	generateHttpErrorPage(std::string statusCode);
@@ -102,7 +103,7 @@ class Response
 		void		updateStatusCode(int statusCode);
 		void		searchForAnyQuary(size_t size, size_t index);
 		json		toJson(void);
-		Response	toValue(json &Data);
+		void		toValue(json &Data);
 		void		setOFiles(json &Data);
 		void		getOFiles(json &Data);
         // std::map<std::string, json>::iterator	split(std::string &str, char delimiter);

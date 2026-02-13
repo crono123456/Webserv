@@ -64,7 +64,7 @@ json	Response::toJson(void)
 
 	Data["status_code"] = status_code;
 	Data["type"] = type;
-	Data["request"] = request;
+	// Data["request"] = request;
 	Data["pid"] = pid;
 	Data["iCanKillit"] = iCanKillit;
 	Data["start"] = start;
@@ -100,31 +100,30 @@ void	Response::getOFiles(json &Data)
 	}
 }
 
-Response	Response::toValue(json &Data)
+void	Response::toValue(json &Data)
 {
-	status_code = Data["status_code"].toLong();
-	type = Data["type"].toLong();
-	request = Data["request"].toJson();
-	pid = Data["pid"].toLong();
-	iCanKillit = Data["iCanKillit"].toBool();
-	start = Data["start"].toLong();
-	bytesSent = Data["bytesSent"].toLong();
-	buffer = Data["buffer"].toString();
-	path = Data["path"].toString();
-	Query_string = Data["Query_string"].toString();
-	Path_info = Data["Path_info"].toString();
-	extension = Data["extension"].toString();
-	cgiFile = Data["cgiFile"].toString();
-	contentType = Data["contentType"].toString();
-	bodySize = Data["bodySize"].toLong();
-	normalSize = Data["normalSize"].toLong();
-	icanRead = Data["icanRead"].toBool();
-	statusText = Data["statusText"].toString();
-	Cookie = Data["Cookie"].toString();
-	location = Data["location"].toString();
-	filesToCloseJ = Data["filesToCloseJ"].toJson();
+	status_code = Data.at("status_code").isLong();
+	type = Data.at("type").toLong();
+	// request = Data.at("request").toJson();
+	pid = Data.at("pid").toLong();
+	iCanKillit = Data.at("iCanKillit").toBool();
+	start = Data.at("start").toLong();
+	bytesSent = Data.at("bytesSent").toLong();
+	buffer = Data.at("buffer").toString();
+	path = Data.at("path").toString();
+	Query_string = Data.at("Query_string").toString();
+	Path_info = Data.at("Path_info").toString();
+	extension = Data.at("extension").toString();
+	cgiFile = Data.at("cgiFile").toString();
+	contentType = Data.at("contentType").toString();
+	bodySize = Data.at("bodySize").toLong();
+	normalSize = Data.at("normalSize").toLong();
+	icanRead = Data.at("icanRead").toBool();
+	statusText = Data.at("statusText").toString();
+	Cookie = Data.at("Cookie").toString();
+	location = Data.at("location").toString();
+	filesToCloseJ = Data.at("filesToCloseJ").toJson();
 	getOFiles(Data);
-	return (*this);
 }
 
 void	Response::closeFile(std::string name)
@@ -254,7 +253,7 @@ void	Response::ft_geneHtml(void)
 			"        <tr style=\"border-bottom:1px solid #ddd;\">\n"
 			"            <td style=\"padding:6px 10px;\">\n"
 			"                  <a href=\""
-			+ ft_checkNewurl(this->request["PATH"].toString(),
+			+ ft_checkNewurl(this->request["path"].toString(),
 							this->directory_content[i]) +
 			"\" style=\"text-decoration:none;color:#0066cc;\">"
 			+ this->directory_content[i] +
@@ -281,6 +280,8 @@ void	Response::checkForIndexFiles(void)
 		if (!stat(path.c_str(), &s) && !S_ISDIR(s.st_mode))
 		{
 			this->path = path;
+			this->bodySize = s.st_size;
+			ft_extensions(this->path);
 			return ;
 		}
 		path = this->path;
@@ -408,44 +409,53 @@ void	Response::ft_extensions(std::string str)
 void	Response::SendBffer(void)
 {
 	ssize_t	size = buffer.size();
+
 	if (!bytesSent)
-		buffer.insert(0, generateHttpHeaders());
-	// std::cout << "[[[[[[[[[[[" << buffer << "]]]]]]]]]]]\n";
+		buffer.insert(0, generateHttpHeaders(1));
+	// std::cout << "[[[[[[[[[[[" << buffer << "]]]]]]]]]]]" << std::endl;
 	ssize_t n = send(this->request["clientFd"].toLong(), this->buffer.c_str(), this->buffer.size(), MSG_DONTWAIT);
-	if (n > 0)
+	// std::cout << "**************************************>" << n - generateHttpHeaders(1).size() << std::endl;
+	if (n >= 0)
 	{
-		bytesSent += n;
-		if (n > size)
+		bytesSent += size;
+		if (n < size)
 		{
-			// i shod call this function
 			buffer.erase(0, n);
+			request["Object"] = toJson();
+			event.requeue();
 		}
 		else
 			buffer.clear();
 	}
-	else if (n == -1 && (errno == EAGAIN || errno == EWOULDBLOCK))
-		return ;
-	else
-	{
-		this->buffer.clear();
-		trackedFiles();
-		updateStatusCode(500);
-	}
+	// else if (n == -1)
+	// 	return ;
+	// else
+	// {
+	// 	this->buffer.clear();
+	// 	trackedFiles();
+	// 	updateStatusCode(500);
+	// }
 }
 
 void	Response::ft_readStaticFile(std::string FileName)
 {
 	char			buff[BUFFER_SIZE];
-	ssize_t			n;
+	ssize_t			n = -1;
 	ssize_t			size;
 	
+	// std::cout << "----------------------------------->" << this->bytesSent << std::endl;
 	if (buffer[0])
-	{
 		SendBffer();
-	}
-	if (this->bytesSent == this->bodySize)
+	if (this->bytesSent == this->bodySize && n != -1)
 	{
 		closeFile(FileName.c_str());
+		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
+		{
+			event.setPollEvent(POLLIN);
+			event.nextEvent(READREQUEST, json());
+		}
+		else
+			event.remove();
 		return ;
 	}
 	if (this->arryFilesO[FileName.c_str()] < 0)
@@ -455,14 +465,13 @@ void	Response::ft_readStaticFile(std::string FileName)
 		if (this->arryFilesO[FileName.c_str()] < 0)
 			updateStatusCode(500);
 	}
-	n = read(this->arryFilesO[FileName.c_str()], buff, BUFFER_SIZE - 1);
+	n = read(this->arryFilesO[FileName.c_str()], buff, BUFFER_SIZE);
 	if  (n < 0)
 	{
 		closeFile(FileName.c_str());
 		updateStatusCode(500);
 	}
-	buff[n] = '\0';
-	this->buffer = buff;
+	this->buffer.append(buff, n);
 	this->bytesSent += n;
 	size = this->bodySize - this->bytesSent;
 	if (size < 0)
@@ -473,6 +482,13 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	this->bytesSent -= n;
 	SendBffer();
+	if (this->bytesSent != this->bodySize)
+	{
+		std::cout << "-------------------------------------> *************************" << this->bytesSent << std::endl;
+		request["Object"] = toJson();
+		std::cout << "-------------------------------------> *************************" << request["Object"] << std::endl;
+		event.requeue();
+	}
 }
 
 int	Response::ft_findQuary(std::string real, std::string &newstr)
@@ -555,8 +571,8 @@ void	Response::ft_parsPath(void)
 
 void	Response::ft_isPathSafe(void)
 {
-	if (this->request["PATH"].toString().find("/../") == std::string::npos
-		&& this->request["PATH"].toString().find("/..") == std::string::npos)
+	if (this->request["path"].toString().find("/../") == std::string::npos
+		&& this->request["path"].toString().find("/..") == std::string::npos)
 		return ;
 	updateStatusCode(403);
 }
@@ -722,12 +738,12 @@ void	Response::session(void)
 
 int	Response::checkfile(void)
 {
-	std::string							file = this->request["PATH"].toString();
+	std::string							file = this->request["path"].toString();
 	std::vector<std::string>::iterator	it = std::find(this->blue_print.conf.auth.begin(), this->blue_print.conf.auth.end(), file);
 
 	if (it == this->blue_print.conf.auth.end())
 		return (0);
-	if (*it != this->blue_print.conf.auth[0] && this->request["request_method"].toString() == "GET")
+	if (*it != this->blue_print.conf.auth[0] && this->request["method"].toString() == "GET")
 	{
 		if (searchInMap())
 			return (1);
@@ -743,7 +759,7 @@ int	Response::checkfile(void)
 			this->location = *it;
 			updateStatusCode(302);
 		}
-		if (this->request["request_method"].toString() == "POST")
+		if (this->request["method"].toString() == "POST")
 		{
 			session();
 			this->bodySize = 0;
@@ -797,7 +813,7 @@ void	Response::ft_pathType(void)
 	ft_finde();
 	this->path.insert(0, this->blue_print.conf.root);
 	ft_parsPath();
-	this->request["PATH"] = this->path.substr(this->blue_print.conf.root.size(), this->path.size() - this->blue_print.conf.root.size());
+	this->request["path"] = this->path.substr(this->blue_print.conf.root.size(), this->path.size() - this->blue_print.conf.root.size());
 	if (stat(this->path.c_str(), &s))
 		return ;
 	if (S_ISDIR(s.st_mode))
@@ -877,6 +893,7 @@ std::string	Response::getContentType(void)
 		mimeTypes[".bmp"]  = "image/bmp";
 		mimeTypes[".svg"]  = "image/svg+xml";
 		mimeTypes[".ico"]  = "image/x-icon";
+		mimeTypes[".mp4"]  = "video/mp4";
 		mimeTypes[".webp"] = "image/webp";
 		mimeTypes[".pdf"]  = "application/pdf";
 		mimeTypes[".doc"]  = "application/msword";
@@ -1018,7 +1035,7 @@ void	Response::ft_PosteStaticFile(void)
 	char		buff[BUFFER_SIZE];
 	long		size;
 
-	if (this->request["PATH"].toString() == this->blue_print.conf.toDelete_session)
+	if (this->request["path"].toString() == this->blue_print.conf.toDelete_session)
 	{
 		if (this->Cookie[0])
 		{
@@ -1079,10 +1096,20 @@ void	Response::ft_PosteStaticFile(void)
 		this->path = this->request["body"].toString();
 		deleteStaticFile();
 		SendBffer();
+		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
+		{
+			event.setPollEvent(POLLIN);
+			event.nextEvent(READREQUEST, json());
+		}
+		else
+			event.remove();
+		return ;
 	}
+	event.requeue();
+	request["Object"] = toJson();
 }
 
-std::string	Response::generateHttpHeaders(void)
+std::string	Response::generateHttpHeaders(int check)
 {
 	std::stringstream	ss;
 	std::string			headers;
@@ -1091,12 +1118,12 @@ std::string	Response::generateHttpHeaders(void)
 	if (!this->status_code)
 		this->status_code = 200;
 	ss << this->status_code;
-	headers = this->request["http_version"].toString() + " ";
+	headers = this->request["httpVersion"].toString() + " ";
 	headers += ss.str() + " " + getStatusText() + "\r\n";
 	if (this->location[0])
 		headers += "Location: " + this->location + "\r\n";
 	headers += "Date: " + getDate() + "\r\n";
-	if (this->bodySize)
+	if (this->bodySize || check)
 	{
 		headers += getContentLength();
 		headers += getContentType();
@@ -1107,39 +1134,75 @@ std::string	Response::generateHttpHeaders(void)
 			headers += "Set-Cookie: " + this->Cookie + "\r\n";
 	else if (this->Cookie[0])
 		headers += "Set-Cookie: SID=" + this->Cookie + "\r\n";
-	headers += "Connection: " + this->request["Connection"].toString() + "\r\n" + "\r\n";
+	headers += "Connection: " + this->request["headers"].toJson()["Connection"].toString() + "\r\n" + "\r\n";
 	return (headers);
 }
 
 void		Response::ft_treatExFilAndDer(void)
 {
-	if (this->request["request_method"].toString() == "GET")
+	if (this->request["method"].toString() == "GET")
 		ft_getContentFile();
-	else if (this->request["request_method"].toString() == "DELETE")
+	else if (this->request["method"].toString() == "DELETE")
 		ft_Delete();
-	else if (this->request["request_method"].toString() == "POST")
+	else if (this->request["method"].toString() == "POST")
 		ft_PostMethod();
 	else
 		updateStatusCode(501);
 }
 
-Response::Response(json request, Block blue_print, std::map<std::string, json>	&sess) : sessions(sess)
+void	EventManager::Event::sendResponse(json &input){
+	(void)input;
+	//std::cout << "called send response\n";
+	int			pevent = getRevent();
+	if (pevent & (POLLERR | POLLHUP))
+		return (remove());
+	if (!(pevent & POLLOUT))
+		return (requeue());
+	input["clientFd"] = getFd();
+	if (input["method"].toString() == "GET")
+		input["request_methodL"] = GET;
+	else if (input["method"].toString() == "DELETE")
+		input["request_methodL"] = DELETE;
+	else if (input["method"].toString() == "POST")
+		input["request_methodL"] = POST;
+	Response	response(input, getConfig().servers.back(), getSessions(), *this);
+	//std::cout << "<[START]>\n";
+	// ssize_t	size = send(getFd(), input.at("method").toString().c_str(), input.at("method").toString().size(), MSG_DONTWAIT);
+	// if (size == -1)
+	// 	return (requeue());
+	// cerr << input << endl;
+	// setPollEvent(POLLIN);
+	// nextEvent(READREQUEST, json());
+	//std::cout << "<[END]>\n";
+}
+
+Response::Response(json &request, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), request(request), event(event)
 {
 	try
 	{
 		ft_setResponseMembers();
-		ft_fillTest(request, blue_print);
+		std::cout << "//////////////////////////////////////////////////////////////" << this->bytesSent << std::endl;
+		if (request.find("Object") != request.end())
+			toValue(request["Object"].toJson());
+		std::cout << "//////////////////////////////////////////////////////////////" << this->bytesSent << std::endl;
+		
+		// ft_fillTest(request, blue_print);
+		if (request.find("cookies") == request.end())
+			request["cookies"] = "";
 		this->request = request;
+
 		if (this->request["status"].toLong() != 200)
 			updateStatusCode(this->request["status"].toLong());
+		// std::cout << request << std::endl;
 		this->blue_print = blue_print;
 		this->Cookie = this->request["cookies"].toString();
-		this->blue_print = this->blue_print.conf.locations[0];
-		this->path = this->request["PATH"].toString();
+		// if (this->blue_print.conf.locations.size())
+		// 	this->blue_print = this->blue_print.conf.locations[0];
+		this->path = this->request["path"].toString();
 		ft_parsURL();
 		if (!this->type)
 		{
-			if (this->request["request_method"].toString() == "POST")
+			if (this->request["method"].toString() == "POST")
 				ft_PosteStaticFile();
 			else
 				updateStatusCode(404);
@@ -1158,6 +1221,7 @@ Response::Response(json request, Block blue_print, std::map<std::string, json>	&
 		SendBffer();
 		if (env && this->status_code != 501)
 			ft_free();
+		event.remove();
 	}
 }
 
