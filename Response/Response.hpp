@@ -63,6 +63,7 @@ class Response
 		std::string					location;
 		EventManager::Event			&event;
         Response(json &request, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event);
+		Response(json &jsonValue, std::map<std::string, json> &sess, EventManager::Event &ev);
 		void		checkDiUpload(void);
         int			checkfile(void);
 		int			searchInMap(void);

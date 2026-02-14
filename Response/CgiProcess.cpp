@@ -184,8 +184,7 @@ void    ft_readCgi_output(Response &response)
 	{
 		CloseCgiBuff(response);
 		response.event.remove();
-		response.path = response.request["reqBody"].toJson()["nameFile"].toString() + ".Buff";
-		ft_readStaticFile("StaticFileFD");
+		
 		return ;
 	}
 	response.event.requeue();
@@ -235,7 +234,7 @@ void writToCGI(Response &response)
 		throwProgramError(response);
 	buff[n] = '\0';
 	ft_write(response, buff);
-	if (response.bodySize == response.request["content_length"].toLong() || response.icanRead)
+	if (response.bodySize == response.request["Content-Length"].toLong() || response.icanRead)
 	{
 		closeFile(response, "requestBodyFD");
 		closeFile(response, "second_arryFdOU");

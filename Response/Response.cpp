@@ -407,6 +407,8 @@ void	Response::ft_readStaticFile(std::string FileName)
 		{
 			event.setPollEvent(POLLIN);
 			event.nextEvent(READREQUEST, json());
+			if (icanRead)
+				deleteStaticFile();
 		}
 		else
 			event.remove();
@@ -447,6 +449,8 @@ void	Response::ft_readStaticFile(std::string FileName)
 		{
 			event.setPollEvent(POLLIN);
 			event.nextEvent(READREQUEST, json());
+			if (icanRead)
+				deleteStaticFile();
 		}
 		else
 			event.remove();
@@ -974,9 +978,6 @@ void	Response::ft_Delete(void)
 			this->arv = arv;
 			this->bodySize = 0;
 			ft_executCgi(*this);
-			this->path = this->request["reqBody"].toJson()["nameFile"].toString() + ".Buff";
-			ft_readStaticFile("StaticFileFD");
-			deleteStaticFile();
 		}
 		else if (!env || this->extension[0] == '\0')
 		{
@@ -1013,9 +1014,6 @@ void	Response::ft_PostMethod(void)
 			this->arv = arv;
 			this->bodySize = 0;
 			ft_executCgi(*this);
-			this->path = this->request["reqBody"].toJson()["nameFile"].toString() + ".Buff";
-			ft_readStaticFile("StaticFileFD");
-			deleteStaticFile();
 		}
 		else
 			updateStatusCode(400);
@@ -1083,7 +1081,6 @@ void	Response::ft_PosteStaticFile(void)
 	char		buff[BUFFER_SIZE];
 	long		size;
 
-	std::cout << "--------------------------------> " << this->blue_print.conf.toDelete_session << std::endl;
 	if (this->request["path"].toString() == this->blue_print.conf.toDelete_session)
 	{
 		if (this->Cookie[0])
@@ -1098,6 +1095,7 @@ void	Response::ft_PosteStaticFile(void)
 		return ;
 	}
 	checkDiUpload();
+	std::cout << "--------------------------------> " << this->request["path"].toString() << std::endl;
 	if (!this->blue_print.conf.postStatic)
 		updateStatusCode(403);
 	if (this->arryFilesO["StaticFileFDP"] < 0)
@@ -1219,6 +1217,11 @@ void	EventManager::Event::sendResponse(json &input){
 }
 
 
+Response::Response(json &jsonValue, std::map<std::string, json> &sess, EventManager::Event &ev) : sessions(sess), request(jsonValue), event(ev)
+{
+	toValue(jsonValue);
+}
+
 void	EventManager::Event::pipeRead(json &input){
 	(void)input;
 	int			pevent = getRevent();
@@ -1228,7 +1231,8 @@ void	EventManager::Event::pipeRead(json &input){
 		return (requeue());
 	if (input.empty())
 		input = getData();
-	writToCGI();
+	Response	response(input, this->getSessions(), *this);
+	writToCGI(response);
 }
 
 void	EventManager::Event::pipeWrite(json &input){
@@ -1240,8 +1244,8 @@ void	EventManager::Event::pipeWrite(json &input){
 		return (requeue());
 	if (input.empty())
 		input = getData();
+	Response	response(input, this->getSessions(), *this);
 	ft_readCgi_output(response);
-
 }
 
 Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), request(req), event(event)
@@ -1252,6 +1256,12 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		std::cout << "[[[[[[ " << this->request << " ]]]]]]" << std::endl;
 		if (this->request.find("Object") != this->request.end())
 			toValue(this->request["Object"].toJson());
+		if (icanRead)
+		{
+			this->path = this->request["reqBody"].toJson()["nameFile"].toString() + ".Buff";
+			ft_readStaticFile("StaticFileFD");
+			return ;
+		}
 		if (this->request["headers"].toJson().find("Cookie") == this->request["headers"].toJson().end())
 			this->request["headers"].toJson()["Cookie"] = "";
 		if (this->request["headers"].toJson().find("Connection") == this->request["headers"].toJson().end())
