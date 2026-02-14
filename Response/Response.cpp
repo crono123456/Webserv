@@ -374,10 +374,9 @@ void	Response::SendBffer(void)
 
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders(1));
-	// std::cout << "[[[[[[[[[[[" << buffer << "]]]]]]]]]]]" << std::endl;
+	std::cout << "[[[" << buffer << "]]]" << std::endl;
 	newSize = this->buffer.size();
 	ssize_t n = send(this->request["clientFd"].toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
-	// std::cout << "**************************************>" << n - generateHttpHeaders(1).size() << std::endl;
 	if (n >= 0)
 	{
 		bytesSent += size;
@@ -390,14 +389,6 @@ void	Response::SendBffer(void)
 		else
 			buffer.clear();
 	}
-	// else if (n == -1)
-	// 	return ;
-	// else
-	// {
-	// 	this->buffer.clear();
-	// 	trackedFiles();
-	// 	updateStatusCode(500);
-	// }
 }
 
 void	Response::ft_readStaticFile(std::string FileName)
@@ -467,7 +458,7 @@ int	Response::ft_readStaticFileForSession(std::string FileName)
 {
 	char		buff[BUFFER_SIZE];
 	struct stat	ss;
-	ssize_t	n = -1;
+	ssize_t		n = -1;
 	
 	if (this->arryFilesO[FileName.c_str()] < 0)
 	{
@@ -495,13 +486,8 @@ int	Response::ft_readStaticFileForSession(std::string FileName)
 	}
 	else
 	{
-		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
-		{
-			event.setPollEvent(POLLIN);
-			event.nextEvent(READREQUEST, json());
-		}
-		else
-			event.remove();
+		bodySize = 0;
+		buffer.clear();
 	}
 	return(0);
 }
@@ -622,12 +608,29 @@ void	Response::ft_finde(void)
 
 int	Response::searchInMap(void)
 {
+	size_t						i = 0;
+	std::vector<std::string>	Stimeout;
+	unsigned long				timeout = time(NULL);
+
 	if (!this->Cookie[0])
 		return (0);
 	this->Cookie.erase(0, 4);
 	std::map<std::string, json>::iterator	it = this->sessions.find(this->Cookie);
 	if (it != this->sessions.end())
+	{
+		while (it != this->sessions.end())
+		{
+			if (it->second["Session_timeout"].toULong() <= timeout)
+				Stimeout.push_back(it->first);
+			it++;
+		}
+		while (i < Stimeout.size())
+		{
+			sessions.erase(Stimeout[i]);
+			i++;
+		}
 		return (1);
+	}
 	return (0);
 }
 
@@ -785,6 +788,7 @@ int	Response::checkfile(void)
 			if (session())
 				return (1);
 			this->bodySize = 0;
+			this->bytesSent = 0;
 			this->location = *it;
 			updateStatusCode(302);
 		}
@@ -1160,6 +1164,7 @@ std::string	Response::generateHttpHeaders(int check)
 	std::stringstream	ss;
 	std::string			headers;
 	std::string			str;
+	(void)check;
 
 	if (!this->status_code)
 		this->status_code = 200;
@@ -1174,7 +1179,7 @@ std::string	Response::generateHttpHeaders(int check)
 		headers += getContentLength();
 		headers += getContentType();
 	}
-	if (this->location[0])
+	else if (this->location[0])
 		headers += getContentLength();
 	if (this->Cookie.size() == 14)
 			headers += "Set-Cookie: " + this->Cookie + "\r\n";
@@ -1214,23 +1219,22 @@ void	EventManager::Event::sendResponse(json &input){
 	Response	response(input, getConfig().servers.back(), getSessions(), *this);
 }
 
-Response::Response(json &request, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), request(request), event(event)
+Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), request(req), event(event)
 {
 	try
 	{
 		ft_setResponseMembers();
-		if (request.find("Object") != request.end())
-			toValue(request["Object"].toJson());
-		if (request.find("cookies") == request.end())
-			request["cookies"] = "";
+		std::cout << "[[[[[[ " << this->request << " ]]]]]]" << std::endl;
+		if (this->request.find("Object") != this->request.end())
+			toValue(this->request["Object"].toJson());
+		if (this->request["headers"].toJson().find("Cookie") == this->request["headers"].toJson().end())
+			this->request["headers"].toJson()["Cookie"] = "";
 		if (this->request["headers"].toJson().find("Connection") == this->request["headers"].toJson().end())
 			this->request["headers"].toJson()["Connection"] = "close";
-		this->request = request;
-		// std::cout << "[[[[[[ " << request << " ]]]]]]" << std::endl;
 		if (this->request["status"].toLong() != 200)
 			updateStatusCode(this->request["status"].toLong());
 		this->blue_print = blue_print;
-		this->Cookie = this->request["cookies"].toString();
+		this->Cookie = this->request["headers"].toJson()["Cookie"].toString();
 		this->path = this->request["path"].toString();
 		ft_parsURL();
 		if (!this->type)
@@ -1254,7 +1258,13 @@ Response::Response(json &request, Block blue_print, std::map<std::string, json>	
 		SendBffer();
 		if (env && this->status_code != 501)
 			ft_free();
-		event.remove();
+		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
+		{
+			event.setPollEvent(POLLIN);
+			event.nextEvent(READREQUEST, json());
+		}
+		else
+			event.remove();
 	}
 }
 
