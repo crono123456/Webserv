@@ -151,7 +151,7 @@ void    ft_readCgi_output(Response &response)
 
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
-		str = response.request["body"].toString() + ".Buff";
+		str = response.request["reqBody"].toJson().at("nameFile").toString() + ".Buff";
 		response.arryFilesO["cgiOutputFD"] = open(str.c_str(), O_RDWR | O_CREAT, 0644);
 		response.filesToCloseJ["cgiOutputFD"];
 		if (response.arryFilesO["cgiOutputFD"] < 0)
@@ -181,7 +181,14 @@ void    ft_readCgi_output(Response &response)
 	ft_removeCgiHeaders(str, response);
 	writeToBuffer(response, str);
 	if (response.normalSize && response.bodySize == response.normalSize)
+	{
 		CloseCgiBuff(response);
+		response.event.remove();
+		response.path = response.request["reqBody"].toJson()["nameFile"].toString() + ".Buff";
+		ft_readStaticFile("StaticFileFD");
+		return ;
+	}
+	response.event.requeue();
 }
 
 void	ft_write(Response &response, std::string str)
@@ -203,7 +210,7 @@ void	throwProgramError(Response &response)
 
 void	deleteBodyFile(Response &response)
 {
-	if (std::remove(response.request["body"].toString().c_str()))
+	if (std::remove(response.request["reqBody"].toJson().at("nameFile").toString().c_str()))
 	{
 		ft_killprogram(response);
 		response.status_code = 403;
@@ -218,7 +225,7 @@ void writToCGI(Response &response)
 
 	if (response.arryFilesO["requestBodyFD"] < 0)
 	{
-		response.arryFilesO["requestBodyFD"] = open(response.request["body"].toString().c_str(), O_RDONLY, 0644);
+		response.arryFilesO["requestBodyFD"] = open(response.request["reqBody"].toJson().at("nameFile").toString().c_str(), O_RDONLY, 0644);
 		response.filesToCloseJ["requestBodyFD"];
 		if (response.arryFilesO["requestBodyFD"] < 0)
 			throwProgramError(response);
@@ -235,7 +242,10 @@ void writToCGI(Response &response)
 		response.icanRead = true;
 		response.bodySize = 0;
 		deleteBodyFile(response);
+		response.event.remove();
+		return ;
 	}
+	response.event.requeue();
 }
 
 void	initFileTracking(Response &response, std::string name, int fd)
@@ -281,6 +291,8 @@ void    ft_executCgi(Response &response)
 	response.start = time(NULL);
 	initPipe(response);
 	response.pid = fork();
+	json		object;
+
 	if (response.pid < 0)
 	{
 		trackedFiles(response);
@@ -309,7 +321,9 @@ void    ft_executCgi(Response &response)
 		closeFile(response, "second_arryFdIN");
 		ft_free(response);
 	}
-	writToCGI(response);
-	if (response.icanRead)
-		ft_readCgi_output(response);
+	object = response.toJson();
+	object["fd"] = response.arryFilesO["first_arryFdIN"];
+	response.event.addEvent(PIPEIN, response.toJson());
+	object["fd"] = response.arryFilesO["second_arryFdOU"];
+	response.event.addEvent(PIPEOUT, response.toJson());
 }

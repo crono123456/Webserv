@@ -817,8 +817,6 @@ void	Response::ft_getContentFile(void)
 			this->arv = arv;
 			this->bodySize = 0;
 			ft_executCgi(*this);
-			this->path = this->request["reqBody"].toJson()["nameFile"].toString() + ".Buff";
-			ft_readStaticFile("StaticFileFD");
 		}
 	}
 	else
@@ -1085,6 +1083,7 @@ void	Response::ft_PosteStaticFile(void)
 	char		buff[BUFFER_SIZE];
 	long		size;
 
+	std::cout << "--------------------------------> " << this->blue_print.conf.toDelete_session << std::endl;
 	if (this->request["path"].toString() == this->blue_print.conf.toDelete_session)
 	{
 		if (this->Cookie[0])
@@ -1219,6 +1218,32 @@ void	EventManager::Event::sendResponse(json &input){
 	Response	response(input, getConfig().servers.back(), getSessions(), *this);
 }
 
+
+void	EventManager::Event::pipeRead(json &input){
+	(void)input;
+	int			pevent = getRevent();
+	if (pevent & (POLLERR | POLLHUP))
+		return (remove());
+	if (!(pevent & POLLIN))
+		return (requeue());
+	if (input.empty())
+		input = getData();
+	writToCGI();
+}
+
+void	EventManager::Event::pipeWrite(json &input){
+	(void)input;
+	int			pevent = getRevent();
+	if (pevent & (POLLERR | POLLHUP))
+		return (remove());
+	if (!(pevent & POLLOUT))
+		return (requeue());
+	if (input.empty())
+		input = getData();
+	ft_readCgi_output(response);
+
+}
+
 Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), request(req), event(event)
 {
 	try
@@ -1258,7 +1283,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		SendBffer();
 		if (env && this->status_code != 501)
 			ft_free();
-		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
+		if ((this->status_code == 302 || this->status_code == 301) && (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive"))
 		{
 			event.setPollEvent(POLLIN);
 			event.nextEvent(READREQUEST, json());

@@ -190,16 +190,16 @@ void	EventManager::Event::acceptClient(json &input){
 // 	//std::cout << "<[END]>\n";
 // }
 
-void	EventManager::Event::pipeRead(json &input){
-	(void)input;
-	//std::cout << "called read pipe\n";
-	//std::cout << "<[START]>\n";
-	//std::cout << "<[END]>\n";
-}
+// void	EventManager::Event::pipeRead(json &input){
+// 	(void)input;
+// 	//std::cout << "called read pipe\n";
+// 	//std::cout << "<[START]>\n";
+// 	//std::cout << "<[END]>\n";
+// }
 
-void	EventManager::Event::pipeWrite(json &input){
-	(void)input;
-	//std::cout << "called write pipe\n";
-	//std::cout << "<[START]>\n";
-	//std::cout << "<[END]>\n";
-}
+// void	EventManager::Event::pipeWrite(json &input){
+// 	(void)input;
+// 	//std::cout << "called write pipe\n";
+// 	//std::cout << "<[START]>\n";
+// 	//std::cout << "<[END]>\n";
+// }
