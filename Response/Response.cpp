@@ -51,7 +51,7 @@ json	Response::toJson(void)
 
 void	Response::getOFiles(json &Data)
 {
-	json						arry = Data["arryFilesOJ"].toJson();
+	json						arry = Data.at("arryFilesOJ").toJson();
 	std::vector<std::string>	fNames= arry.getKeys();
 	size_t						i = 0;
 
@@ -466,9 +466,9 @@ int	Response::ft_readStaticFileForSession(std::string FileName)
 	
 	if (this->arryFilesO[FileName.c_str()] < 0)
 	{
-		stat(this->request["reqBody"].toJson()["nameFile"].toString().c_str(), &ss);
+		stat(this->request.at("reqBody").toJson()["nameFile"].toString().c_str(), &ss);
 		bodySize = ss.st_size;
-		this->arryFilesO[FileName.c_str()] = open(this->request["reqBody"].toJson()["nameFile"].toString().c_str(), O_RDONLY);
+		this->arryFilesO[FileName.c_str()] = open(this->request.at("reqBody").toJson()["nameFile"].toString().c_str(), O_RDONLY);
 		this->filesToCloseJ[FileName];
 		if (this->arryFilesO[FileName.c_str()] < 0)
 			updateStatusCode(500);
@@ -738,7 +738,7 @@ int	Response::fillinfo(void)
 
 int	Response::session(void)
 {
-	// std::stringstream						ss(this->request["reqBody"].toJson()["nameFile"].toString());
+	// std::stringstream						ss(this->request.at("reqBody").toJson()["nameFile"].toString());
 	// std::string								buff;
 	// std::map<std::string, json>::iterator	it = this->sessions.end();
 
@@ -1104,7 +1104,7 @@ void	Response::ft_PosteStaticFile(void)
 		if (this->arryFilesO["StaticFileFDP"] < 0)
 			updateStatusCode(500);
 		this->filesToCloseJ["StaticFileFDP"];
-		this->arryFilesO["requestBodyFD"] = open(this->request["reqBody"].toJson()["nameFile"].toString().c_str(), O_RDONLY);
+		this->arryFilesO["requestBodyFD"] = open(this->request.at("reqBody").toJson()["nameFile"].toString().c_str(), O_RDONLY);
 		if (this->arryFilesO["requestBodyFD"] < 0)
 		{
 			closeFile("StaticFileFDP");
@@ -1140,7 +1140,7 @@ void	Response::ft_PosteStaticFile(void)
 		this->bodySize = 0;
 		this->status_code = 201;
 		this->location = this->path;
-		this->path = this->request["reqBody"].toJson()["nameFile"].toString();
+		this->path = this->request.at("reqBody").toJson()["nameFile"].toString();
 		deleteStaticFile();
 		SendBffer();
 		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
@@ -1182,7 +1182,7 @@ std::string	Response::generateHttpHeaders(int check)
 			headers += "Set-Cookie: " + this->Cookie + "\r\n";
 	else if (this->Cookie[0])
 		headers += "Set-Cookie: SID=" + this->Cookie + "\r\n";
-	headers += "Connection: " + this->request["headers"].toJson()["Connection"].toString() + "\r\n" + "\r\n";
+	headers += "Connection: " + this->request.at("headers").toJson()["Connection"].toString() + "\r\n" + "\r\n";
 	return (headers);
 }
 
@@ -1226,7 +1226,13 @@ void	EventManager::Event::pipeRead(json &input){
 	(void)input;
 	int			pevent = getRevent();
 	if (pevent & (POLLERR | POLLHUP))
+	{
+		std::cout << "**************************************" << std::endl;
 		return (remove());
+	}
+	std::cout << "*******************"<< POLLERR <<"*******************" << std::endl;
+	std::cout << "*******************"<< POLLHUP <<"*******************" << std::endl;
+	std::cout << "*******************"<< pevent <<"*******************" << std::endl;
 	if (!(pevent & POLLIN))
 		return (requeue());
 	if (input.empty())
@@ -1255,21 +1261,21 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		ft_setResponseMembers();
 		// std::cout << "[[[[[[ " << this->request << " ]]]]]]" << std::endl;
 		if (this->request.find("Object") != this->request.end())
-			toValue(this->request["Object"].toJson());
+			toValue(this->request.at("Object").toJson());
 		if (icanRead)
 		{
-			this->path = this->request["reqBody"].toJson()["nameFile"].toString() + ".Buff";
+			this->path = this->request.at("reqBody").toJson()["nameFile"].toString() + ".Buff";
 			ft_readStaticFile("StaticFileFD");
 			return ;
 		}
-		if (this->request["headers"].toJson().find("Cookie") == this->request["headers"].toJson().end())
-			this->request["headers"].toJson()["Cookie"] = "";
-		if (this->request["headers"].toJson().find("Connection") == this->request["headers"].toJson().end())
-			this->request["headers"].toJson()["Connection"] = "close";
+		if (this->request.at("headers").toJson().find("Cookie") == this->request.at("headers").toJson().end())
+			this->request.at("headers").toJson()["Cookie"] = "";
+		if (this->request.at("headers").toJson().find("Connection") == this->request.at("headers").toJson().end())
+			this->request.at("headers").toJson()["Connection"] = "close";
 		if (this->request["status"].toLong() != 200)
 			updateStatusCode(this->request["status"].toLong());
 		this->blue_print = blue_print;
-		this->Cookie = this->request["headers"].toJson()["Cookie"].toString();
+		this->Cookie = this->request.at("headers").toJson()["Cookie"].toString();
 		this->path = this->request["path"].toString();
 		ft_parsURL();
 		if (!this->type)

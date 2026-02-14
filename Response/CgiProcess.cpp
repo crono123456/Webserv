@@ -151,11 +151,12 @@ void    ft_readCgi_output(Response &response)
 
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
-		str = response.request["reqBody"].toJson().at("nameFile").toString() + ".Buff";
+		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
 		response.arryFilesO["cgiOutputFD"] = open(str.c_str(), O_RDWR | O_CREAT, 0644);
 		response.filesToCloseJ["cgiOutputFD"];
 		if (response.arryFilesO["cgiOutputFD"] < 0)
 		{
+			std::cout << "&&&&&&&&&&&&&&&&&&&&&&&&&&&&" << std::endl;
 			trackedFiles(response);
 			ft_killprogram(response);
 			response.status_code = 500;
@@ -209,7 +210,7 @@ void	throwProgramError(Response &response)
 
 void	deleteBodyFile(Response &response)
 {
-	if (std::remove(response.request["reqBody"].toJson().at("nameFile").toString().c_str()))
+	if (std::remove(response.request.at("reqBody").toJson().at("nameFile").toString().c_str()))
 	{
 		ft_killprogram(response);
 		response.status_code = 403;
@@ -224,7 +225,7 @@ void writToCGI(Response &response)
 
 	if (response.arryFilesO["requestBodyFD"] < 0)
 	{
-		response.arryFilesO["requestBodyFD"] = open(response.request["reqBody"].toJson().at("nameFile").toString().c_str(), O_RDONLY, 0644);
+		response.arryFilesO["requestBodyFD"] = open(response.request.at("reqBody").toJson().at("nameFile").toString().c_str(), O_RDONLY, 0644);
 		response.filesToCloseJ["requestBodyFD"];
 		if (response.arryFilesO["requestBodyFD"] < 0)
 			throwProgramError(response);
@@ -290,14 +291,12 @@ void    ft_executCgi(Response &response)
 {
 	response.start = time(NULL);
 	initPipe(response);
-	// std::cout << "---------------------|"<< response.arryFilesO["first_arryFdIN"] <<"|------------------------------------" << std::endl;
-	// std::cout << "---------------------|"<< response.arryFilesO["first_arryFdOU"] <<"|------------------------------------" << std::endl;
-	// std::cout << "---------------------|"<< response.arryFilesO["second_arryFdIN"] <<"|------------------------------------" << std::endl;
-	// std::cout << "---------------------|"<< response.arryFilesO["second_arryFdOU"] <<"|------------------------------------" << std::endl;
 
 	response.pid = fork();
 	json		object;
 
+	if (response.request.find("reqBody") == response.request.end())
+		response.request["reqBody"] = json(std::pair<std::string, JsonValue>("nameFile", JsonValue("/tmp/" + response.event.getData().at("ip").toString() + ".body")));
 	if (response.pid < 0)
 	{
 		trackedFiles(response);
@@ -326,9 +325,8 @@ void    ft_executCgi(Response &response)
 		closeFile(response, "second_arryFdIN");
 		ft_free(response);
 	}
-	// std::cout << "---------------------|"<< response.arryFilesO["first_arryFdIN"] <<"|------------------------------------" << std::endl;
-	// std::cout << "---------------------|"<< response.arryFilesO["first_arryFdIN"] <<"|------------------------------------" << std::endl;
 	object = response.toJson();
+	object["reqBody"] = response.request.at("reqBody");
 	object["fd"] = response.arryFilesO["first_arryFdIN"];
 	response.event.addEvent(PIPEIN, object);
 	object["fd"] = response.arryFilesO["second_arryFdOU"];
