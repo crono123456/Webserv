@@ -1226,7 +1226,7 @@ Response::Response(json &request, Block blue_print, std::map<std::string, json>	
 		if (this->request["headers"].toJson().find("Connection") == this->request["headers"].toJson().end())
 			this->request["headers"].toJson()["Connection"] = "close";
 		this->request = request;
-		std::cout << "[[[[[[ " << request << " ]]]]]]" << std::endl;
+		// std::cout << "[[[[[[ " << request << " ]]]]]]" << std::endl;
 		if (this->request["status"].toLong() != 200)
 			updateStatusCode(this->request["status"].toLong());
 		this->blue_print = blue_print;
