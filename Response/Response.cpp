@@ -1227,7 +1227,7 @@ void	EventManager::Event::pipeRead(json &input){
 	int			pevent = getRevent();
 	if (pevent & (POLLERR | POLLHUP))
 	{
-		std::cout << "**************************************" << std::endl;
+		std::cout << "*******************1111111*******************" << std::endl;
 		return (remove());
 	}
 	std::cout << "*******************"<< POLLERR <<"*******************" << std::endl;
@@ -1250,6 +1250,7 @@ void	EventManager::Event::pipeWrite(json &input){
 		return (requeue());
 	if (input.empty())
 		input = getData();
+	input["end"] = pevent == POLLHUP;
 	Response	response(input, this->getSessions(), *this);
 	ft_readCgi_output(response);
 }

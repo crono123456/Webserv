@@ -154,9 +154,11 @@ void    ft_readCgi_output(Response &response)
 		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
 		response.arryFilesO["cgiOutputFD"] = open(str.c_str(), O_RDWR | O_CREAT, 0644);
 		response.filesToCloseJ["cgiOutputFD"];
+		std::cout << response.arryFilesO["cgiOutputFD"] << std::endl;
+		std::cout << response.request << std::endl;
+
 		if (response.arryFilesO["cgiOutputFD"] < 0)
 		{
-			std::cout << "&&&&&&&&&&&&&&&&&&&&&&&&&&&&" << std::endl;
 			trackedFiles(response);
 			ft_killprogram(response);
 			response.status_code = 500;
