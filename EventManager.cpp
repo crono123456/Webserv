@@ -144,6 +144,10 @@ void	EventManager::createEvent(iotype type, json input){
 	addToFreeQueue(Event(this, -1, 0, ADDFD, type, input));
 }
 
+void	EventManager::createLinkEvent(size_t index, json input){
+	addToFreeQueue(Event(this, index, 0, SENDRESPONSE, CLIENT, input));
+}
+
 void	EventManager::removeFd(size_t index){
 	removeSpEvent();
 	//std::cout << "removed: " << _fds[index].fd << std::endl;

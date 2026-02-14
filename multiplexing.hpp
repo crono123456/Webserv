@@ -65,6 +65,8 @@ class EventManager
 				void	execute();
 				WebServer	&getConfig();
 				map<string, json>	&getSessions();
+				size_t	getIndex();
+				void	createLinkEvent(size_t index, json input);
 				json	getData();
 				void	setPollEvent(int event);
 				int		getFd();
@@ -89,6 +91,7 @@ class EventManager
 		void	setPollEvent(size_t index, int event);
 		int		getRevent(size_t index);
 		storage	isfree();
+		void	createLinkEvent(size_t index, json input);
 		void	createEvent(iotype type, json input);
 		size_t	addNewFd(pollfd pfd, json metadata, storage store);
 		void	removeFd(size_t index);

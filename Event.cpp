@@ -83,8 +83,16 @@ void	EventManager::Event::nextEvent(events ev, json input){
 	_manager->addToFreeQueue(Event(_manager, _index, 0, ev, chooseIoType(ev), input));
 }
 
+void	EventManager::Event::createLinkEvent(size_t index, json input){
+	_manager->createLinkEvent(index, input);
+}
+
 int	EventManager::Event::getRevent(){
 	return (_manager->getRevent(_index));
+}
+
+size_t	EventManager::Event::getIndex(){
+	return (_index);
 }
 
 int	EventManager::Event::getFd(){
