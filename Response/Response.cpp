@@ -1245,7 +1245,7 @@ void	EventManager::Event::pipeRead(json &input){
 }
 
 void	EventManager::Event::pipeWrite(json &input){
-	(void)input;
+
 	int			pevent = getRevent();
 	if (pevent & (POLLERR))
 		return (remove());
@@ -1253,8 +1253,11 @@ void	EventManager::Event::pipeWrite(json &input){
 		return (requeue());
 	if (input.empty())
 	{
+		std::cout << "2222222222222222222222222" << std::endl;
 		input["Object"] = getData();
 		input["reqBody"] = input.at("Object").toJson().at("reqBody");
+		std::cout << input << std::endl;
+		input["index"] = input.at("Object").toJson().at("index");
 	}
 	input["end"] = pevent == POLLHUP;
 	Response	response(input, this->getSessions(), *this);

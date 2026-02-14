@@ -148,6 +148,7 @@ void    ft_readCgi_output(Response &response)
     char						buff[BUFFER_SIZE];
     ssize_t						n = 0;
     std::string					str;
+	struct stat					ss;
 
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
@@ -164,6 +165,8 @@ void    ft_readCgi_output(Response &response)
 			response.status_code = 500;
 			throw std::runtime_error("500");
 		}
+		stat(str.c_str(), &ss);
+		response.normalSize = ss.st_size;
 	}
 	if ((time(NULL) - response.start >= CGI_TIMEOUT_MS && response.iCanKillit))
 	{
@@ -183,11 +186,11 @@ void    ft_readCgi_output(Response &response)
 	str = buff;
 	ft_removeCgiHeaders(str, response);
 	writeToBuffer(response, str);
-	if (response.normalSize && response.bodySize == response.normalSize)
+	if (response.bodySize == response.normalSize)
 	{
 		CloseCgiBuff(response);
 		response.event.remove();
-		response.event.createLinkEvent(response.request["index"].toLong(), response.toJson());
+		response.event.createLinkEvent(response.request.at("index").toLong(), response.toJson());
 		return ;
 	}
 	response.request["Object"] = response.toJson();
@@ -223,8 +226,9 @@ void	deleteBodyFile(Response &response)
 
 void writToCGI(Response &response)
 {
-	char	buff[BUFFER_SIZE];
-	ssize_t	n;
+	char		buff[BUFFER_SIZE];
+	ssize_t		n;
+	struct stat	ss;
 
 	if (response.arryFilesO["requestBodyFD"] < 0)
 	{
@@ -232,6 +236,8 @@ void writToCGI(Response &response)
 		response.filesToCloseJ["requestBodyFD"];
 		if (response.arryFilesO["requestBodyFD"] < 0)
 			throwProgramError(response);
+		stat(response.request.at("reqBody").toJson().at("nameFile").toString().c_str(), &ss);
+		response.normalSize = ss.st_size;
 	}
 	n = read(response.arryFilesO["requestBodyFD"], buff, BUFFER_SIZE - 1);
 	if (n < 0)
@@ -239,7 +245,7 @@ void writToCGI(Response &response)
 	buff[n] = '\0';
 	// std::cout << "[[[[[[[[[[[[[[[[[[" << buff << "]]]]]]]]]]]]]]]]]]" << std::endl;
 	ft_write(response, buff);
-	if (response.bodySize == response.request["Content-Length"].toLong() || response.icanRead)
+	if (response.bodySize == response.request.at("Content-Length").toLong() || response.icanRead)
 	{
 		closeFile(response, "requestBodyFD");
 		closeFile(response, "second_arryFdOU");
@@ -332,9 +338,9 @@ void    ft_executCgi(Response &response)
 	object = response.toJson();
 	object["reqBody"] = response.request.at("reqBody");
 	object["fd"] = response.arryFilesO["first_arryFdIN"];
-	response.event.addEvent(PIPEIN, object);
+	response.event.addEvent(PIPEOUT, object);
 	object["fd"] = response.arryFilesO["second_arryFdOU"];
 	object["index"] = response.event.getIndex();
-	response.event.addEvent(PIPEOUT, object);
+	response.event.addEvent(PIPEIN, object);
 	response.event.setPollEvent(0);
 }
