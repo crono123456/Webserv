@@ -1238,9 +1238,9 @@ void	EventManager::Event::pipeRead(json &input){
 void	EventManager::Event::pipeWrite(json &input){
 	(void)input;
 	int			pevent = getRevent();
-	if (pevent & (POLLERR | POLLHUP))
+	if (pevent & (POLLERR))
 		return (remove());
-	if (!(pevent & POLLOUT))
+	if (!(pevent & (POLLOUT | POLLHUP)))
 		return (requeue());
 	if (input.empty())
 		input = getData();
