@@ -86,8 +86,8 @@ class Response
 		std::string	ft_checkNewurl(std::string url, std::string newPath);
         void		ft_readStaticFile(std::string FileName);
 		void		ft_free(void);
-        void		session(void);
-		void		fillinfo(void);
+        int			session(void);
+		int			fillinfo(void);
         std::string	generateRandom(int num);
         void		ft_getContentFile(void);
 		void		ft_listDer(void);
@@ -96,7 +96,7 @@ class Response
 		void		deleteStaticFile(void);
 		void		ft_PostMethod(void);
         void		checkForIndexFiles();
-		void		splitInfo(std::string &str, char delimiter);
+		void		splitInfo(void);
 		void		closeFile(std::string name);
 		void		trackedFiles(void);
 		void		SendBffer(void);
@@ -106,6 +106,7 @@ class Response
 		void		toValue(json &Data);
 		void		setOFiles(json &Data);
 		void		getOFiles(json &Data);
+		int			ft_readStaticFileForSession(std::string FileName);
         // std::map<std::string, json>::iterator	split(std::string &str, char delimiter);
         ~Response(void);
 };
