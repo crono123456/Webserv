@@ -376,7 +376,7 @@ void	Response::SendBffer(void)
 		buffer.insert(0, generateHttpHeaders(1));
 	// std::cout << "[[[" << buffer << "]]]" << std::endl;
 	newSize = this->buffer.size();
-	ssize_t n = send(this->request["clientFd"].toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
+	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
 		bytesSent += size;
@@ -438,6 +438,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	this->bytesSent -= n;
 	SendBffer();
+	std::cout << "1111111111111111111111111111" << std::endl;
 	if (this->bytesSent != this->bodySize)
 	{
 		request["Object"] = toJson();
@@ -445,6 +446,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	else
 	{
+		std::cout << "****************************" << std::endl;
 		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 		{
 			event.setPollEvent(POLLIN);
@@ -1207,23 +1209,23 @@ void	EventManager::Event::sendResponse(json &input){
 	if (!(pevent & POLLOUT))
 		return (requeue());
 	input["clientFd"] = getFd();
-	if (input["method"].toString() == "GET")
+	if (input.at("method").toString() == "GET")
 		input["request_methodL"] = GET;
-	else if (input["method"].toString() == "DELETE")
+	else if (input.at("method").toString() == "DELETE")
 		input["request_methodL"] = DELETE;
-	else if (input["method"].toString() == "POST")
+	else if (input.at("method").toString() == "POST")
 		input["request_methodL"] = POST;
 	Response	response(input, getConfig().servers.back(), getSessions(), *this);
 }
-
 
 Response::Response(json &jsonValue, std::map<std::string, json> &sess, EventManager::Event &ev) : sessions(sess), request(jsonValue), event(ev)
 {
 	toValue(jsonValue.at("Object").toJson());
 }
 
-void	EventManager::Event::pipeRead(json &input){
-	(void)input;
+void	EventManager::Event::pipeWrite(json &input){
+	
+	
 	int			pevent = getRevent();
 	if (pevent & (POLLERR | POLLHUP))
 	{
@@ -1236,29 +1238,24 @@ void	EventManager::Event::pipeRead(json &input){
 	if (!(pevent & POLLIN))
 		return (requeue());
 	if (input.empty())
-	{
-		input["Object"] = getData();
-		input["reqBody"] = input.at("Object").toJson().at("reqBody");
-	}
+		input = getData();
 	Response	response(input, this->getSessions(), *this);
 	writToCGI(response);
 }
 
-void	EventManager::Event::pipeWrite(json &input){
+void	EventManager::Event::pipeRead(json &input){
 
 	int			pevent = getRevent();
 	if (pevent & (POLLERR))
+	{
+		std::cout << input << std::endl ;
 		return (remove());
+	}
 	if (!(pevent & (POLLOUT | POLLHUP)))
 		return (requeue());
 	if (input.empty())
-	{
-		std::cout << "2222222222222222222222222" << std::endl;
-		input["Object"] = getData();
-		input["reqBody"] = input.at("Object").toJson().at("reqBody");
-		std::cout << input << std::endl;
-		input["index"] = input.at("Object").toJson().at("index");
-	}
+		input = getData();
+
 	input["end"] = pevent == POLLHUP;
 	Response	response(input, this->getSessions(), *this);
 	ft_readCgi_output(response);
@@ -1269,12 +1266,13 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	try
 	{
 		ft_setResponseMembers();
-		// std::cout << "[[[[[[ " << this->request << " ]]]]]]" << std::endl;
+		std::cout << "[[[[[[ " << this->request << " ]]]]]]" << std::endl;
 		if (this->request.find("Object") != this->request.end())
 			toValue(this->request.at("Object").toJson());
 		if (icanRead)
 		{
-			this->path = this->request.at("reqBody").toJson()["nameFile"].toString() + ".Buff";
+			std::cout << "****************************" << std::endl;
+			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
 			ft_readStaticFile("StaticFileFD");
 			return ;
 		}

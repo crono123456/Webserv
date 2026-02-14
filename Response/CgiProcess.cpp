@@ -183,14 +183,20 @@ void    ft_readCgi_output(Response &response)
 	}
 	response.iCanKillit = 1;
 	buff[n] = '\0';
+	std::cout << "------------------> " << buff << std::endl;
 	str = buff;
 	ft_removeCgiHeaders(str, response);
 	writeToBuffer(response, str);
 	if (response.bodySize == response.normalSize)
 	{
+		json	object;
+		response.icanRead = true;
+		object["Object"] = response.toJson();
+
 		CloseCgiBuff(response);
 		response.event.remove();
-		response.event.createLinkEvent(response.request.at("index").toLong(), response.toJson());
+		response.event.createLinkEvent(response.request.at("index").toULong(), object);
+		response.event.setPollEvent(POLLOUT);
 		return ;
 	}
 	response.request["Object"] = response.toJson();
@@ -248,7 +254,7 @@ void writToCGI(Response &response)
 	if (response.bodySize == response.request.at("Content-Length").toLong() || response.icanRead)
 	{
 		closeFile(response, "requestBodyFD");
-		closeFile(response, "second_arryFdOU");
+		// closeFile(response, "second_arryFdOU");
 		response.icanRead = true;
 		response.bodySize = 0;
 		deleteBodyFile(response);
@@ -335,12 +341,11 @@ void    ft_executCgi(Response &response)
 		closeFile(response, "second_arryFdIN");
 		ft_free(response);
 	}
-	object = response.toJson();
-	object["reqBody"] = response.request.at("reqBody");
+	response.request["Object"] = response.toJson();
+	object["index"] = response.event.getIndex();
 	object["fd"] = response.arryFilesO["first_arryFdIN"];
 	response.event.addEvent(PIPEOUT, object);
 	object["fd"] = response.arryFilesO["second_arryFdOU"];
-	object["index"] = response.event.getIndex();
 	response.event.addEvent(PIPEIN, object);
 	response.event.setPollEvent(0);
 }
