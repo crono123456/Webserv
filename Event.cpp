@@ -84,6 +84,7 @@ void	EventManager::Event::nextEvent(events ev, json input){
 }
 
 void	EventManager::Event::createLinkEvent(size_t index, json input){
+	_manager->setPollEvent(index, POLLOUT);
 	_manager->createLinkEvent(index, input);
 }
 
