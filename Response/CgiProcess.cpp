@@ -189,13 +189,12 @@ void    ft_readCgi_output(Response &response)
 	writeToBuffer(response, str);
 	if (response.bodySize == response.normalSize)
 	{
-		json	object;
 		response.icanRead = true;
-		object["Object"] = response.toJson();
+		response.request["Object"] = response.toJson();
 
 		CloseCgiBuff(response);
 		response.event.remove();
-		response.event.createLinkEvent(response.request.at("index").toULong(), object);
+		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
 		response.event.setPollEvent(POLLOUT);
 		return ;
 	}
@@ -309,7 +308,6 @@ void    ft_executCgi(Response &response)
 	initPipe(response);
 
 	response.pid = fork();
-	json		object;
 
 	if (response.request.find("reqBody") == response.request.end())
 		response.request["reqBody"] = json(std::pair<std::string, JsonValue>("nameFile", JsonValue("/tmp/" + response.event.getData().at("ip").toString() + ".body")));
@@ -342,10 +340,10 @@ void    ft_executCgi(Response &response)
 		ft_free(response);
 	}
 	response.request["Object"] = response.toJson();
-	object["index"] = response.event.getIndex();
-	object["fd"] = response.arryFilesO["first_arryFdIN"];
-	response.event.addEvent(PIPEOUT, object);
-	object["fd"] = response.arryFilesO["second_arryFdOU"];
-	response.event.addEvent(PIPEIN, object);
+	response.request["index"] = response.event.getIndex();
+	response.request["fd"] = response.arryFilesO["first_arryFdIN"];
+	response.event.addEvent(PIPEOUT, response.request);
+	response.request["fd"] = response.arryFilesO["second_arryFdOU"];
+	response.event.addEvent(PIPEIN, response.request);
 	response.event.setPollEvent(0);
 }

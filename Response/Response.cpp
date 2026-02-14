@@ -1209,6 +1209,7 @@ void	EventManager::Event::sendResponse(json &input){
 	if (!(pevent & POLLOUT))
 		return (requeue());
 	input["clientFd"] = getFd();
+	std::cout << input << std::endl;
 	if (input.at("method").toString() == "GET")
 		input["request_methodL"] = GET;
 	else if (input.at("method").toString() == "DELETE")
@@ -1256,7 +1257,7 @@ void	EventManager::Event::pipeRead(json &input){
 	if (input.empty())
 		input = getData();
 
-	input["end"] = pevent == POLLHUP;
+	std::cout << input << std::endl;
 	Response	response(input, this->getSessions(), *this);
 	ft_readCgi_output(response);
 }
