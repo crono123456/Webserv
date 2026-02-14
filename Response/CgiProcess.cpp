@@ -330,9 +330,9 @@ void    ft_executCgi(Response &response)
 	// std::cout << "---------------------|"<< response.arryFilesO["first_arryFdIN"] <<"|------------------------------------" << std::endl;
 	object = response.toJson();
 	object["fd"] = response.arryFilesO["first_arryFdIN"];
-	response.event.addEvent(PIPEIN, response.toJson());
+	response.event.addEvent(PIPEIN, object);
 	object["fd"] = response.arryFilesO["second_arryFdOU"];
 	object["index"] = response.event.getIndex();
-	response.event.addEvent(PIPEOUT, response.toJson());
+	response.event.addEvent(PIPEOUT, object);
 	response.event.setPollEvent(0);
 }
