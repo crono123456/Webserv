@@ -1219,7 +1219,7 @@ void	EventManager::Event::sendResponse(json &input){
 
 Response::Response(json &jsonValue, std::map<std::string, json> &sess, EventManager::Event &ev) : sessions(sess), request(jsonValue), event(ev)
 {
-	toValue(jsonValue);
+	toValue(jsonValue.at("Object").toJson());
 }
 
 void	EventManager::Event::pipeRead(json &input){
@@ -1227,7 +1227,7 @@ void	EventManager::Event::pipeRead(json &input){
 	int			pevent = getRevent();
 	if (pevent & (POLLERR | POLLHUP))
 	{
-		std::cout << "*******************1111111*******************" << std::endl;
+		// std::cout << "*******************1111111*******************" << std::endl;
 		return (remove());
 	}
 	std::cout << "*******************"<< POLLERR <<"*******************" << std::endl;
@@ -1236,7 +1236,10 @@ void	EventManager::Event::pipeRead(json &input){
 	if (!(pevent & POLLIN))
 		return (requeue());
 	if (input.empty())
-		input = getData();
+	{
+		input["Object"] = getData();
+		input["reqBody"] = input.at("Object").toJson().at("reqBody");
+	}
 	Response	response(input, this->getSessions(), *this);
 	writToCGI(response);
 }
@@ -1249,7 +1252,10 @@ void	EventManager::Event::pipeWrite(json &input){
 	if (!(pevent & (POLLOUT | POLLHUP)))
 		return (requeue());
 	if (input.empty())
-		input = getData();
+	{
+		input["Object"] = getData();
+		input["reqBody"] = input.at("Object").toJson().at("reqBody");
+	}
 	input["end"] = pevent == POLLHUP;
 	Response	response(input, this->getSessions(), *this);
 	ft_readCgi_output(response);

@@ -154,8 +154,8 @@ void    ft_readCgi_output(Response &response)
 		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
 		response.arryFilesO["cgiOutputFD"] = open(str.c_str(), O_RDWR | O_CREAT, 0644);
 		response.filesToCloseJ["cgiOutputFD"];
-		std::cout << response.arryFilesO["cgiOutputFD"] << std::endl;
-		std::cout << response.request << std::endl;
+		// std::cout << response.arryFilesO["cgiOutputFD"] << std::endl;
+		// std::cout << response.request << std::endl;
 
 		if (response.arryFilesO["cgiOutputFD"] < 0)
 		{
@@ -190,6 +190,7 @@ void    ft_readCgi_output(Response &response)
 		response.event.createLinkEvent(response.request["index"].toLong(), response.toJson());
 		return ;
 	}
+	response.request["Object"] = response.toJson();
 	response.event.requeue();
 }
 
@@ -248,6 +249,7 @@ void writToCGI(Response &response)
 		response.event.remove();
 		return ;
 	}
+	response.request["Object"] = response.toJson();
 	response.event.requeue();
 }
 
