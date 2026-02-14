@@ -374,7 +374,7 @@ void	Response::SendBffer(void)
 
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders(1));
-	std::cout << "[[[" << buffer << "]]]" << std::endl;
+	// std::cout << "[[[" << buffer << "]]]" << std::endl;
 	newSize = this->buffer.size();
 	ssize_t n = send(this->request["clientFd"].toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
@@ -1095,7 +1095,7 @@ void	Response::ft_PosteStaticFile(void)
 		return ;
 	}
 	checkDiUpload();
-	std::cout << "--------------------------------> " << this->request["path"].toString() << std::endl;
+	// std::cout << "--------------------------------> " << this->request["path"].toString() << std::endl;
 	if (!this->blue_print.conf.postStatic)
 		updateStatusCode(403);
 	if (this->arryFilesO["StaticFileFDP"] < 0)
@@ -1253,7 +1253,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	try
 	{
 		ft_setResponseMembers();
-		std::cout << "[[[[[[ " << this->request << " ]]]]]]" << std::endl;
+		// std::cout << "[[[[[[ " << this->request << " ]]]]]]" << std::endl;
 		if (this->request.find("Object") != this->request.end())
 			toValue(this->request["Object"].toJson());
 		if (icanRead)

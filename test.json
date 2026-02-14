@@ -1,27 +1,6 @@
-[[[[[[ {"clientFd": 4, "headers": {"Connection": "close", "Content-Length": "5", "Content-Type": "text/html", "Host": "localhost:5500"}, "httpVersion": "HTTP/1.0", "method": "POST", "path": "/test.txt", "reqBody": {"max_size": 5, "nameFile": "/tmp/bodyFile.body", "size": 0}, "request_methodL": 2, "status": 200} ]]]]]]
-[[[HTTP/1.0 403 Forbidden
-Date: Sat, 14 Feb 2026 16:41:47 GMT
-Server: MyServer/0.1
-Content-Length: 559
-Content-Type: text/html
-Connection: close
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>403 Forbidden</title>
-    <style>
-        body { font-family: Arial, sans-serif; background: #f2f2f2; color: #333; text-align: center; padding: 50px; }
-        h1 { font-size: 50px; }
-        p { font-size: 20px; }
-        .code { font-weight: bold; font-size: 30px; }
-    </style>
-</head>
-<body>
-    <h1>403 Forbidden</h1>
-    <p>The server returned an error while trying to process your request.</p>
-    <p class="code">Error 403: Forbidden</p>
-</body>
-</html>
-]]]
+---------------------|5|------------------------------------
+---------------------|6|------------------------------------
+---------------------|7|------------------------------------
+---------------------|8|------------------------------------
+---------------------|5|------------------------------------
+---------------------|5|------------------------------------

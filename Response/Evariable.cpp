@@ -55,7 +55,7 @@ Evariable::Evariable(Response &response)
 		"SERVER_SOFTWARE"
 	};
 	mymap[keys[0]] = "CGI/1.1";
-	mymap[keys[1]] = response.request["PATH"].toString();
+	mymap[keys[1]] = response.request["path"].toString();
 	if (mymap[keys[1]][0] != '/')
 		mymap[keys[1]].insert(0, "/");
 	mymap[keys[2]] = response.cgiFile;
@@ -72,7 +72,7 @@ Evariable::Evariable(Response &response)
 			ss.str("");
 		}
 		else if (response.request["headers"].toJson().getKeys()[i] != "request_methodL")
-			mymap[toUpper(response.request["headers"].toJson().getKeys()[i])] = response.request[response.request["headers"].toJson().getKeys()[i]].toString();
+			mymap[toUpper(response.request["headers"].toJson().getKeys()[i])] = response.request.at("headers").toJson()[response.request["headers"].toJson().getKeys()[i]].toString();
 		i++;
 	}
 	env = new char*[mymap.size() + 1];

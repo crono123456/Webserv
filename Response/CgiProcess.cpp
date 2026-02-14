@@ -184,7 +184,7 @@ void    ft_readCgi_output(Response &response)
 	{
 		CloseCgiBuff(response);
 		response.event.remove();
-		
+		response.event.createLinkEvent(response.request["index"].toLong(), response.toJson());
 		return ;
 	}
 	response.event.requeue();
@@ -233,6 +233,7 @@ void writToCGI(Response &response)
 	if (n < 0)
 		throwProgramError(response);
 	buff[n] = '\0';
+	// std::cout << "[[[[[[[[[[[[[[[[[[" << buff << "]]]]]]]]]]]]]]]]]]" << std::endl;
 	ft_write(response, buff);
 	if (response.bodySize == response.request["Content-Length"].toLong() || response.icanRead)
 	{
@@ -289,6 +290,11 @@ void    ft_executCgi(Response &response)
 {
 	response.start = time(NULL);
 	initPipe(response);
+	// std::cout << "---------------------|"<< response.arryFilesO["first_arryFdIN"] <<"|------------------------------------" << std::endl;
+	// std::cout << "---------------------|"<< response.arryFilesO["first_arryFdOU"] <<"|------------------------------------" << std::endl;
+	// std::cout << "---------------------|"<< response.arryFilesO["second_arryFdIN"] <<"|------------------------------------" << std::endl;
+	// std::cout << "---------------------|"<< response.arryFilesO["second_arryFdOU"] <<"|------------------------------------" << std::endl;
+
 	response.pid = fork();
 	json		object;
 
@@ -320,9 +326,13 @@ void    ft_executCgi(Response &response)
 		closeFile(response, "second_arryFdIN");
 		ft_free(response);
 	}
+	// std::cout << "---------------------|"<< response.arryFilesO["first_arryFdIN"] <<"|------------------------------------" << std::endl;
+	// std::cout << "---------------------|"<< response.arryFilesO["first_arryFdIN"] <<"|------------------------------------" << std::endl;
 	object = response.toJson();
 	object["fd"] = response.arryFilesO["first_arryFdIN"];
 	response.event.addEvent(PIPEIN, response.toJson());
 	object["fd"] = response.arryFilesO["second_arryFdOU"];
+	object["index"] = response.event.getIndex();
 	response.event.addEvent(PIPEOUT, response.toJson());
+	response.event.setPollEvent(0);
 }
