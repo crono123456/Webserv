@@ -41,7 +41,9 @@ std::string toUpper(const std::string &s)
 			result[i] = '_';
         i++;
     }
-    return(result);
+	if (s == "Content-Length" || s == "Content-Type")
+		return (result);
+    return("HTTP_" + result);
 }
 
 Evariable::Evariable(Response &response)
@@ -72,19 +74,9 @@ Evariable::Evariable(Response &response)
 	mymap[keys[8]] = response.request.at("method").toString();
 	while (i < response.request.at("headers").toJson().getKeys().size())
 	{
-		// if (response.request.at("headers").toJson().getKeys()[i] == "Content-Length" || response.request.at("headers").toJson().getKeys()[i] == "clientFd" || response.request.at("headers").toJson().getKeys()[i] == "port")
-		// {
-		// 	ss << response.request.              //.at(response.request.at("headers").toJson().getKeys()[i]).toString();
-		// 	mymap[toUpper(response.request.at("headers").toJson().getKeys()[i])] = ss.str();
-		// 	ss.clear();
-		// 	ss.str("");
-		// }
-		// else if (response.request.at("headers").toJson().getKeys()[i] != "request_methodL")
-		// 	mymap[toUpper(response.request.at("headers").toJson().getKeys()[i])] = response.request.at("headers").toJson()[response.request.at("headers").toJson().getKeys()[i]].toString();
 		mymap[toUpper(response.request.at("headers").toJson().getKeys()[i])] = response.request.at("headers").toJson().at(response.request.at("headers").toJson().getKeys()[i]).toString();
 		i++;
 	}
-	// std::cerr << response.request.at("headers").toJson() << std::endl;
 	env = new char*[mymap.size() + 1];
 	i = 0;
 	ft_setenv();
