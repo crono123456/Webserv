@@ -37,6 +37,8 @@ std::string toUpper(const std::string &s)
     while (i < result.size())
     {
         result[i] = std::toupper(result[i]);
+		if (result[i] == '-')
+			result[i] = '_';
         i++;
     }
     return(result);
@@ -53,7 +55,8 @@ Evariable::Evariable(Response &response)
 		"QUERY_STRING",
 		"PATH_INFO",
 		"SERVER_NAME",
-		"SERVER_SOFTWARE"
+		"SERVER_SOFTWARE",
+		"REDIRECT_STATUS",
 	};
 	mymap[keys[0]] = "CGI/1.1";
 	mymap[keys[1]] = response.request["path"].toString();
@@ -64,6 +67,7 @@ Evariable::Evariable(Response &response)
 	mymap[keys[4]] = response.Path_info;
 	mymap[keys[5]] = "serverName";
 	mymap[keys[6]] = "MyServer/0.1";
+	mymap[keys[7]] = "200";
 	while (i < response.request.at("headers").toJson().getKeys().size())
 	{
 		// if (response.request.at("headers").toJson().getKeys()[i] == "Content-Length" || response.request.at("headers").toJson().getKeys()[i] == "clientFd" || response.request.at("headers").toJson().getKeys()[i] == "port")

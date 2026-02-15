@@ -1015,6 +1015,7 @@ void	Response::ft_PostMethod(void)
 		}
 		if (this->extension[0] != '\0' && env)
 		{
+			std::cerr << "***************************************" << std::endl;
 			char	*arv[] =
 			{
 				(char *)this->blue_print.conf.cgi[this->extension].c_str(),
@@ -1061,7 +1062,7 @@ void	Response::ft_parsURL(void)
 	}
 	if (!(this->blue_print.conf.methods & this->request.at("request_methodL").toLong()))
 		updateStatusCode(403);
-	if (this->extension == ".sh" || this->extension == ".py")
+	if (this->extension == ".php" || this->extension == ".py")
 	{
 		if (this->type == FIL && this->extension[0] != '\0' && this->blue_print.conf.cgi.empty()
 			&& !this->blue_print.conf.cgi[this->extension].c_str()[0])
@@ -1269,7 +1270,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	try
 	{
 		ft_setResponseMembers();
-		// std::cerr << this->request << std::endl;
+		std::cerr << this->request << std::endl;
 		if (this->request.find("Object") != this->request.end())
 			toValue(this->request.at("Object").toJson());
 		if (icanRead)

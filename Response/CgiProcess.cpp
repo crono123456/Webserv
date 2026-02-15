@@ -58,6 +58,8 @@ void	ft_toUper(std::string &src)
 	while (src[i] && src[i] != ':')
 	{
 		src[i] = std::toupper(src[i]);
+		if (src[i] == '-')
+			src[i] = '_';
 		i++;
 	}
 }
@@ -82,7 +84,7 @@ void	ft_tackeCgivalue(std::string src, Response &response)
         response.statusText = str.substr(i, str.size() - i);
 		return ;
     }
-    pos = src.find("CONTENT-TYPE:");
+    pos = src.find("CONTENT_TYPE:");
     if (pos != std::string::npos)
 	{
         response.contentType = src.substr(pos + 13);
@@ -90,7 +92,7 @@ void	ft_tackeCgivalue(std::string src, Response &response)
 			(response.contentType.erase(0, 1));
 		return ;
 	}
-    pos = src.find("CONTENT-LENGTH:");
+    pos = src.find("CONTENT_LENGTH:");
     if (pos != std::string::npos)
         response.normalSize = strtol(src.substr(pos + 15).c_str(), &end, 10);
 }
@@ -150,15 +152,11 @@ void    ft_readCgi_output(Response &response)
     std::string					str;
 	struct stat					ss;
 
-	// std::cerr << "-------------------------------- " << std::endl;
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
 		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
 		response.arryFilesO["cgiOutputFD"] = open(str.c_str(), O_RDWR | O_CREAT, 0644);
 		response.filesToCloseJ["cgiOutputFD"];
-		// std::cout << response.arryFilesO["cgiOutputFD"] << std::endl;
-		// std::cout << response.request << std::endl;
-
 		if (response.arryFilesO["cgiOutputFD"] < 0)
 		{
 			trackedFiles(response);
@@ -248,12 +246,10 @@ void writToCGI(Response &response)
 	if (n < 0)
 		throwProgramError(response);
 	buff[n] = '\0';
-	// std::cout << "[[[[[[[[[[[[[[[[[[" << buff << "]]]]]]]]]]]]]]]]]]" << std::endl;
 	ft_write(response, buff);
 	if (response.bodySize == response.request.at("reqBody").toJson().at("max_size").toULong() || response.icanRead)
 	{
 		closeFile(response, "requestBodyFD");
-		// closeFile(response, "second_arryFdOU");
 		response.icanRead = true;
 		response.bodySize = 0;
 		deleteBodyFile(response);
