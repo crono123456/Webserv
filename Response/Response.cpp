@@ -69,7 +69,7 @@ void	Response::toValue(json &Data)
 	pid = Data.at("pid").toLong();
 	iCanKillit = Data.at("iCanKillit").toBool();
 	start = Data.at("start").toLong();
-	bytesSent = Data.at("bytesSent").toLong();
+	bytesSent = Data.at("bytesSent").toULong();
 	buffer = Data.at("buffer").toString();
 	path = Data.at("path").toString();
 	Query_string = Data.at("Query_string").toString();
@@ -77,8 +77,8 @@ void	Response::toValue(json &Data)
 	extension = Data.at("extension").toString();
 	cgiFile = Data.at("cgiFile").toString();
 	contentType = Data.at("contentType").toString();
-	bodySize = Data.at("bodySize").toLong();
-	normalSize = Data.at("normalSize").toLong();
+	bodySize = Data.at("bodySize").toULong();
+	normalSize = Data.at("normalSize").toULong();
 	icanRead = Data.at("icanRead").toBool();
 	statusText = Data.at("statusText").toString();
 	Cookie = Data.at("Cookie").toString();
@@ -1127,7 +1127,7 @@ void	Response::ft_PosteStaticFile(void)
 		trackedFiles();
 		updateStatusCode(500);
 	}
-	if (this->bodySize == this->request.at("reqBody").toJson().at("max_size").toLong())
+	if (this->bodySize == this->request.at("reqBody").toJson().at("max_size").toULong())
 	{
 		trackedFiles();
 		this->bodySize = 0;
@@ -1259,7 +1259,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	try
 	{
 		ft_setResponseMembers();
-		// std::cout << "[[[[[[ " << this->request << " ]]]]]]" << std::endl;
+		// std::cerr << this->request << std::endl;
 		if (this->request.find("Object") != this->request.end())
 			toValue(this->request.at("Object").toJson());
 		if (icanRead)

@@ -42,7 +42,7 @@ class Response
 		bool						iCanKillit;
 		char						**arv;
 		time_t						start;
-		long						bytesSent;
+		unsigned long						bytesSent;
 		std::string					buffer;
 		std::string					path;
 		std::string					Query_string;
@@ -52,8 +52,8 @@ class Response
 		std::vector<std::string>	directory_content;
 		char						**env;
 		std::string					contentType;
-		long						bodySize;
-		long						normalSize;
+		unsigned long						bodySize;
+		unsigned long						normalSize;
 		bool						icanRead;
 		std::map<std::string, int>	arryFilesO;
 		json						filesToCloseJ;

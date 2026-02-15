@@ -6,8 +6,8 @@ int	parseBody(json& obj)
 	string&			buff = obj.at("reqMssg").toString();
 	long&			fd = body.at("fd").toLong();
 	string&			name = body.at("nameFile").toString();
-	long&			cLength = body.at("max_size").toLong();
-	long&			size = body.at("size").toLong();
+	unsigned long&			cLength = body.at("max_size").toULong();
+	unsigned long&			size = body.at("size").toULong();
 
 	if (fd == -1)
 	{
@@ -21,6 +21,7 @@ int	parseBody(json& obj)
 	if (buff.length() + size >= (size_t)cLength)
 	{
 		write(fd, buff.c_str(), cLength - size);
+		std::cout << "finish?" << size << std::endl;
 		close(fd);
 		body.erase("fd");
 		buff.clear();
@@ -28,6 +29,7 @@ int	parseBody(json& obj)
 	}
 	write(fd, buff.c_str(), buff.length());
 	size += buff.length();
+	std::cout << size << std::endl;
 	buff.clear();
 	return 0;
 }
@@ -75,11 +77,12 @@ int	parseHeaders(json& obj)
 			if (headers.find("Content-Length") == headers.end())
 				return (obj["status"] = 400, 1);
 			obj["reqBody"] = json();
-			obj.at("reqBody").toJson()["max_size"] = atoi(headers.at("Content-Length").toString().c_str());
-			obj.at("reqBody").toJson()["size"] = 0;
+			obj.at("reqBody").toJson()["max_size"] = std::strtoul(headers.at("Content-Length").toString().c_str(), NULL, 10);
+			obj.at("reqBody").toJson()["size"] = 0UL;
 			obj.at("reqBody").toJson()["nameFile"] = "/tmp/bodyFile.body";
 			obj.at("reqBody").toJson()["fd"] = -1;
 			obj["parse"] = 2;
+			std::cerr << obj << std::endl;
 			return parseBody(obj);
 		}
 		if (!getKeyValue(headers, obj, end, line))
