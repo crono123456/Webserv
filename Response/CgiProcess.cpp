@@ -150,6 +150,7 @@ void    ft_readCgi_output(Response &response)
     std::string					str;
 	struct stat					ss;
 
+	std::cerr << "-------------------------------- " << std::endl;
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
 		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
@@ -183,7 +184,6 @@ void    ft_readCgi_output(Response &response)
 	}
 	response.iCanKillit = 1;
 	buff[n] = '\0';
-	std::cout << "------------------> " << buff << std::endl;
 	str = buff;
 	ft_removeCgiHeaders(str, response);
 	writeToBuffer(response, str);
@@ -306,9 +306,7 @@ void    ft_executCgi(Response &response)
 {
 	response.start = time(NULL);
 	initPipe(response);
-
 	response.pid = fork();
-
 	if (response.request.find("reqBody") == response.request.end())
 		response.request["reqBody"] = json(std::pair<std::string, JsonValue>("nameFile", JsonValue("/tmp/" + response.event.getData().at("ip").toString() + ".body")));
 	if (response.pid < 0)
@@ -347,7 +345,7 @@ void    ft_executCgi(Response &response)
 		response.event.addEvent(PIPEIN, response.request);
 	}
 	else
-		closeFile(response, "first_arryFdOU");
+		closeFile(response, "second_arryFdOU");
 	response.request["fd"] = response.arryFilesO["first_arryFdIN"];
 	response.event.addEvent(PIPEOUT, response.request);
 	response.event.setPollEvent(0);

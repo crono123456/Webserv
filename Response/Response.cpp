@@ -57,7 +57,7 @@ void	Response::getOFiles(json &Data)
 
 	while (i < fNames.size())
 	{
-		arryFilesO[fNames[i]] = arry[fNames[i]].toLong();
+		arryFilesO[fNames[i]] = arry.at(fNames[i]).toLong();
 		i++;
 	}
 }
