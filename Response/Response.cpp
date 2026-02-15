@@ -1145,7 +1145,6 @@ void	Response::ft_PosteStaticFile(void)
 			event.remove();
 		return ;
 	}
-	std::cout << "*****************************" << std::endl;
 	request["Object"] = toJson();
 	event.requeue();
 }
@@ -1260,7 +1259,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	try
 	{
 		ft_setResponseMembers();
-		std::cout << "[[[[[[ " << this->request << " ]]]]]]" << std::endl;
+		// std::cout << "[[[[[[ " << this->request << " ]]]]]]" << std::endl;
 		if (this->request.find("Object") != this->request.end())
 			toValue(this->request.at("Object").toJson());
 		if (icanRead)
@@ -1281,7 +1280,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		this->Cookie = this->request.at("headers").toJson()["Cookie"].toString();
 		this->path = this->request.at("path").toString();
 		ft_parsURL();
-		std::cout << this->arryFilesO["StaticFileFDP"] << std::endl;
+		// std::cout << this->arryFilesO["StaticFileFDP"] << std::endl;
 		if (!this->type || this->arryFilesO["StaticFileFDP"] != -1)
 		{
 			if (this->request.at("method").toString() == "POST")
