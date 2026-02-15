@@ -214,7 +214,7 @@ void	Response::ft_geneHtml(void)
 			"        <tr style=\"border-bottom:1px solid #ddd;\">\n"
 			"            <td style=\"padding:6px 10px;\">\n"
 			"                  <a href=\""
-			+ ft_checkNewurl(this->request["path"].toString(),
+			+ ft_checkNewurl(this->request.at("path").toString(),
 							this->directory_content[i]) +
 			"\" style=\"text-decoration:none;color:#0066cc;\">"
 			+ this->directory_content[i] +
@@ -438,7 +438,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	this->bytesSent -= n;
 	SendBffer();
-	std::cout << "1111111111111111111111111111" << std::endl;
+	// std::cout << "1111111111111111111111111111" << std::endl;
 	if (this->bytesSent != this->bodySize)
 	{
 		request["Object"] = toJson();
@@ -446,7 +446,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	else
 	{
-		std::cout << "****************************" << std::endl;
+		// std::cout << "****************************" << std::endl;
 		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 		{
 			event.setPollEvent(POLLIN);
@@ -579,8 +579,8 @@ void	Response::ft_parsPath(void)
 
 void	Response::ft_isPathSafe(void)
 {
-	if (this->request["path"].toString().find("/../") == std::string::npos
-		&& this->request["path"].toString().find("/..") == std::string::npos)
+	if (this->request.at("path").toString().find("/../") == std::string::npos
+		&& this->request.at("path").toString().find("/..") == std::string::npos)
 		return ;
 	updateStatusCode(403);
 }
@@ -768,12 +768,12 @@ int	Response::session(void)
 
 int	Response::checkfile(void)
 {
-	std::string							file = this->request["path"].toString();
+	std::string							file = this->request.at("path").toString();
 	std::vector<std::string>::iterator	it = std::find(this->blue_print.conf.auth.begin(), this->blue_print.conf.auth.end(), file);
 
 	if (it == this->blue_print.conf.auth.end())
 		return (0);
-	if (*it != this->blue_print.conf.auth[0] && this->request["method"].toString() == "GET")
+	if (*it != this->blue_print.conf.auth[0] && this->request.at("method").toString() == "GET")
 	{
 		if (searchInMap())
 			return (1);
@@ -789,7 +789,7 @@ int	Response::checkfile(void)
 			this->location = *it;
 			updateStatusCode(302);
 		}
-		if (this->request["method"].toString() == "POST")
+		if (this->request.at("method").toString() == "POST")
 		{
 			if (session())
 				return (1);
@@ -1052,7 +1052,7 @@ void	Response::ft_parsURL(void)
 		ss << this->blue_print.conf.status;
 		throw std::runtime_error(ss.str());
 	}
-	if (!(this->blue_print.conf.methods & this->request["request_methodL"].toLong()))
+	if (!(this->blue_print.conf.methods & this->request.at("request_methodL").toLong()))
 		updateStatusCode(403);
 	if (this->extension == ".sh" || this->extension == ".py")
 	{
@@ -1068,7 +1068,9 @@ void	Response::checkDiUpload(void)
 {
 	size_t		pos = this->path.rfind('/');
 	std::string	str;
+
 	std::string	newpath = this->blue_print.conf.root + this->blue_print.conf.uploadDir;
+
 	if (pos != std::string::npos)
 	{
 		str = this->path.substr(0, pos);
@@ -1081,9 +1083,8 @@ void	Response::ft_PosteStaticFile(void)
 {
 	ssize_t		num;
 	char		buff[BUFFER_SIZE];
-	long		size;
 
-	if (this->request["path"].toString() == this->blue_print.conf.toDelete_session)
+	if (this->request.at("path").toString() == this->blue_print.conf.toDelete_session)
 	{
 		if (this->Cookie[0])
 		{
@@ -1097,7 +1098,6 @@ void	Response::ft_PosteStaticFile(void)
 		return ;
 	}
 	checkDiUpload();
-	// std::cout << "--------------------------------> " << this->request["path"].toString() << std::endl;
 	if (!this->blue_print.conf.postStatic)
 		updateStatusCode(403);
 	if (this->arryFilesO["StaticFileFDP"] < 0)
@@ -1106,7 +1106,7 @@ void	Response::ft_PosteStaticFile(void)
 		if (this->arryFilesO["StaticFileFDP"] < 0)
 			updateStatusCode(500);
 		this->filesToCloseJ["StaticFileFDP"];
-		this->arryFilesO["requestBodyFD"] = open(this->request.at("reqBody").toJson()["nameFile"].toString().c_str(), O_RDONLY);
+		this->arryFilesO["requestBodyFD"] = open(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), O_RDONLY);
 		if (this->arryFilesO["requestBodyFD"] < 0)
 		{
 			closeFile("StaticFileFDP");
@@ -1114,29 +1114,20 @@ void	Response::ft_PosteStaticFile(void)
 		}
 		this->filesToCloseJ["requestBodyFD"];
 	}
-	num = read(this->arryFilesO["requestBodyFD"], buff, BUFFER_SIZE - 1);
+	num = read(this->arryFilesO["requestBodyFD"], buff, BUFFER_SIZE);
 	if (num < 0)
 	{
 		trackedFiles();
 		updateStatusCode(500);
 	}
-	buff[num] = '\0';
 	this->bodySize += num;
-	size = this->request["content_length"].toLong() - this->bodySize;
-	if (size >= BUFFER_SIZE)
-		size = BUFFER_SIZE;
-	else if (size < 0)
-	{
-		this->bodySize += size;
-		size += num;
-	}
-	num = write(this->arryFilesO["StaticFileFDP"], buff, size);
+	num = write(this->arryFilesO["StaticFileFDP"], buff, num);
 	if (num < 0)
 	{
 		trackedFiles();
 		updateStatusCode(500);
 	}
-	if (this->bodySize == this->request["content_length"].toLong())
+	if (this->bodySize == this->request.at("reqBody").toJson().at("max_size").toLong())
 	{
 		trackedFiles();
 		this->bodySize = 0;
@@ -1168,7 +1159,7 @@ std::string	Response::generateHttpHeaders(int check)
 	if (!this->status_code)
 		this->status_code = 200;
 	ss << this->status_code;
-	headers = this->request["httpVersion"].toString() + " ";
+	headers = headers + "HTTP/1.0" + " ";
 	headers += ss.str() + " " + getStatusText() + "\r\n";
 	if (this->location[0])
 		headers += "Location: " + this->location + "\r\n";
@@ -1184,17 +1175,17 @@ std::string	Response::generateHttpHeaders(int check)
 			headers += "Set-Cookie: " + this->Cookie + "\r\n";
 	else if (this->Cookie[0])
 		headers += "Set-Cookie: SID=" + this->Cookie + "\r\n";
-	headers += "Connection: " + this->request.at("headers").toJson()["Connection"].toString() + "\r\n" + "\r\n";
+	headers += "Connection: " + this->request.at("headers").toJson().at("Connection").toString() + "\r\n" + "\r\n";
 	return (headers);
 }
 
 void		Response::ft_treatExFilAndDer(void)
 {
-	if (this->request["method"].toString() == "GET")
+	if (this->request.at("method").toString() == "GET")
 		ft_getContentFile();
-	else if (this->request["method"].toString() == "DELETE")
+	else if (this->request.at("method").toString() == "DELETE")
 		ft_Delete();
-	else if (this->request["method"].toString() == "POST")
+	else if (this->request.at("method").toString() == "POST")
 		ft_PostMethod();
 	else
 		updateStatusCode(501);
@@ -1208,8 +1199,9 @@ void	EventManager::Event::sendResponse(json &input){
 		return (remove());
 	if (!(pevent & POLLOUT))
 		return (requeue());
-	input["clientFd"] = getFd();
 	std::cout << input << std::endl;
+	input["clientFd"] = getFd();
+	// std::cout << input << std::endl;
 	if (input.at("method").toString() == "GET")
 		input["request_methodL"] = GET;
 	else if (input.at("method").toString() == "DELETE")
@@ -1233,9 +1225,9 @@ void	EventManager::Event::pipeWrite(json &input){
 		// std::cout << "*******************1111111*******************" << std::endl;
 		return (remove());
 	}
-	std::cout << "*******************"<< POLLERR <<"*******************" << std::endl;
-	std::cout << "*******************"<< POLLHUP <<"*******************" << std::endl;
-	std::cout << "*******************"<< pevent <<"*******************" << std::endl;
+	// std::cout << "*******************"<< POLLERR <<"*******************" << std::endl;
+	// std::cout << "*******************"<< POLLHUP <<"*******************" << std::endl;
+	// std::cout << "*******************"<< pevent <<"*******************" << std::endl;
 	if (!(pevent & POLLIN))
 		return (requeue());
 	if (input.empty())
@@ -1249,7 +1241,7 @@ void	EventManager::Event::pipeRead(json &input){
 	int			pevent = getRevent();
 	if (pevent & (POLLERR))
 	{
-		std::cout << input << std::endl ;
+		// std::cout << input << std::endl ;
 		return (remove());
 	}
 	if (!(pevent & (POLLOUT | POLLHUP)))
@@ -1257,7 +1249,7 @@ void	EventManager::Event::pipeRead(json &input){
 	if (input.empty())
 		input = getData();
 
-	std::cout << input << std::endl;
+	// std::cout << input << std::endl;
 	Response	response(input, this->getSessions(), *this);
 	ft_readCgi_output(response);
 }
@@ -1272,24 +1264,25 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 			toValue(this->request.at("Object").toJson());
 		if (icanRead)
 		{
-			std::cout << "****************************" << std::endl;
 			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
 			ft_readStaticFile("StaticFileFD");
 			return ;
 		}
+		if (this->request.find("headers") == this->request.end())
+			this->request["headers"] = json(std::pair<std::string, JsonValue>("Connection", JsonValue("close")));
 		if (this->request.at("headers").toJson().find("Cookie") == this->request.at("headers").toJson().end())
 			this->request.at("headers").toJson()["Cookie"] = "";
 		if (this->request.at("headers").toJson().find("Connection") == this->request.at("headers").toJson().end())
 			this->request.at("headers").toJson()["Connection"] = "close";
-		if (this->request["status"].toLong() != 200)
-			updateStatusCode(this->request["status"].toLong());
+		if (this->request.at("status").toLong() != 200)
+			updateStatusCode(this->request.at("status").toLong());
 		this->blue_print = blue_print;
 		this->Cookie = this->request.at("headers").toJson()["Cookie"].toString();
-		this->path = this->request["path"].toString();
+		this->path = this->request.at("path").toString();
 		ft_parsURL();
 		if (!this->type)
 		{
-			if (this->request["method"].toString() == "POST")
+			if (this->request.at("method").toString() == "POST")
 				ft_PosteStaticFile();
 			else
 				updateStatusCode(404);
@@ -1300,7 +1293,9 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	catch (const std::exception &e)
 	{
 		if (this->status_code != 302 && this->status_code != 301)
+		{
 			this->buffer = generateHttpErrorPage(e.what());
+		}
 		if (this->buffer[0])
 			this->bodySize = this->buffer.size();
 		else
