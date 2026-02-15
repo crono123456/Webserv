@@ -832,14 +832,14 @@ void	Response::ft_getContentFile(void)
 		if (!this->blue_print.conf.showDir)
 			updateStatusCode(403);
 		ft_listDer();
-		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
-		{
-			event.setPollEvent(POLLIN);
-			event.nextEvent(READREQUEST, json());
-		}
-		else
-			event.remove();
 	}
+	if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
+	{
+		event.setPollEvent(POLLIN);
+		event.nextEvent(READREQUEST, json());
+	}
+	else
+		event.remove();
 }
 
 void	Response::ft_pathType(void)
