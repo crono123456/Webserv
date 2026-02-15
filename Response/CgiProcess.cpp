@@ -343,12 +343,12 @@ void    ft_executCgi(Response &response)
 	response.request["index"] = response.event.getIndex();
 	if (response.request.at("request_methodL").toLong() != GET)
 	{
-		response.request["fd"] = response.arryFilesO["first_arryFdIN"];
-		response.event.addEvent(PIPEOUT, response.request);
+		response.request["fd"] = response.arryFilesO["second_arryFdOU"];
+		response.event.addEvent(PIPEIN, response.request);
 	}
 	else
-		closeFile(response, "first_arryFdIN");
-	response.request["fd"] = response.arryFilesO["second_arryFdOU"];
-	response.event.addEvent(PIPEIN, response.request);
+		closeFile(response, "first_arryFdOU");
+	response.request["fd"] = response.arryFilesO["first_arryFdIN"];
+	response.event.addEvent(PIPEOUT, response.request);
 	response.event.setPollEvent(0);
 }
