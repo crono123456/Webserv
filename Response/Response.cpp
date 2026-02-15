@@ -1199,7 +1199,7 @@ void	EventManager::Event::sendResponse(json &input){
 		return (remove());
 	if (!(pevent & POLLOUT))
 		return (requeue());
-	std::cout << input << std::endl;
+	// std::cout << input << std::endl;
 	input["clientFd"] = getFd();
 	// std::cout << input << std::endl;
 	if (input.at("method").toString() == "GET")
@@ -1280,7 +1280,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		this->Cookie = this->request.at("headers").toJson()["Cookie"].toString();
 		this->path = this->request.at("path").toString();
 		ft_parsURL();
-		if (!this->type)
+		if (!this->type || this->arryFilesO["StaticFileFDP"] != -1)
 		{
 			if (this->request.at("method").toString() == "POST")
 				ft_PosteStaticFile();

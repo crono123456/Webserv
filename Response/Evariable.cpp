@@ -51,6 +51,7 @@ Evariable::Evariable(Response &response)
 		"SCRIPT_NAME",
 		"SCRIPT_FILENAME",
 		"QUERY_STRING",
+		"PATH_INFO",
 		"SERVER_NAME",
 		"SERVER_SOFTWARE"
 	};
@@ -60,8 +61,9 @@ Evariable::Evariable(Response &response)
 		mymap[keys[1]].insert(0, "/");
 	mymap[keys[2]] = response.cgiFile;
 	mymap[keys[3]] = response.Query_string;
-	mymap[keys[4]] = "serverName";
-	mymap[keys[5]] = "MyServer/0.1";
+	mymap[keys[4]] = response.Path_info;
+	mymap[keys[5]] = "serverName";
+	mymap[keys[6]] = "MyServer/0.1";
 	while (i < response.request["headers"].toJson().getKeys().size())
 	{
 		if (response.request["headers"].toJson().getKeys()[i] == "Content-Length" || response.request["headers"].toJson().getKeys()[i] == "clientFd" || response.request["headers"].toJson().getKeys()[i] == "port")
