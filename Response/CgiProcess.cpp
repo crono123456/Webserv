@@ -230,8 +230,8 @@ void	deleteBodyFile(Response &response)
 void writToCGI(Response &response)
 {
 	char		buff[BUFFER_SIZE];
+	std::string	str;
 	ssize_t		n;
-	struct stat	ss;
 
 	if (response.arryFilesO["requestBodyFD"] < 0)
 	{
@@ -239,14 +239,13 @@ void writToCGI(Response &response)
 		response.filesToCloseJ["requestBodyFD"];
 		if (response.arryFilesO["requestBodyFD"] < 0)
 			throwProgramError(response);
-		stat(response.request.at("reqBody").toJson().at("nameFile").toString().c_str(), &ss);
-		response.normalSize = ss.st_size;
+		response.normalSize = response.request.at("reqBody").toJson().at("max_size").toULong();
 	}
-	n = read(response.arryFilesO["requestBodyFD"], buff, BUFFER_SIZE - 1);
+	n = read(response.arryFilesO["requestBodyFD"], buff, BUFFER_SIZE);
 	if (n < 0)
 		throwProgramError(response);
-	buff[n] = '\0';
-	ft_write(response, buff);
+	str.append(buff, n);
+	ft_write(response, str);
 	if (response.bodySize == response.request.at("reqBody").toJson().at("max_size").toULong() || response.icanRead)
 	{
 		closeFile(response, "requestBodyFD");
