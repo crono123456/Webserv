@@ -64,17 +64,17 @@ Evariable::Evariable(Response &response)
 	mymap[keys[4]] = response.Path_info;
 	mymap[keys[5]] = "serverName";
 	mymap[keys[6]] = "MyServer/0.1";
-	while (i < response.request["headers"].toJson().getKeys().size())
+	while (i < response.request.at("headers").toJson().getKeys().size())
 	{
-		if (response.request["headers"].toJson().getKeys()[i] == "Content-Length" || response.request["headers"].toJson().getKeys()[i] == "clientFd" || response.request["headers"].toJson().getKeys()[i] == "port")
+		if (response.request.at("headers").toJson().getKeys()[i] == "Content-Length" || response.request.at("headers").toJson().getKeys()[i] == "clientFd" || response.request.at("headers").toJson().getKeys()[i] == "port")
 		{
-			ss << response.request[response.request["headers"].toJson().getKeys()[i]].toLong();
-			mymap[toUpper(response.request["headers"].toJson().getKeys()[i])] = ss.str();
+			ss << response.request[response.request.at("headers").toJson().getKeys()[i]].toLong();
+			mymap[toUpper(response.request.at("headers").toJson().getKeys()[i])] = ss.str();
 			ss.clear();
 			ss.str("");
 		}
-		else if (response.request["headers"].toJson().getKeys()[i] != "request_methodL")
-			mymap[toUpper(response.request["headers"].toJson().getKeys()[i])] = response.request.at("headers").toJson()[response.request["headers"].toJson().getKeys()[i]].toString();
+		else if (response.request.at("headers").toJson().getKeys()[i] != "request_methodL")
+			mymap[toUpper(response.request.at("headers").toJson().getKeys()[i])] = response.request.at("headers").toJson()[response.request.at("headers").toJson().getKeys()[i]].toString();
 		i++;
 	}
 	env = new char*[mymap.size() + 1];

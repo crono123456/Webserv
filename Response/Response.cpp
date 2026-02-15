@@ -987,6 +987,13 @@ void	Response::ft_Delete(void)
 				updateStatusCode(403);
 			deleteStaticFile();
 			SendBffer();
+			if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
+			{
+				event.setPollEvent(POLLIN);
+				event.nextEvent(READREQUEST, json());
+			}
+			else
+				event.remove();
 		}
 	}
 }
@@ -1219,25 +1226,26 @@ Response::Response(json &jsonValue, std::map<std::string, json> &sess, EventMana
 void	EventManager::Event::pipeWrite(json &input){
 	
 	
+	std::cout << "i'm for writing" << std::endl;
 	int			pevent = getRevent();
 	if (pevent & (POLLERR | POLLHUP))
 	{
-		// std::cout << "*******************1111111*******************" << std::endl;
 		return (remove());
 	}
 	// std::cout << "*******************"<< POLLERR <<"*******************" << std::endl;
 	// std::cout << "*******************"<< POLLHUP <<"*******************" << std::endl;
 	// std::cout << "*******************"<< pevent <<"*******************" << std::endl;
 	if (!(pevent & POLLIN))
-		return (requeue());
+	return (requeue());
 	if (input.empty())
-		input = getData();
+	input = getData();
 	Response	response(input, this->getSessions(), *this);
 	writToCGI(response);
 }
 
 void	EventManager::Event::pipeRead(json &input){
 
+	std::cout << "i'm for reading" << std::endl;
 	int			pevent = getRevent();
 	if (pevent & (POLLERR))
 	{
@@ -1250,6 +1258,8 @@ void	EventManager::Event::pipeRead(json &input){
 		input = getData();
 
 	// std::cout << input << std::endl;
+	if (input.at("headers").toJson().find("Content-Length") == input.at("headers").toJson().end())
+		input.at("headers").toJson()["Content-Length"] = "0";
 	Response	response(input, this->getSessions(), *this);
 	ft_readCgi_output(response);
 }
@@ -1259,7 +1269,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	try
 	{
 		ft_setResponseMembers();
-		// std::cerr << this->request << std::endl;
+		std::cerr << this->request << std::endl;
 		if (this->request.find("Object") != this->request.end())
 			toValue(this->request.at("Object").toJson());
 		if (icanRead)

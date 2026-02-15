@@ -250,7 +250,7 @@ void writToCGI(Response &response)
 	buff[n] = '\0';
 	// std::cout << "[[[[[[[[[[[[[[[[[[" << buff << "]]]]]]]]]]]]]]]]]]" << std::endl;
 	ft_write(response, buff);
-	if (response.bodySize == response.request.at("Content-Length").toLong() || response.icanRead)
+	if (response.bodySize == response.request.at("reqBody").toJson().at("max_size").toULong() || response.icanRead)
 	{
 		closeFile(response, "requestBodyFD");
 		// closeFile(response, "second_arryFdOU");
@@ -341,8 +341,13 @@ void    ft_executCgi(Response &response)
 	}
 	response.request["Object"] = response.toJson();
 	response.request["index"] = response.event.getIndex();
-	response.request["fd"] = response.arryFilesO["first_arryFdIN"];
-	response.event.addEvent(PIPEOUT, response.request);
+	if (response.request.at("request_methodL").toLong() != GET)
+	{
+		response.request["fd"] = response.arryFilesO["first_arryFdIN"];
+		response.event.addEvent(PIPEOUT, response.request);
+	}
+	else
+		closeFile(response, "first_arryFdIN");
 	response.request["fd"] = response.arryFilesO["second_arryFdOU"];
 	response.event.addEvent(PIPEIN, response.request);
 	response.event.setPollEvent(0);
