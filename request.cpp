@@ -6,8 +6,8 @@ int	parseBody(json& obj)
 	string&			buff = obj.at("reqMssg").toString();
 	long&			fd = body.at("fd").toLong();
 	string&			name = body.at("nameFile").toString();
-	unsigned long&			cLength = body.at("max_size").toULong();
-	unsigned long&			size = body.at("size").toULong();
+	unsigned long&	cLength = body.at("max_size").toULong();
+	unsigned long&	size = body.at("size").toULong();
 
 	if (fd == -1)
 	{
@@ -21,7 +21,6 @@ int	parseBody(json& obj)
 	if (buff.length() + size >= (size_t)cLength)
 	{
 		write(fd, buff.c_str(), cLength - size);
-		std::cout << "finish?" << size << std::endl;
 		close(fd);
 		body.erase("fd");
 		buff.clear();
@@ -29,7 +28,6 @@ int	parseBody(json& obj)
 	}
 	write(fd, buff.c_str(), buff.length());
 	size += buff.length();
-	std::cout << size << std::endl;
 	buff.clear();
 	return 0;
 }
@@ -60,7 +58,6 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
 
 int	parseHeaders(json& obj)
 {
-	//LOG("Header");
 	json&	headers = obj.at("headers").toJson();
 	string&	buff = obj.at("reqMssg").toString();
 	size_t	start = 0;
@@ -72,6 +69,8 @@ int	parseHeaders(json& obj)
 		if (line.empty()) //@ Complete Headers
 		{
 			buff.erase(0, start + 2);
+			if (headers.find("Host") == headers.end())
+				return (obj["status"] = 400, 1);
 			if (obj.at("method").toString() == "GET")
 				return (1);
 			if (headers.find("Content-Length") == headers.end())
@@ -79,10 +78,9 @@ int	parseHeaders(json& obj)
 			obj["reqBody"] = json();
 			obj.at("reqBody").toJson()["max_size"] = std::strtoul(headers.at("Content-Length").toString().c_str(), NULL, 10);
 			obj.at("reqBody").toJson()["size"] = 0UL;
-			obj.at("reqBody").toJson()["nameFile"] = "/tmp/bodyFile.body";
+			obj.at("reqBody").toJson()["nameFile"] = "/tmp/" + obj.at("ipClient").toString() + ".body";
 			obj.at("reqBody").toJson()["fd"] = -1;
 			obj["parse"] = 2;
-			// std::cerr << obj << std::endl;
 			return parseBody(obj);
 		}
 		if (!getKeyValue(headers, obj, end, line))
@@ -136,12 +134,12 @@ void	EventManager::Event::readRequest(json &obj){
 		return (requeue());
 	if(obj.empty())
 	{
+		obj["ipClient"] = getData().at("ip");
 		obj["reqMssg"] = "";
 		obj["method"] = ""; //!
 		obj["status"] = 200;
 		obj["parse"] = 0;
 	}
-	std::cout << "start" << std::endl; 
 	numBytes = recv(getFd(), buff, 8000, 0);
 	if (numBytes <= 0)
 		return (remove());
@@ -150,6 +148,7 @@ void	EventManager::Event::readRequest(json &obj){
 		return requeue();
 	obj.erase("parse");
 	obj.erase("reqMssg");
+	cout << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }

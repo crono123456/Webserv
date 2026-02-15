@@ -16,7 +16,7 @@ using std::runtime_error;
 
 #define LOG(x) cout << "<" << x << ">\n"	//!	For Debug
 
-#define NUM_ELEMENT 17
+#define NUM_ELEMENT 19
 
 typedef enum __method__{
 	GET = 1,
@@ -25,23 +25,25 @@ typedef enum __method__{
 } method;
 
 typedef enum __directive__{
-	LISTEN,
-	CGI,
-	ERRORPAGE,
-	METHOD,
-	SHOWDIR,
-	UPLOAD,
-	UPLOADDIR,
-	ROOT,
-	CMBODYSIZE,
-	INDEX,
-	LOGFILE,
-	RETURN,
-	POST_STATIC,
-	DELETE_STATIC,
 	AUTH,
+	CGI,
+	CLIENT_HEADER_BUFFER_SIZE,
+	CMBODYSIZE,
+	DELETE_STATIC,
+	ERRORPAGE,
+	INDEX,
 	KEY_WORD,
-	TODELETE_SESSION
+	LARGE_CLIENT_HEADER_BUFFER,
+	LISTEN,
+	LOGFILE,
+	METHOD,
+	POST_STATIC,
+	RETURN,
+	ROOT,
+	SHOWDIR,
+	TODELETE_SESSION,
+	UPLOAD,
+	UPLOADDIR
 } directive;
 
 class Block;
@@ -51,6 +53,7 @@ class Config
 	public:
 		Config();
 		~Config();
+		json				arr;
 		string				arrDirective[NUM_ELEMENT];
 		int					numOfSim[NUM_ELEMENT];
 		char				methods;
@@ -72,6 +75,8 @@ class Config
 		map<int, string>	errorPage;
 		int					logFile;
 		string				toDelete_session;
+		size_t				client_header_buffer_size;
+		size_t				large_client_header_buffers;
 		vector<Block>		locations;
 		static int			shouldReturn;
 		void	parseListen(string str);
@@ -108,7 +113,7 @@ void	checkSimilarity(int& key, map<int, string>& m);
 void	checkSimilarity(string& key, map<string, string>& m);
 //void	checkSimilarity(vector<Block>& blocks, string& wayPoint, string& nameBlock);
 //#------------Directive Functions------------------------------
-void	convertToBytes(string str, size_t& max_body_size);
+void	convertToBytes(string str, size_t& size);
 void	checkPermission(vector<string>& values, bool& var);
 void	checkMethods(vector<string> &values, char& methods);
 void	fillVector(vector<string>& arr, vector<string>& values, string &nameBlock);

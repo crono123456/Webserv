@@ -1,6 +1,6 @@
 #include "blue_prints.hpp"
 
-void	checkLastChar(size_t& nbr, size_t& max_body_size, char& c)
+static void	checkLastCharacter(size_t& nbr, size_t& size, char& c)
 {
 	int		B = 1024;
 	size_t	rPower;
@@ -13,12 +13,12 @@ void	checkLastChar(size_t& nbr, size_t& max_body_size, char& c)
 		rPower = powf(B, 3);
 	else
 		throw runtime_error("Invalid character\n");
-	max_body_size = rPower * nbr;
-	if (max_body_size / rPower != nbr)
+	size = rPower * nbr;
+	if (size / rPower != nbr)
 		throw runtime_error("Value out of range");
 }
 
-void	convertToBytes(string str, size_t& max_body_size)
+void	convertToBytes(string str, size_t& size)
 {
 	int					i = 0;
 	std::stringstream	ss;
@@ -40,8 +40,8 @@ void	convertToBytes(string str, size_t& max_body_size)
 		throw runtime_error("Value out of range");
 	if (!str[i])
 	{
-		max_body_size = nbr;
+		size = nbr;
 		return ;
 	}
-	checkLastChar(nbr, max_body_size, str[i]);
+	checkLastCharacter(nbr, size, str[i]);
 }
