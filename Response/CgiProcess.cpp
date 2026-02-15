@@ -139,6 +139,7 @@ void	writeToBuffer(Response &response, std::string buff)
 	if (!response.normalSize)
 		size = buff.size();
 	ssize_t	n = write(response.arryFilesO["cgiOutputFD"], buff.c_str(), size);
+	// std::cerr << "=============nn================= " << n  << std::endl;
 	if (n > 0)
 		response.bodySize += n;
 	if (size < BUFFER_SIZE && !response.normalSize)
@@ -152,6 +153,7 @@ void    ft_readCgi_output(Response &response)
     std::string					str;
 	struct stat					ss;
 
+	std::cerr << "*************1111111111111*****************" << std::endl;
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
 		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
@@ -189,7 +191,6 @@ void    ft_readCgi_output(Response &response)
 	{
 		response.icanRead = true;
 		response.request["Object"] = response.toJson();
-
 		CloseCgiBuff(response);
 		response.event.remove();
 		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
@@ -205,8 +206,6 @@ void	ft_write(Response &response, std::string str)
 	ssize_t	n = write(response.arryFilesO["second_arryFdOU"], str.c_str(), str.size());
 	if (n > 0)
 		response.bodySize += n;
-	else if (n < 0)
-		response.icanRead = true;
 }
 
 void	throwProgramError(Response &response)
