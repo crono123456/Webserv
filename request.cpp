@@ -124,7 +124,7 @@ int	parseRequestLine(json &obj)
 void	EventManager::Event::readRequest(json &obj){
 	ssize_t numBytes;
 	int		pevent = getRevent();
-	char	buff[2000];
+	char	buff[8000];
 	int		(*arrFunc[])(json&) = {&parseRequestLine, &parseHeaders, &parseBody};
 
 	if (pevent & (POLLERR | POLLHUP))
@@ -138,10 +138,11 @@ void	EventManager::Event::readRequest(json &obj){
 		obj["status"] = 200;
 		obj["parse"] = 0;
 	}
-	numBytes = recv(getFd(), buff, 2000, 0);
+	std::cout << "start" << std::endl; 
+	numBytes = recv(getFd(), buff, 8000, 0);
 	if (numBytes <= 0)
 		return (remove());
-	obj.at("reqMssg").toString().append(buff, 0, numBytes);
+	obj.at("reqMssg").toString().append(buff, numBytes);
 	if (!arrFunc[obj.at("parse").toLong()](obj))
 		return requeue();
 	obj.erase("parse");
