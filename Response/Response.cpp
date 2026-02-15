@@ -1145,8 +1145,9 @@ void	Response::ft_PosteStaticFile(void)
 			event.remove();
 		return ;
 	}
-	event.requeue();
+	std::cout << "*****************************" << std::endl;
 	request["Object"] = toJson();
+	event.requeue();
 }
 
 std::string	Response::generateHttpHeaders(int check)
@@ -1280,6 +1281,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		this->Cookie = this->request.at("headers").toJson()["Cookie"].toString();
 		this->path = this->request.at("path").toString();
 		ft_parsURL();
+		std::cout << this->arryFilesO["StaticFileFDP"] << std::endl;
 		if (!this->type || this->arryFilesO["StaticFileFDP"] != -1)
 		{
 			if (this->request.at("method").toString() == "POST")
