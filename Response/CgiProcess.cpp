@@ -150,7 +150,7 @@ void    ft_readCgi_output(Response &response)
     std::string					str;
 	struct stat					ss;
 
-	std::cerr << "-------------------------------- " << std::endl;
+	// std::cerr << "-------------------------------- " << std::endl;
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
 		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";

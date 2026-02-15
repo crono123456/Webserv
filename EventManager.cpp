@@ -71,18 +71,18 @@ void	EventManager::setupServer(){
 
 void	EventManager::startServer()
 {
-	size_t	i = 0;
+	// size_t	i = 0;
 	_running = true;
 	// std::cerr << "["; 
-	// for (size_t i = 0; i < 5000; i++)
+	// for (size_t i = 0; i < 20; i++)
 	while (_running)
 	{
-		std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
+		// std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
 		swapQueue();
-		check();
 		// std::cerr << toJson() << "," << std::flush;
+		check();
 		runEvents();
-		i++;
+		// i++;
 	}
 	// std::cerr << "]" << std::endl;
 }

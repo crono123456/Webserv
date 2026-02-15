@@ -82,7 +82,7 @@ int	parseHeaders(json& obj)
 			obj.at("reqBody").toJson()["nameFile"] = "/tmp/bodyFile.body";
 			obj.at("reqBody").toJson()["fd"] = -1;
 			obj["parse"] = 2;
-			std::cerr << obj << std::endl;
+			// std::cerr << obj << std::endl;
 			return parseBody(obj);
 		}
 		if (!getKeyValue(headers, obj, end, line))

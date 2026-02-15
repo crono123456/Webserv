@@ -1235,7 +1235,7 @@ void	EventManager::Event::pipeWrite(json &input){
 	// std::cout << "*******************"<< POLLERR <<"*******************" << std::endl;
 	// std::cout << "*******************"<< POLLHUP <<"*******************" << std::endl;
 	// std::cout << "*******************"<< pevent <<"*******************" << std::endl;
-	if (!(pevent & POLLIN))
+	if (!(pevent & POLLOUT))
 	return (requeue());
 	if (input.empty())
 	input = getData();
@@ -1252,7 +1252,7 @@ void	EventManager::Event::pipeRead(json &input){
 		// std::cout << input << std::endl ;
 		return (remove());
 	}
-	if (!(pevent & (POLLOUT | POLLHUP)))
+	if (!(pevent & (POLLIN | POLLHUP)))
 		return (requeue());
 	if (input.empty())
 		input = getData();
@@ -1269,7 +1269,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	try
 	{
 		ft_setResponseMembers();
-		std::cerr << this->request << std::endl;
+		// std::cerr << this->request << std::endl;
 		if (this->request.find("Object") != this->request.end())
 			toValue(this->request.at("Object").toJson());
 		if (icanRead)

@@ -138,7 +138,7 @@ void	EventManager::Event::addFd(json &input){
 	//std::cout << "<[START]>\n";
 	pfd.fd = input.at("fd").toLong();
 	pfd.events = POLLIN;
-	if (_type == PIPEOUT)
+	if (_type == PIPEIN)
 		pfd.events = POLLOUT;
 	pfd.revents = 0;
 	input.erase("fd");
