@@ -46,6 +46,18 @@ void	Response::updateStatusCode(int statusCode)
 	throw std::runtime_error(ss.str());
 }
 
+void	Response::setOFiles(json &Data)
+{
+	std::map<std::string, int>::iterator	it = arryFilesO.begin();
+
+	while (it != arryFilesO.end())
+	{
+		arryFilesOJ[it->first] = it->second;
+		it++;
+	}
+	Data["arryFilesOJ"] = arryFilesOJ;  
+}
+
 json	Response::toJson(void)
 {
 	json	Data;
@@ -70,7 +82,22 @@ json	Response::toJson(void)
 	Data["statusText"] = statusText;
 	Data["Cookie"] = Cookie;
 	Data["location"] = location;
+	Data["filesToCloseJ"] = filesToCloseJ;
+	setOFiles(Data);
 	return (Data);
+}
+
+void	Response::getOFiles(json &Data)
+{
+	json						arry = Data["arryFilesOJ"].toJson();
+	std::vector<std::string>	fNames= arry.getKeys();
+	size_t						i = 0;
+
+	while (i < fNames.size())
+	{
+		arryFilesO[fNames[i]] = arry[fNames[i]].toLong();
+		i++;
+	}
 }
 
 Response	Response::toValue(json &Data)
@@ -95,31 +122,33 @@ Response	Response::toValue(json &Data)
 	statusText = Data["statusText"].toString();
 	Cookie = Data["Cookie"].toString();
 	location = Data["location"].toString();
+	filesToCloseJ = Data["filesToCloseJ"].toJson();
+	getOFiles(Data);
 	return (*this);
 }
 
 void	Response::closeFile(std::string name)
 {
-	filesToClose = filesToCloseJ.getKeys();
-	std::vector<std::string>::iterator it =
-	std::find(this->filesToClose.begin(), this->filesToClose.end(), name);
+	std::vector<std::string>			filesToClose = filesToCloseJ.getKeys();
+	std::vector<std::string>::iterator	it =
+	std::find(filesToClose.begin(), filesToClose.end(), name);
 
 	if (this->arryFilesO[name] >= 0)
 		close(this->arryFilesO[name]);
 	this->arryFilesO[name] = -1;
-	if (it != this->filesToClose.end())
-		this->filesToClose.erase(it);
+	if (it != filesToClose.end())
+		filesToClose.erase(it);
 }
 
 void	Response::trackedFiles(void)
 {
-	filesToClose = filesToCloseJ.getKeys();
+	std::vector<std::string>				filesToClose = filesToCloseJ.getKeys();
 	size_t									i = 0;
 	std::map<std::string, int>::iterator	it;
 
-	while (i < this->filesToClose.size())
+	while (i < filesToClose.size())
 	{
-		it = this->arryFilesO.find(this->filesToClose[i]);
+		it = this->arryFilesO.find(filesToClose[i]);
 		if (it != this->arryFilesO.end())
 		{
 			if (it->second >= 0)
@@ -128,7 +157,7 @@ void	Response::trackedFiles(void)
 		}
 		i++;
 	}
-	this->filesToClose.clear();
+	filesToCloseJ.empty();//! nmhi kolxi
 }
 
 void	Response::ft_free(void)
@@ -409,7 +438,6 @@ void	Response::ft_readStaticFile(std::string FileName)
 	char			buff[BUFFER_SIZE];
 	ssize_t			n;
 	ssize_t			size;
-	filesToClose = filesToCloseJ.getKeys();
 	
 	if (buffer[0])
 	{
@@ -423,7 +451,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	if (this->arryFilesO[FileName.c_str()] < 0)
 	{
 		this->arryFilesO[FileName.c_str()] = open(this->path.c_str(), O_RDONLY);
-		this->filesToClose.push_back(FileName.c_str());
+		this->filesToCloseJ[FileName];
 		if (this->arryFilesO[FileName.c_str()] < 0)
 			updateStatusCode(500);
 	}
@@ -989,7 +1017,6 @@ void	Response::ft_PosteStaticFile(void)
 	ssize_t		num;
 	char		buff[BUFFER_SIZE];
 	long		size;
-	filesToClose = filesToCloseJ.getKeys();
 
 	if (this->request["PATH"].toString() == this->blue_print.conf.toDelete_session)
 	{
@@ -1012,14 +1039,14 @@ void	Response::ft_PosteStaticFile(void)
 		this->arryFilesO["StaticFileFDP"] = open(this->path.c_str(), O_RDWR | O_CREAT, 0644);
 		if (this->arryFilesO["StaticFileFDP"] < 0)
 			updateStatusCode(500);
-		this->filesToClose.push_back("StaticFileFDP");
+		this->filesToCloseJ["StaticFileFDP"];
 		this->arryFilesO["requestBodyFD"] = open(this->request["body"].toString().c_str(), O_RDONLY);
 		if (this->arryFilesO["requestBodyFD"] < 0)
 		{
 			closeFile("StaticFileFDP");
 			updateStatusCode(500);
 		}
-		this->filesToClose.push_back("requestBodyFD");
+		this->filesToCloseJ["requestBodyFD"];
 	}
 	num = read(this->arryFilesO["requestBodyFD"], buff, BUFFER_SIZE - 1);
 	if (num < 0)

@@ -8,24 +8,26 @@ void    ft_killprogram(Response &response)
 
 void	closeFile(Response &response, std::string name)
 {
-	std::vector<std::string>::iterator it =
-	std::find(response.filesToClose.begin(), response.filesToClose.end(), name);
+	std::vector<std::string>			filesToClose = response.filesToCloseJ.getKeys();
+	std::vector<std::string>::iterator	it =
+	std::find(filesToClose.begin(), filesToClose.end(), name);
 
 	if (response.arryFilesO[name] >= 0)
 		close(response.arryFilesO[name]);
 	response.arryFilesO[name] = -1;
-	if (it != response.filesToClose.end())
-		response.filesToClose.erase(it);
+	if (it != filesToClose.end())
+		filesToClose.erase(it);
 }
 
 void	trackedFiles(Response &response)
 {
+	std::vector<std::string>				filesToClose = response.filesToCloseJ.getKeys();
 	size_t									i = 0;
 	std::map<std::string, int>::iterator	it;
 
-	while (i < response.filesToClose.size())
+	while (i < filesToClose.size())
 	{
-		it = response.arryFilesO.find(response.filesToClose[i]);
+		it = response.arryFilesO.find(filesToClose[i]);
 		if (it != response.arryFilesO.end())
 		{
 			if (it->second >= 0)
@@ -34,7 +36,7 @@ void	trackedFiles(Response &response)
 		}
 		i++;
 	}
-	response.filesToClose.clear();
+	filesToClose.clear();
 }
 
 int	ft_checkCgiHeaders(std::string str)
@@ -143,15 +145,15 @@ void	writeToBuffer(Response &response, std::string buff)
 
 void    ft_readCgi_output(Response &response)
 {
-    char		buff[BUFFER_SIZE];
-    ssize_t		n = 0;
-    std::string	str;
+    char						buff[BUFFER_SIZE];
+    ssize_t						n = 0;
+    std::string					str;
 
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
 		str = response.request["body"].toString() + ".Buff";
 		response.arryFilesO["cgiOutputFD"] = open(str.c_str(), O_RDWR | O_CREAT, 0644);
-		response.filesToClose.push_back("cgiOutputFD");
+		response.filesToCloseJ["cgiOutputFD"];
 		if (response.arryFilesO["cgiOutputFD"] < 0)
 		{
 			trackedFiles(response);
@@ -217,7 +219,7 @@ void writToCGI(Response &response)
 	if (response.arryFilesO["requestBodyFD"] < 0)
 	{
 		response.arryFilesO["requestBodyFD"] = open(response.request["body"].toString().c_str(), O_RDONLY, 0644);
-		response.filesToClose.push_back("requestBodyFD");
+		response.filesToCloseJ["requestBodyFD"];
 		if (response.arryFilesO["requestBodyFD"] < 0)
 			throwProgramError(response);
 	}
@@ -239,7 +241,7 @@ void writToCGI(Response &response)
 void	initFileTracking(Response &response, std::string name, int fd)
 {
 	response.arryFilesO[name] = fd;
-	response.filesToClose.push_back(name);
+	response.filesToCloseJ[name];
 }
 
 void	initPipe(Response &response)

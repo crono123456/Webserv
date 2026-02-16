@@ -56,8 +56,8 @@ class Response
 		long						normalSize;
 		bool						icanRead;
 		std::map<std::string, int>	arryFilesO;
-		std::vector<std::string>	filesToClose;
 		json						filesToCloseJ;
+		json						arryFilesOJ;
 		std::string					statusText;
 		std::string					Cookie;
 		std::string					location;
@@ -103,6 +103,8 @@ class Response
 		void		searchForAnyQuary(size_t size, size_t index);
 		json		toJson(void);
 		Response	toValue(json &Data);
+		void		setOFiles(json &Data);
+		void		getOFiles(json &Data);
         // std::map<std::string, json>::iterator	split(std::string &str, char delimiter);
         ~Response(void);
 };
