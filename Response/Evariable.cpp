@@ -80,12 +80,6 @@ Evariable::Evariable(Response &response)
 	env = new char*[mymap.size() + 1];
 	i = 0;
 	ft_setenv();
-	std::map<std::string, std::string>::iterator it = mymap.begin();
-	while (it != mymap.end())
-	{
-		std::cerr << "------------------> " << it->first + "=" + it->second << std::endl;
-		it++;
-	}
 	response.env = env;
 }
 

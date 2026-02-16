@@ -282,7 +282,6 @@ void	Response::ft_listDer(void)
 	SendBffer();
 	if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 	{
-		std::cerr << "/////////1//////////" << std::endl;
 		event.setPollEvent(POLLIN);
 		event.nextEvent(READREQUEST, json());
 	}
@@ -382,7 +381,6 @@ void	Response::SendBffer(void)
 
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders(1));
-	// std::cout << "[[[" << buffer << "]]]" << std::endl;
 	newSize = this->buffer.size();
 	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
@@ -446,7 +444,6 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	this->bytesSent -= n;
 	SendBffer();
-	// std::cout << "1111111111111111111111111111" << std::endl;
 	if (this->bytesSent != this->bodySize)
 	{
 		request["Object"] = toJson();
@@ -454,7 +451,6 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	else
 	{
-		// std::cout << "****************************" << std::endl;
 		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 		{
 			event.setPollEvent(POLLIN);
@@ -1017,7 +1013,6 @@ void	Response::ft_PostMethod(void)
 		}
 		if (this->extension[0] != '\0' && env)
 		{
-			std::cerr << "***************************************" << std::endl;
 			char	*arv[] =
 			{
 				(char *)this->blue_print.conf.cgi[this->extension].c_str(),
@@ -1202,16 +1197,13 @@ void		Response::ft_treatExFilAndDer(void)
 }
 
 void	EventManager::Event::sendResponse(json &input){
-	(void)input;
 	int			pevent = getRevent();
 
-	std::cerr << input << std::endl;
 	if (pevent & (POLLERR | POLLHUP))
 		return (remove());
 	if (!(pevent & POLLOUT))
 		return (requeue());
 	input["clientFd"] = getFd();
-	// std::cout << input << std::endl;
 	if (input.at("method").toString() == "GET")
 		input["request_methodL"] = GET;
 	else if (input.at("method").toString() == "DELETE")
@@ -1229,16 +1221,9 @@ Response::Response(json &jsonValue, std::map<std::string, json> &sess, EventMana
 void	EventManager::Event::pipeWrite(json &input){
 	
 	
-	std::cout << "i'm for writing" << std::endl;
-	int			pevent = getRevent();
+	int	pevent = getRevent();
 	if (pevent & (POLLERR | POLLHUP))
-	{
 		return (remove());
-	}
-	// std::cout << "*******************"<< POLLERR <<"*******************" << std::endl;
-	// std::cout << "*******************"<< POLLHUP <<"*******************" << std::endl;
-	// std::cout << "*******************"<< pevent <<"*******************" << std::endl;
-	std::cerr << input << std::endl;
 	if (!(pevent & POLLOUT))
 	return (requeue());
 	if (input.empty())
@@ -1249,19 +1234,13 @@ void	EventManager::Event::pipeWrite(json &input){
 
 void	EventManager::Event::pipeRead(json &input){
 
-	std::cout << "i'm for reading" << std::endl;
-	int			pevent = getRevent();
+	int pevent = getRevent();
 	if (pevent & (POLLERR))
-	{
-		// std::cout << input << std::endl ;
 		return (remove());
-	}
 	if (!(pevent & (POLLIN | POLLHUP)))
 		return (requeue());
 	if (input.empty())
 		input = getData();
-
-	// std::cout << input << std::endl;
 	if (input.at("headers").toJson().find("Content-Length") == input.at("headers").toJson().end())
 		input.at("headers").toJson()["Content-Length"] = "0";
 	Response	response(input, this->getSessions(), *this);
@@ -1272,9 +1251,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 {
 	try
 	{
-		std::cerr << "*****************first**************************" << std::endl;
 		ft_setResponseMembers();
-		// std::cerr << this->request << std::endl;
 		if (this->request.find("Object") != this->request.end())
 			toValue(this->request.at("Object").toJson());
 		if (icanRead)
@@ -1295,7 +1272,6 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		this->Cookie = this->request.at("headers").toJson()["Cookie"].toString();
 		this->path = this->request.at("path").toString();
 		ft_parsURL();
-		// std::cout << this->arryFilesO["StaticFileFDP"] << std::endl;
 		if (!this->type || this->arryFilesO["StaticFileFDP"] != -1)
 		{
 			if (this->request.at("method").toString() == "POST")
@@ -1309,9 +1285,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	catch (const std::exception &e)
 	{
 		if (this->status_code != 302 && this->status_code != 301)
-		{
 			this->buffer = generateHttpErrorPage(e.what());
-		}
 		if (this->buffer[0])
 			this->bodySize = this->buffer.size();
 		else
