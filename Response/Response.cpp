@@ -628,6 +628,7 @@ int	Response::searchInMap(void)
 	std::map<std::string, json>::iterator	it = this->sessions.find(this->Cookie);
 	if (it != this->sessions.end())
 	{
+		it = this->sessions.begin();
 		while (it != this->sessions.end())
 		{
 			if (it->second["Session_timeout"].toULong() <= timeout)
@@ -639,6 +640,8 @@ int	Response::searchInMap(void)
 			sessions.erase(Stimeout[i]);
 			i++;
 		}
+		if (this->sessions.find(this->Cookie) == this->sessions.end())
+			return (0);
 		return (1);
 	}
 	return (0);
@@ -812,7 +815,7 @@ void	Response::ft_getContentFile(void)
 {
 	if (this->type == FIL)
 	{
-		// std::cerr << "-----------> in ft_getContentFile " << checkfile() << std::endl;
+		checkfile();
 		if (!env || this->extension[0] == '\0')
 		{
 			if (!this->blue_print.conf.upload)
@@ -961,7 +964,6 @@ void	Response::ft_Delete(void)
 	{
 		if (checkfile())
 		{
-			// std::cerr << "-----------> in ft_Delete " << 1 << std::endl;
 			if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 			{
 				event.setPollEvent(POLLIN);
@@ -971,7 +973,6 @@ void	Response::ft_Delete(void)
 				event.remove();
 			return ;
 		}
-		// std::cerr << "-----------> in ft_Delete " << 0 << std::endl;
 		if (this->extension[0] != '\0' && env)
 		{
 			char	*arv[] =
@@ -1006,7 +1007,6 @@ void	Response::ft_PostMethod(void)
 	{
 		if (checkfile())
 		{
-			// std::cerr << "-----------> in ft_PostMethod " << 1 << std::endl;
 			if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 			{
 				event.setPollEvent(POLLIN);
@@ -1016,7 +1016,6 @@ void	Response::ft_PostMethod(void)
 				event.remove();
 			return ;
 		}
-		// std::cerr << "-----------> in ft_PostMethod " << 0 << std::endl;
 		if (this->extension[0] != '\0' && env)
 		{
 			char	*arv[] =
