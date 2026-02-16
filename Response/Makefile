@@ -2,8 +2,8 @@ SRC =	test.cpp			\
 		Response.cpp		\
 		Evariable.cpp		\
 		CgiProcess.cpp		\
-		../teamFiles/Json.cpp	\
-		../teamFiles/JsonValue.cpp
+		../Json.cpp	\
+		../JsonValue.cpp
 
 OSRC =	$(SRC:.cpp=.o)
 
