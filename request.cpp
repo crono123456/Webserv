@@ -1,7 +1,8 @@
 #include "multiplexing.hpp"
 
-int	parseBody(json& obj)
+int	parseBody(json& obj, EventManager::Event& e)
 {
+	(void)e;
 	json&			body = obj.at("reqBody").toJson();
 	string&			buff = obj.at("reqMssg").toString();
 	long&			fd = body.at("fd").toLong();
@@ -32,6 +33,19 @@ int	parseBody(json& obj)
 	return 0;
 }
 
+size_t	getServerIndex(string& host, WebServer& web)
+{
+	size_t	i = 0;
+
+	while (i < web.servers.size())
+	{
+		if (host == web.servers[i].wayPoint)
+			return i;
+		i++;
+	}
+	return web.servers.size() - 1;
+}
+
 int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
 {
 	string	key;
@@ -56,32 +70,36 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
 	return 1;
 }
 
-int	parseHeaders(json& obj)
+int	parseHeaders(json& obj, EventManager::Event& e)
 {
-	json&	headers = obj.at("headers").toJson();
-	string&	buff = obj.at("reqMssg").toString();
-	size_t	start = 0;
-	size_t	end = buff.find("\r\n");
-	string	line;
+	json&		headers = obj.at("headers").toJson();
+	string&		buff = obj.at("reqMssg").toString();
+	size_t		start = 0;
+	size_t		end = buff.find("\r\n");
+	string		line;
+	WebServer&	web = e.getConfig();
+
 	while (end != string::npos)
 	{
 		line = buff.substr(start, end - start);
 		if (line.empty()) //@ Complete Headers
 		{
+			if (headers.find("Host") != headers.end())
+				obj["serverIndex"] = getServerIndex(headers.at("Host").toString(), web);
 			buff.erase(0, start + 2);
-			if (headers.find("Host") == headers.end())
-				return (obj["status"] = 400, 1);
 			if (obj.at("method").toString() == "GET")
 				return (1);
 			if (headers.find("Content-Length") == headers.end())
 				return (obj["status"] = 400, 1);
 			obj["reqBody"] = json();
 			obj.at("reqBody").toJson()["max_size"] = std::strtoul(headers.at("Content-Length").toString().c_str(), NULL, 10);
+			//if (web.servers[obj.at("serverIndex").toULong()].conf.max_body_size == )
+			//	return (obj["status"] = 400, 1);
 			obj.at("reqBody").toJson()["size"] = 0UL;
 			obj.at("reqBody").toJson()["nameFile"] = "/tmp/" + obj.at("ipClient").toString() + ".body";
 			obj.at("reqBody").toJson()["fd"] = -1;
 			obj["parse"] = 2;
-			return parseBody(obj);
+			return parseBody(obj, e);
 		}
 		if (!getKeyValue(headers, obj, end, line))
 		{
@@ -98,7 +116,7 @@ int	parseHeaders(json& obj)
 	return 0;
 }
 
-int	parseRequestLine(json &obj)
+int	parseRequestLine(json &obj, EventManager::Event& e)
 {
 	vector<string>	words;
 	string& 		buff = obj.at("reqMssg").toString();
@@ -119,14 +137,14 @@ int	parseRequestLine(json &obj)
 	obj["headers"] = json();
 	obj["parse"] = 1;
 	buff.erase(0, f + 2);
-	return parseHeaders(obj);
+	return parseHeaders(obj, e);
 }
 
 void	EventManager::Event::readRequest(json &obj){
 	ssize_t numBytes;
 	int		pevent = getRevent();
 	char	buff[8000];
-	int		(*arrFunc[])(json&) = {&parseRequestLine, &parseHeaders, &parseBody};
+	int		(*arrFunc[])(json&, Event&) = {&parseRequestLine, &parseHeaders, &parseBody};
 
 	if (pevent & (POLLERR | POLLHUP))
 		return (remove());
@@ -144,11 +162,11 @@ void	EventManager::Event::readRequest(json &obj){
 	if (numBytes <= 0)
 		return (remove());
 	obj.at("reqMssg").toString().append(buff, numBytes);
-	if (!arrFunc[obj.at("parse").toLong()](obj))
+	if (!arrFunc[obj.at("parse").toLong()](obj, *this))
 		return requeue();
 	obj.erase("parse");
 	obj.erase("reqMssg");
-	cout << obj << endl;
+	//cout << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }
