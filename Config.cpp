@@ -133,9 +133,7 @@ static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 
 	if (conf.shouldReturn)
 		throw runtime_error("There should be nothing after return");
-	if (nameBlock == "host" && name == "listen")
-		throw runtime_error("Invalid directive in " + nameBlock + " block");
-	if (nameBlock == "location" && (name == "listen" || name == "large_client_header_buffers" || name == "client_header_buffer_size"))
+	if (nameBlock != "server" && (name == "listen" || name == "large_client_header_buffers" || name == "client_header_buffer_size"))
 		throw runtime_error("Invalid directive in " + nameBlock + " block");
 	if (conf.arr.find(name) == conf.arr.end())
 		throw runtime_error("Invalid directive in " + nameBlock + " block");
