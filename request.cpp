@@ -1,14 +1,34 @@
 #include "multiplexing.hpp"
 
-int	parseBody(json& obj, EventManager::Event& e)
+
+
+
+int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
+{
+	(void)e;
+	(void)obj;
+	//json&			body = obj.at("reqBody").toJson();
+	//string&			buff = obj.at("reqMssg").toString();
+	//string&			name = body.at("nameFile").toString();
+	//size_t&			size = body.at("size").toULong();
+	//long&			fd = body.at("fd").toLong();
+	//size_t			endHex = buff.find("\r\n");
+	//size_t			start = 0;
+
+
+	//buff.erase(0, start);
+	return 1;
+}
+
+int	parseBody_ContentLength(json& obj, EventManager::Event& e)
 {
 	(void)e;
 	json&			body = obj.at("reqBody").toJson();
 	string&			buff = obj.at("reqMssg").toString();
 	long&			fd = body.at("fd").toLong();
 	string&			name = body.at("nameFile").toString();
-	unsigned long&	cLength = body.at("max_size").toULong();
-	unsigned long&	size = body.at("size").toULong();
+	size_t&			cLength = body.at("max_size").toULong();
+	size_t&			size = body.at("size").toULong();
 
 	if (fd == -1)
 	{
@@ -33,17 +53,29 @@ int	parseBody(json& obj, EventManager::Event& e)
 	return 0;
 }
 
-size_t	getServerIndex(string& host, WebServer& web)
+int	checkLimitHeaders(size_t& size, size_t& index, WebServer& web)
+{
+	if (size > web.servers[index].conf.client_header_buffer_size 
+		&& size > web.servers[index].conf.large_client_header_buffers )
+		return 0;
+	return 1;
+}
+
+size_t	getServerIndex(json& headers, WebServer& web)
 {
 	size_t	i = 0;
+	string	host;
 
+	if (headers.find("Host") == headers.end())
+		return (web.servers.size() - 1);
+	host = headers.at("Host").toString();
 	while (i < web.servers.size())
 	{
 		if (host == web.servers[i].wayPoint)
 			return i;
 		i++;
 	}
-	return web.servers.size() - 1;
+	return (web.servers.size() - 1);
 }
 
 int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
@@ -51,6 +83,7 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
 	string	key;
 	string	value;
 	size_t	dPoint = line.find(':');
+	size_t&	headerSize = headers["headerSize"].toULong();
 
 	if (dPoint == string::npos)
 		return 0;
@@ -63,10 +96,11 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
 	{
 		if (key == "Content-Length")
 			return (obj["status"] = 400, 0);
-		headers[key] = headers[key].toString().append(", " + value);
+		headers.at(key).toString() += ", " + value;
 	}
 	else
 		headers[key] = value;
+	headerSize += key.length() + value.length();
 	return 1;
 }
 
@@ -84,22 +118,26 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 		line = buff.substr(start, end - start);
 		if (line.empty()) //@ Complete Headers
 		{
-			if (headers.find("Host") != headers.end())
-				obj["serverIndex"] = getServerIndex(headers.at("Host").toString(), web);
 			buff.erase(0, start + 2);
-			if (obj.at("method").toString() == "GET")
+			obj["serverIndex"] = getServerIndex(headers, web);	//# Get index of servers when found Host
+			if (!checkLimitHeaders(headers.at("headerSize").toULong(), obj.at("serverIndex").toULong(), web))	//#	check limits of header
+				return (obj["status"] = 400, 1);
+			if (obj.at("method").toString() == "GET" || obj.at("method").toString() == "DELETE")
 				return (1);
+			//if (headers.find("Content-Length") == headers.end() || (headers.find("Transfer-Encoding") == headers.end()
+			//	|| (headers.find("Transfer-Encoding") != headers.end() && headers.at("Transfer-Encoding").toString() != "chunked")))
+			//	return (obj["status"] = 400, 1);
 			if (headers.find("Content-Length") == headers.end())
 				return (obj["status"] = 400, 1);
 			obj["reqBody"] = json();
-			obj.at("reqBody").toJson()["max_size"] = std::strtoul(headers.at("Content-Length").toString().c_str(), NULL, 10);
-			//if (web.servers[obj.at("serverIndex").toULong()].conf.max_body_size == )
-			//	return (obj["status"] = 400, 1);
 			obj.at("reqBody").toJson()["size"] = 0UL;
 			obj.at("reqBody").toJson()["nameFile"] = "/tmp/" + obj.at("ipClient").toString() + ".body";
 			obj.at("reqBody").toJson()["fd"] = -1;
+			obj.at("reqBody").toJson()["max_size"] = std::strtoul(headers.at("Content-Length").toString().c_str(), NULL, 10);
+			if (web.servers[obj.at("serverIndex").toULong()].conf.max_body_size < obj.at("reqBody").toJson()["max_size"].toULong())	//#	Check if Content-Length greater than client_max_body_size
+				return (obj["status"] = 400, 1);
 			obj["parse"] = 2;
-			return parseBody(obj, e);
+			return parseBody_ContentLength(obj, e);
 		}
 		if (!getKeyValue(headers, obj, end, line))
 		{
@@ -135,16 +173,17 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	obj["path"] = words[1];
 	obj["httpVersion"] = words[2];
 	obj["headers"] = json();
+	obj.at("headers").toJson()["headerSize"] = 0UL;
 	obj["parse"] = 1;
 	buff.erase(0, f + 2);
 	return parseHeaders(obj, e);
 }
 
 void	EventManager::Event::readRequest(json &obj){
-	ssize_t numBytes;
-	int		pevent = getRevent();
-	char	buff[8000];
-	int		(*arrFunc[])(json&, Event&) = {&parseRequestLine, &parseHeaders, &parseBody};
+	ssize_t 		numBytes;
+	int				pevent = getRevent();
+	char			buff[8000];
+	int				(*arrFunc[])(json&, Event&) = {&parseRequestLine, &parseHeaders, &parseBody_ContentLength, &parseBody_TransferEnconding};
 
 	if (pevent & (POLLERR | POLLHUP))
 		return (remove());
@@ -152,7 +191,7 @@ void	EventManager::Event::readRequest(json &obj){
 		return (requeue());
 	if(obj.empty())
 	{
-		obj["ipClient"] = getData().at("ip");
+		obj["ipClient"] = getData().at("ip").toString();
 		obj["reqMssg"] = "";
 		obj["method"] = ""; //!
 		obj["status"] = 200;
@@ -166,7 +205,7 @@ void	EventManager::Event::readRequest(json &obj){
 		return requeue();
 	obj.erase("parse");
 	obj.erase("reqMssg");
-	//cout << obj << endl;
+	cout << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }
