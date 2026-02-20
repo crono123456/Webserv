@@ -111,7 +111,9 @@ class Response
 		void		toValue(json &Data);
 		void		setOFiles(json &Data);
 		void		getOFiles(json &Data);
+		void		fillOtherHeaders(void);
 		json		toJson(void);
+		void		treatException(const std::exception &e);
         // std::map<std::string, json>::iterator	split(std::string &str, char delimiter);
 };
 

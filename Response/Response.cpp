@@ -358,6 +358,8 @@ void	Response::ft_setResponseMembers(void)
 	this->arryFilesO["second_arryFdOU"] = -1;
 	this->env = NULL;
 	this->arv = NULL;
+	if (this->request.find("Object") != this->request.end())
+		toValue(this->request.at("Object").toJson());
 }
 
 void	Response::ft_extensions(std::string str)
@@ -400,12 +402,12 @@ void	Response::SendBffer(void)
 void	Response::ft_readStaticFile(std::string FileName)
 {
 	char			buff[BUFFER_SIZE];
-	ssize_t			n = -1;
+	ssize_t			n;
 	ssize_t			size;
 	
 	if (buffer[0])
 		SendBffer();
-	if (this->bytesSent == this->bodySize && n != -1)
+	if (this->bytesSent == this->bodySize)
 	{
 		closeFile(FileName.c_str());
 		deleteStaticFile();
@@ -468,7 +470,7 @@ int	Response::ft_readStaticFileForSession(std::string FileName)
 {
 	char		buff[BUFFER_SIZE];
 	struct stat	ss;
-	ssize_t		n = -1;
+	ssize_t		n;
 	
 	if (this->arryFilesO[FileName.c_str()] < 0)
 	{
@@ -649,9 +651,8 @@ int	Response::searchInMap(void)
 
 std::string	Response::generateRandom(int num)
 {
-	int	i = 0;
-	std::string			newstr;
-
+	int			i = 0;
+	std::string	newstr;
 	const std::string	printable =
 		"!\"#$%&'()*+,-./"
 		"0123456789"
@@ -660,6 +661,7 @@ std::string	Response::generateRandom(int num)
 		"[\\]^_`"
 		"abcdefghijklmnopqrstuvwxyz"
 		"{|}~";
+
 	while (i < num)
 	{
 		newstr += printable[rand() % printable.size()];
@@ -1163,7 +1165,6 @@ std::string	Response::generateHttpHeaders(int check)
 {
 	std::stringstream	ss;
 	std::string			headers;
-	std::string			str;
 
 	if (!this->status_code)
 		this->status_code = 200;
@@ -1251,32 +1252,56 @@ void	EventManager::Event::pipeRead(json &input){
 	ft_readCgi_output(response);
 }
 
+void	Response::fillOtherHeaders(void)
+{
+	if (this->request.find("headers") == this->request.end())
+		this->request["headers"] = json(std::pair<std::string, JsonValue>("Connection", JsonValue("close")));
+	if (this->request.at("headers").toJson().find("Cookie") == this->request.at("headers").toJson().end())
+		this->request.at("headers").toJson()["Cookie"] = "";
+	if (this->request.at("headers").toJson().find("Connection") == this->request.at("headers").toJson().end())
+		this->request.at("headers").toJson()["Connection"] = "close";
+	if (this->request.at("status").toLong() != 200)
+		updateStatusCode(this->request.at("status").toLong());
+	this->Cookie = this->request.at("headers").toJson()["Cookie"].toString();
+	this->path = this->request.at("path").toString();
+}
+
+void	Response::treatException(const std::exception &e)
+{
+	if (this->status_code != 302 && this->status_code != 301)
+		this->buffer = generateHttpErrorPage(e.what());
+	if (this->buffer[0])
+		this->bodySize = this->buffer.size();
+	else
+		this->bodySize = 0;
+	SendBffer();
+	if (env && this->status_code != 501)
+		ft_free();
+	if ((this->status_code == 302 || this->status_code == 301)
+		&& (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive"))
+	{
+		event.setPollEvent(POLLIN);
+		event.nextEvent(READREQUEST, json());
+	}
+	else
+		event.remove();
+}
+
 Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), event(event), request(req)
 {
 	try
 	{
 		ft_setResponseMembers();
-		if (this->request.find("Object") != this->request.end())
-			toValue(this->request.at("Object").toJson());
 		if (icanRead)
 		{
 			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
 			ft_readStaticFile("StaticFileFD");
 			return ;
 		}
-		if (this->request.find("headers") == this->request.end())
-			this->request["headers"] = json(std::pair<std::string, JsonValue>("Connection", JsonValue("close")));
-		if (this->request.at("headers").toJson().find("Cookie") == this->request.at("headers").toJson().end())
-			this->request.at("headers").toJson()["Cookie"] = "";
-		if (this->request.at("headers").toJson().find("Connection") == this->request.at("headers").toJson().end())
-			this->request.at("headers").toJson()["Connection"] = "close";
-		if (this->request.at("status").toLong() != 200)
-			updateStatusCode(this->request.at("status").toLong());
+		fillOtherHeaders();
 		this->blue_print = blue_print;
-		this->Cookie = this->request.at("headers").toJson()["Cookie"].toString();
-		this->path = this->request.at("path").toString();
 		ft_parsURL();
-		if (!this->type || this->arryFilesO["StaticFileFDP"] != -1)
+		if (!this->type || (this->arryFilesO["StaticFileFDP"] != -1 && this->request.at("method").toString() == "POST"))
 		{
 			if (this->request.at("method").toString() == "POST")
 				ft_PosteStaticFile();
@@ -1288,22 +1313,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	}
 	catch (const std::exception &e)
 	{
-		if (this->status_code != 302 && this->status_code != 301)
-			this->buffer = generateHttpErrorPage(e.what());
-		if (this->buffer[0])
-			this->bodySize = this->buffer.size();
-		else
-			this->bodySize = 0;
-		SendBffer();
-		if (env && this->status_code != 501)
-			ft_free();
-		if ((this->status_code == 302 || this->status_code == 301) && (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive"))
-		{
-			event.setPollEvent(POLLIN);
-			event.nextEvent(READREQUEST, json());
-		}
-		else
-			event.remove();
+		treatException(e);
 	}
 }
 
