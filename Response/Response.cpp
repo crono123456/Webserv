@@ -257,7 +257,7 @@ void	Response::ft_listDer(void)
 	checkForIndexFiles();
 	if (this->path[this->path.size() - 1] != '/')
 	{
-		this->type = FIL;
+		this->type = ISFILE;
 		this->blue_print.conf.cgi.clear();
 		ft_getContentFile();
 		return ;
@@ -813,7 +813,7 @@ int	Response::checkfile(void)
 
 void	Response::ft_getContentFile(void)
 {
-	if (this->type == FIL)
+	if (this->type == ISFILE)
 	{
 		checkfile();
 		if (!env || this->extension[0] == '\0')
@@ -857,12 +857,12 @@ void	Response::ft_pathType(void)
 		return ;
 	if (S_ISDIR(s.st_mode))
 	{
-		this->type = DIRE;
+		this->type = ISDIRE;
 		if (this->path[this->path.size() - 1] != '/')
 			this->path += "/";
 		return ;
 	}
-	this->type = FIL;
+	this->type = ISFILE;
 	this->bodySize = s.st_size;
 }
 
@@ -958,9 +958,9 @@ void	Response::deleteStaticFile(void)
 
 void	Response::ft_Delete(void)
 {
-	if (this->type == DIRE)
+	if (this->type == ISDIRE)
 		updateStatusCode(403);
-	else if (this->type == FIL)
+	else if (this->type == ISFILE)
 	{
 		if (checkfile())
 		{
@@ -1003,7 +1003,7 @@ void	Response::ft_Delete(void)
 
 void	Response::ft_PostMethod(void)
 {
-	if (this->type == FIL)
+	if (this->type == ISFILE)
 	{
 		if (checkfile())
 		{
@@ -1066,10 +1066,10 @@ void	Response::ft_parsURL(void)
 		updateStatusCode(403);
 	if (this->extension == ".php" || this->extension == ".py")
 	{
-		if (this->type == FIL && this->extension[0] != '\0' && this->blue_print.conf.cgi.empty()
+		if (this->type == ISFILE && this->extension[0] != '\0' && this->blue_print.conf.cgi.empty()
 			&& !this->blue_print.conf.cgi[this->extension].c_str()[0])
 			updateStatusCode(501);
-		if (this->type == FIL && this->extension[0] != '\0' && !this->blue_print.conf.cgi.empty())
+		if (this->type == ISFILE && this->extension[0] != '\0' && !this->blue_print.conf.cgi.empty())
 			Evariable	test(*this);
 	}
 }
@@ -1217,7 +1217,7 @@ void	EventManager::Event::sendResponse(json &input){
 	Response	response(input, getConfig().servers.back(), getSessions(), *this);
 }
 
-Response::Response(json &jsonValue, std::map<std::string, json> &sess, EventManager::Event &ev) : sessions(sess), request(jsonValue), event(ev)
+Response::Response(json &jsonValue, std::map<std::string, json> &sess, EventManager::Event &ev) : sessions(sess), event(ev), request(jsonValue)
 {
 	toValue(jsonValue.at("Object").toJson());
 }
@@ -1251,7 +1251,7 @@ void	EventManager::Event::pipeRead(json &input){
 	ft_readCgi_output(response);
 }
 
-Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), request(req), event(event)
+Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), event(event), request(req)
 {
 	try
 	{

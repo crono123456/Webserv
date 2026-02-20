@@ -1,14 +1,6 @@
 #ifndef CGIPROCESS_HPP
 #define CGIPROCESS_HPP
 
-# include <iostream>
-# include <poll.h>
-# include <ctime>
-# include <cstdlib>
-# include <vector>
-# include <unistd.h>
-# include <sys/wait.h>
-# include <stdlib.h>
 #include "Response.hpp"
 
 class	Response;

@@ -2,7 +2,6 @@
 #define EVARIABLE_HPP
 
 #include "Response.hpp"
-#include <map>
 
 class   Response;
 
