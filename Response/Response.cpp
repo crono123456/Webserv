@@ -474,9 +474,9 @@ int	Response::ft_readStaticFileForSession(std::string FileName)
 	
 	if (this->arryFilesO[FileName.c_str()] < 0)
 	{
-		stat(this->request.at("reqBody").toJson()["nameFile"].toString().c_str(), &ss);
+		stat(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), &ss);
 		bodySize = ss.st_size;
-		this->arryFilesO[FileName.c_str()] = open(this->request.at("reqBody").toJson()["nameFile"].toString().c_str(), O_RDONLY);
+		this->arryFilesO[FileName.c_str()] = open(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), O_RDONLY);
 		this->filesToCloseJ[FileName];
 		if (this->arryFilesO[FileName.c_str()] < 0)
 			updateStatusCode(500);
@@ -633,7 +633,7 @@ int	Response::searchInMap(void)
 		it = this->sessions.begin();
 		while (it != this->sessions.end())
 		{
-			if (it->second["Session_timeout"].toULong() <= timeout)
+			if (it->second.at("Session_timeout").toULong() <= timeout)
 				Stimeout.push_back(it->first);
 			it++;
 		}
@@ -687,7 +687,7 @@ std::string	Response::generateRandom(int num)
 // 		{
 // 			if (mapit->second.find(*it))
 // 			{
-// 				if (mapit->second[*it].toString() == str.substr(pos + 1, str.size() - (pos + 1)))
+// 				if (mapit->second.at(*it).toString() == str.substr(pos + 1, str.size() - (pos + 1)))
 // 				{
 // 					return (mapit);
 // 				}
@@ -749,7 +749,7 @@ int	Response::fillinfo(void)
 
 int	Response::session(void)
 {
-	// std::stringstream						ss(this->request.at("reqBody").toJson()["nameFile"].toString());
+	// std::stringstream						ss(this->request.at("reqBody").toJson().at("nameFile").toString());
 	// std::string								buff;
 	// std::map<std::string, json>::iterator	it = this->sessions.end();
 
@@ -1145,7 +1145,7 @@ void	Response::ft_PosteStaticFile(void)
 		this->bodySize = 0;
 		this->status_code = 201;
 		this->location = this->path;
-		this->path = this->request.at("reqBody").toJson()["nameFile"].toString();
+		this->path = this->request.at("reqBody").toJson().at("nameFile").toString();
 		deleteStaticFile();
 		SendBffer();
 		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
@@ -1262,7 +1262,7 @@ void	Response::fillOtherHeaders(void)
 		this->request.at("headers").toJson()["Connection"] = "close";
 	if (this->request.at("status").toLong() != 200)
 		updateStatusCode(this->request.at("status").toLong());
-	this->Cookie = this->request.at("headers").toJson()["Cookie"].toString();
+	this->Cookie = this->request.at("headers").toJson().at("Cookie").toString();
 	this->path = this->request.at("path").toString();
 }
 
