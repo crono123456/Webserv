@@ -65,7 +65,7 @@ int main(int ac, char *av[])
 		return (std::cerr << "Should be: ./webserv [configuration file]\n", 1);
 	try
 	{
-		if (!checkConfigFile(manager.config, av[1]))
+		if (!checkConfigFile(manager.getConfig(), av[1]))
 			return 1;
 		manager.setupServer();
 		manager.startServer();

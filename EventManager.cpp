@@ -61,8 +61,8 @@ json	createSocket(int ip, int port){
 }
 
 void	EventManager::setupServer(){
-	vector<int>	&ips = config.servers.back().conf.IP;
-	vector<int>	&ports = config.servers.back().conf.PORT;
+	vector<int>	&ips = _config.servers.back().conf.IP;
+	vector<int>	&ports = _config.servers.back().conf.PORT;
 
 	for (size_t i = 0; i < ips.size(); i++)
 		createEvent(SOCKET, createSocket(ips[i], ports[i]));
@@ -74,8 +74,8 @@ void	EventManager::startServer()
 	// size_t	i = 0;
 	_running = true;
 	// std::cerr << "["; 
-	// for (size_t i = 0; i < 20; i++)
 	while (_running)
+	for (size_t i = 0; i < 20; i++)
 	{
 		// std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
 		swapQueue();
@@ -155,15 +155,8 @@ void	EventManager::removeFd(size_t index){
 	removeSpEvent();
 	//std::cout << "removed: " << _fds[index].fd << std::endl;
 	close(_fds[index].fd);
-	if (index + 1 == _fds.size())
-	{
-		_fds.erase(_fds.begin() + index);
-		_metadata.erase(_metadata.begin() + index);
-	}else
-	{
-		_fds[index].fd = -1;
-		_free_space.push_back(index);
-	}
+	_fds[index].fd = -1;
+	_free_space.push_back(index);
 }
 
 int	EventManager::getRevent(size_t index){
@@ -175,11 +168,15 @@ int	EventManager::getFd(size_t index){
 }
 
 WebServer	&EventManager::getConfig(){
-	return (config);
+	return (_config);
+}
+
+Block	&EventManager::getHost(size_t index){
+	return (_config.servers[index]);
 }
 
 map<string, json>	&EventManager::getSessions(){
-	return (sessions);
+	return (_sessions);
 }
 
 void	EventManager::setPollEvent(size_t index, int event){

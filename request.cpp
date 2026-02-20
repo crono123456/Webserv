@@ -205,7 +205,8 @@ void	EventManager::Event::readRequest(json &obj){
 		return requeue();
 	obj.erase("parse");
 	obj.erase("reqMssg");
-	cout << obj << endl;
+	obj.at("headers").toJson().erase("headerSize");
+	// cerr << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }

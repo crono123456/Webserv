@@ -103,11 +103,15 @@ int	EventManager::Event::getFd(){
 json	EventManager::Event::getData(){ return (_manager->getData(_index)); }
 
 WebServer	&EventManager::Event::getConfig(){
-	return (_manager->config);
+	return (_manager->getConfig());
+}
+
+Block	&EventManager::Event::getHost(size_t index){
+	return (_manager->getHost(index));
 }
 
 map<string, json>	&EventManager::Event::getSessions(){
-	return (_manager->sessions);
+	return (_manager->getSessions());
 }
 
 void	EventManager::Event::setPollEvent(int event){
