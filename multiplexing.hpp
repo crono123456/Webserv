@@ -63,7 +63,8 @@ class EventManager
 				void	nextEvent(events type, json input);
 				void	remove();
 				void	execute();
-				WebServer	&getConfig();
+				WebServer			&getConfig();
+				Block				&getHost(size_t index);
 				map<string, json>	&getSessions();
 				size_t	getIndex();
 				void	createLinkEvent(size_t index, json input);
@@ -74,8 +75,6 @@ class EventManager
 				json	toJson() const;
 				string	getEventString() const;
 		};
-		WebServer			config;
-		map<string, json>	sessions;
 		EventManager();
 		~EventManager();
 		void	setupServer();
@@ -85,6 +84,7 @@ class EventManager
 		void	removeSpEvent();
 		void	check();
 		WebServer			&getConfig();
+		Block				&getHost(size_t index);
 		map<string, json>	&getSessions();
 		int		getFd(size_t index);
 		json	getData(size_t index);
@@ -100,13 +100,15 @@ class EventManager
 		void	swapQueue();
 		json	toJson();
 	private:
-		vector<pollfd>	_fds;
-		vector<json>	_metadata;
-		vector<size_t>	_free_space;
-		size_t			_special_event;
-		vector<Event>	_queue[2];
-		int				_current_queue;
-		bool			_running;
+		vector<pollfd>		_fds;
+		vector<json>		_metadata;
+		vector<size_t>		_free_space;
+		size_t				_special_event;
+		vector<Event>		_queue[2];
+		int					_current_queue;
+		bool				_running;
+		WebServer			_config;
+		map<string, json>	_sessions;
 };
 
 void	getIpPort(sockaddr_in &info, json &data);
