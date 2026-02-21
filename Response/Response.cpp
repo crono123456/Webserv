@@ -383,6 +383,7 @@ void	Response::SendBffer(void)
 
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders(1));
+	std::cerr << buffer << std::endl;
 	newSize = this->buffer.size();
 	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
@@ -1066,7 +1067,7 @@ void	Response::ft_parsURL(void)
 	}
 	if (!(this->blue_print.conf.methods & this->request.at("request_methodL").toLong()))
 		updateStatusCode(403);
-	if (this->extension == ".php" || this->extension == ".py")
+	if ((this->extension == ".php" || this->extension == ".py") && (blue_print.conf.cgi.find(extension) != blue_print.conf.cgi.end()))
 	{
 		if (this->type == ISFILE && this->extension[0] != '\0' && this->blue_print.conf.cgi.empty()
 			&& !this->blue_print.conf.cgi[this->extension].c_str()[0])
@@ -1292,6 +1293,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	(void)blue_print;
 	try
 	{
+		std::cerr << request << std::endl;
 		ft_setResponseMembers();
 		if (icanRead)
 		{
