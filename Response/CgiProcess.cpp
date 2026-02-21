@@ -164,21 +164,22 @@ void    ft_readCgi_output(Response &response)
 			response.status_code = 500;
 			throw std::runtime_error("500");
 		}
-		stat(str.c_str(), &ss);
-		response.normalSize = ss.st_size;
 	}
 	if ((time(NULL) - response.start >= CGI_TIMEOUT_MS && response.iCanKillit))
 	{
 		CloseCgiBuff(response);
 		response.status_code = 500;
+		response.event.remove();
+		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
+		response.event.setPollEvent(POLLOUT);
 		throw std::runtime_error("500");
 	}
     n = read(response.arryFilesO["first_arryFdIN"], buff, BUFFER_SIZE - 1);
-	if (n < 0)
+	if (n < BUFFER_SIZE - 1)
 	{
-		CloseCgiBuff(response);
-		response.status_code = 500;
-		throw std::runtime_error("500");
+		stat(str.c_str(), &ss);
+		if (!response.normalSize)
+			response.normalSize = ss.st_size;
 	}
 	response.iCanKillit = 1;
 	buff[n] = '\0';
