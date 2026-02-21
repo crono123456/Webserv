@@ -175,7 +175,7 @@ void    ft_readCgi_output(Response &response)
 		throw std::runtime_error("500");
 	}
     n = read(response.arryFilesO["first_arryFdIN"], buff, BUFFER_SIZE - 1);
-	if (n < BUFFER_SIZE - 1)
+	if (!n)
 	{
 		stat(str.c_str(), &ss);
 		if (!response.normalSize)
@@ -186,7 +186,7 @@ void    ft_readCgi_output(Response &response)
 	str = buff;
 	ft_removeCgiHeaders(str, response);
 	writeToBuffer(response, str);
-	if (response.bodySize == response.normalSize)
+	if (response.bodySize == response.normalSize || !n)
 	{
 		response.icanRead = true;
 		response.request["Object"] = response.toJson();
@@ -240,11 +240,9 @@ void writToCGI(Response &response)
 		response.normalSize = response.request.at("reqBody").toJson().at("max_size").toULong();
 	}
 	n = read(response.arryFilesO["requestBodyFD"], buff, BUFFER_SIZE);
-	if (n < 0)
-		throwProgramError(response);
 	str.append(buff, n);
 	ft_write(response, str);
-	if (response.bodySize == response.request.at("reqBody").toJson().at("max_size").toULong() || response.icanRead)
+	if (response.bodySize == response.request.at("reqBody").toJson().at("max_size").toULong() || response.icanRead || !n)
 	{
 		closeFile(response, "requestBodyFD");
 		response.icanRead = true;

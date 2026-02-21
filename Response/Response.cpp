@@ -431,11 +431,6 @@ void	Response::ft_readStaticFile(std::string FileName)
 			updateStatusCode(500);
 	}
 	n = read(this->arryFilesO[FileName.c_str()], buff, BUFFER_SIZE);
-	if  (n < 0)
-	{
-		closeFile(FileName.c_str());
-		updateStatusCode(500);
-	}
 	this->buffer.append(buff, n);
 	this->bytesSent += n;
 	size = this->bodySize - this->bytesSent;
@@ -447,7 +442,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	this->bytesSent -= n;
 	SendBffer();
-	if (this->bytesSent != this->bodySize)
+	if (this->bytesSent != this->bodySize || !n)
 	{
 		request["Object"] = toJson();
 		event.requeue();
@@ -483,15 +478,10 @@ int	Response::ft_readStaticFileForSession(std::string FileName)
 			updateStatusCode(500);
 	}
 	n = read(this->arryFilesO[FileName.c_str()], buff, BUFFER_SIZE);
-	if  (n < 0)
-	{
-		closeFile(FileName.c_str());
-		updateStatusCode(500);
-	}
 	this->buffer.append(buff, n);
 	this->bytesSent += n;
 	splitInfo();
-	if (this->bytesSent != this->bodySize)
+	if (this->bytesSent != this->bodySize || !n)
 	{
 		request["Object"] = toJson();
 		event.requeue();
@@ -1128,19 +1118,9 @@ void	Response::ft_PosteStaticFile(void)
 		this->filesToCloseJ["requestBodyFD"];
 	}
 	num = read(this->arryFilesO["requestBodyFD"], buff, BUFFER_SIZE);
-	if (num < 0)
-	{
-		trackedFiles();
-		updateStatusCode(500);
-	}
 	this->bodySize += num;
-	num = write(this->arryFilesO["StaticFileFDP"], buff, num);
-	if (num < 0)
-	{
-		trackedFiles();
-		updateStatusCode(500);
-	}
-	if (this->bodySize == this->request.at("reqBody").toJson().at("max_size").toULong())
+	write(this->arryFilesO["StaticFileFDP"], buff, num);
+	if (this->bodySize == this->request.at("reqBody").toJson().at("max_size").toULong() || !num)
 	{
 		trackedFiles();
 		this->bodySize = 0;
