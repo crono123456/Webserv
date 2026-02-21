@@ -793,7 +793,7 @@ int	Response::checkfile(void)
 	}
 	if (*it == this->blue_print.conf.auth[0])
 	{
-		*it++;
+		it++;
 		if (searchInMap())
 		{
 			this->bodySize = 0;
