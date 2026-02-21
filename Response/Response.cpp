@@ -64,7 +64,7 @@ void	Response::getOFiles(json &Data)
 
 void	Response::toValue(json &Data)
 {
-	status_code = Data.at("status_code").isLong();
+	status_code = Data.at("status_code").toLong();
 	type = Data.at("type").toLong();
 	pid = Data.at("pid").toLong();
 	iCanKillit = Data.at("iCanKillit").toBool();
