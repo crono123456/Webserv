@@ -102,7 +102,7 @@ void    ft_removeCgiHeaders(std::string &buff, Response &response)
     size_t		pos = buff.find("\r\n\r\n");
 	std::string str;
 	std::string src;
-	size_t		end;
+	size_t		end = 0;
 	size_t		oend = 0;
 
 	if (pos != std::string::npos)
