@@ -1289,6 +1289,7 @@ void	Response::treatException(const std::exception &e)
 
 Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), event(event), request(req)
 {
+	(void)blue_print;
 	try
 	{
 		ft_setResponseMembers();
@@ -1299,7 +1300,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 			return ;
 		}
 		fillOtherHeaders();
-		this->blue_print = blue_print;
+		this->blue_print = event.getHost(request.at("serverIndex").toLong());
 		ft_parsURL();
 		if (!this->type || (this->arryFilesO["StaticFileFDP"] != -1 && this->request.at("method").toString() == "POST"))
 		{
