@@ -464,7 +464,6 @@ void	Response::SendBffer(void)
 	}
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders(1));
-	std::cerr << buffer << std::endl;
 	newSize = this->buffer.size();
 	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
@@ -487,7 +486,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	ssize_t			n;
 	ssize_t			size;
 	
-	if (buffer[0])
+	if (buffer[0] || !this->bodySize)
 		SendBffer();
 	if (this->bytesSent == this->bodySize + indexStReading)
 	{
@@ -497,8 +496,6 @@ void	Response::ft_readStaticFile(std::string FileName)
 		{
 			event.setPollEvent(POLLIN);
 			event.nextEvent(READREQUEST, json());
-			if (icanRead)
-				deleteStaticFile();
 		}
 		else
 			event.remove();
@@ -1295,19 +1292,15 @@ void	EventManager::Event::pipeWrite(json &input)
 		return (requeue());
 	if (input.empty())
 		input = getData();
-	if (input.find("reqBody") == input.end())
-		input["reqBody"] = json(std::pair<std::string, JsonValue>("max_size", JsonValue(0)));
 	if (input.at("reqBody").toJson().find("max_size") == input.at("reqBody").toJson().end())
-		input["reqBody"].toJson()["max_size"] = 0UL;
+		input.at("reqBody").toJson()["max_size"] = 0UL;
 	Response	response(input, this->getSessions(), *this);
 	try
 	{
 		writToCGI(response);
 	}
 	catch(const std::exception& e)
-	{
-		std::cerr << "1 --->" << e.what() << std::endl;
-	}
+	{}
 }
 
 void	EventManager::Event::pipeRead(json &input)
@@ -1327,12 +1320,10 @@ void	EventManager::Event::pipeRead(json &input)
 	Response	response(input, this->getSessions(), *this);
 	try
 	{
-		ft_readCgi_output(response);
+		ReadCgiOutput(response);
 	}
 	catch(const std::exception& e)
-	{
-		std::cerr << "1 --->" << e.what() << std::endl;
-	}
+	{}
 }
 
 void	Response::fillOtherHeaders(void)
@@ -1373,12 +1364,11 @@ void	Response::treatException(const std::exception &e)
 Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), event(event), request(req)
 {
 	(void)blue_print;
-	std::cerr << request << std::endl;
 	try
 	{
 		ft_setResponseMembers();
 		fillOtherHeaders();
-		if (status_code != 0 && status_code != 200)
+		if (status_code)
 			updateStatusCode(status_code);
 		if (icanRead)
 		{
