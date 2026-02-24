@@ -10,8 +10,11 @@ void	deleteBodyFile(Response &response, std::string name)
 {
 	if (std::remove(name.c_str()))
 	{
-		ft_killprogram(response);
 		response.status_code = 403;
+		response.request["Object"] = response.toJson();
+		response.event.remove();
+		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
+		response.event.setPollEvent(POLLOUT);
 		throw std::runtime_error("403");
 	}
 }
@@ -158,8 +161,8 @@ void	throwProgramError(Response &response)
 	response.bodySize = 0;
 	response.status_code = 500;
 	closeFile(response, "first_arryFdIN");
-	deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
 	ft_killprogram(response);
+	deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
 	response.request["Object"] = response.toJson();
 	response.event.remove();
 	response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
