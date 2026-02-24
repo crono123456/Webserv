@@ -28,8 +28,6 @@ json	Response::toJson(void)
 	Data["status_code"] = status_code;
 	Data["type"] = type;
 	Data["pid"] = pid;
-	Data["iCanKillit"] = iCanKillit;
-	Data["start"] = start;
 	Data["bytesSent"] = bytesSent;
 	Data["buffer"] = buffer;
 	Data["path"] = path;
@@ -45,6 +43,9 @@ json	Response::toJson(void)
 	Data["Cookie"] = Cookie;
 	Data["location"] = location;
 	Data["filesToCloseJ"] = filesToCloseJ;
+	Data["indexStReading"] = indexStReading;
+	Data["haveHeaderFormat"] = haveHeaderFormat;
+	Data["removeHeaders"] = removeHeaders;
 	setOFiles(Data);
 	return (Data);
 }
@@ -67,8 +68,6 @@ void	Response::toValue(json &Data)
 	status_code = Data.at("status_code").toLong();
 	type = Data.at("type").toLong();
 	pid = Data.at("pid").toLong();
-	iCanKillit = Data.at("iCanKillit").toBool();
-	start = Data.at("start").toLong();
 	bytesSent = Data.at("bytesSent").toULong();
 	buffer = Data.at("buffer").toString();
 	path = Data.at("path").toString();
@@ -84,6 +83,9 @@ void	Response::toValue(json &Data)
 	Cookie = Data.at("Cookie").toString();
 	location = Data.at("location").toString();
 	filesToCloseJ = Data.at("filesToCloseJ").toJson();
+	indexStReading = Data.at("indexStReading").toULong();
+	haveHeaderFormat = Data.at("haveHeaderFormat").toBool();
+	removeHeaders = Data.at("removeHeaders").toBool();
 	getOFiles(Data);
 }
 
@@ -335,12 +337,12 @@ std::string Response::generateHttpErrorPage(std::string statusCode)
     html += "    <p class=\"code\">Error " + statusCode + ": " + getStatusText() + "</p>\r\n";
     html += "</body>\r\n";
     html += "</html>\r\n";
+	this->request.at("headers").toJson()["Connection"] = "close";
     return (html);
 }
 
 void	Response::ft_setResponseMembers(void)
 {
-	this->iCanKillit = 0;
 	this->status_code = 0;
 	this->type = 0;
 	this->pid = 0;
@@ -348,6 +350,9 @@ void	Response::ft_setResponseMembers(void)
 	this->normalSize = 0;
 	this->bytesSent = 0;
 	this->icanRead = false;
+	this->haveHeaderFormat = true;
+	this->indexStReading = 0;
+	this->removeHeaders = false;
 	this->arryFilesO["StaticFileFD"] = -1;
 	this->arryFilesO["requestBodyFD"] = -1;
 	this->arryFilesO["cgiOutputFD"] = -1;
@@ -376,14 +381,89 @@ void	Response::ft_extensions(std::string str)
 	this->extension = str.substr(index, str.size() - index);
 }
 
+void	ft_toUper(std::string &src)
+{
+	size_t	i = 0;
+	while (src[i] && src[i] != ':')
+	{
+		src[i] = std::toupper(src[i]);
+		if (src[i] == '-')
+			src[i] = '_';
+		i++;
+	}
+}
+
+void	ft_tackeCgivalue(std::string src, Response &response)
+{
+	ft_toUper(src);
+    size_t			pos = src.find("STATUS:");
+    size_t          i = 0;
+	char			*end;
+    
+    if (pos != std::string::npos)
+    {
+        std::string str = src.substr(pos + 7);
+        response.status_code = atoi(str.c_str());
+        while (i < str.size() && (str[i] == ' ' || str[i] == '\t'))
+            i++;
+        while (isdigit(str[i]))
+            i++;
+        while (i < str.size() && (str[i] == ' ' || str[i] == '\t'))
+            i++;
+        response.statusText = str.substr(i, str.size() - i);
+		return ;
+    }
+    pos = src.find("CONTENT_TYPE:");
+    if (pos != std::string::npos)
+	{
+        response.contentType = src.substr(pos + 13);
+		if (response.contentType[0] == ' ' || response.contentType[0] == '\t')
+			(response.contentType.erase(0, 1));
+		return ;
+	}
+    pos = src.find("CONTENT_LENGTH:");
+    if (pos != std::string::npos)
+        response.normalSize = strtol(src.substr(pos + 15).c_str(), &end, 10);
+}
+
+void    ft_removeCgiHeaders(std::string src, Response &response)
+{
+	std::string str;
+	size_t		end = 0;
+	size_t		oend = 0;
+
+	end = src.find("\r\n");
+	str = src.substr(0, end);
+	while (1)
+	{
+		ft_tackeCgivalue(str, response);
+		if (end == std::string::npos)
+			break ;
+		oend = end + 2;
+		end = src.find("\r\n", end + 2);
+		str = src.substr(oend, end - oend);
+	}
+}
+
 void	Response::SendBffer(void)
 {
-	ssize_t	size = buffer.size();
-	ssize_t	newSize;
+	unsigned long	size = buffer.size();
+	long			newSize;
 
+	newSize = (bytesSent + size) - indexStReading;
+	if (removeHeaders)
+	{
+		ft_removeCgiHeaders(buffer, *this);
+		if (newSize >= 0)
+		{
+			buffer.erase(0, size - newSize);
+			removeHeaders = 0;
+		}
+		else
+			buffer.clear();
+	}
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders(1));
-	std::cerr << buffer << std::endl;
 	newSize = this->buffer.size();
 	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
@@ -408,7 +488,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	
 	if (buffer[0])
 		SendBffer();
-	if (this->bytesSent == this->bodySize)
+	if (this->bytesSent == this->bodySize + indexStReading)
 	{
 		closeFile(FileName.c_str());
 		deleteStaticFile();
@@ -433,7 +513,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	n = read(this->arryFilesO[FileName.c_str()], buff, BUFFER_SIZE);
 	this->buffer.append(buff, n);
 	this->bytesSent += n;
-	size = this->bodySize - this->bytesSent;
+	size = (this->bodySize + indexStReading) - this->bytesSent;
 	if (size < 0)
 	{
 		size *= -1;
@@ -442,7 +522,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	this->bytesSent -= n;
 	SendBffer();
-	if (this->bytesSent != this->bodySize || !n)
+	if (this->bytesSent != (this->bodySize + indexStReading) || !n)
 	{
 		request["Object"] = toJson();
 		event.requeue();
@@ -1204,33 +1284,52 @@ Response::Response(json &jsonValue, std::map<std::string, json> &sess, EventMana
 	toValue(jsonValue.at("Object").toJson());
 }
 
-void	EventManager::Event::pipeWrite(json &input){
-	
-	
+void	EventManager::Event::pipeWrite(json &input)
+{	
+	// std::stringstream	ss;
+	// long				status;
 	int	pevent = getRevent();
+
 	if (pevent & (POLLERR | POLLHUP))
 		return (remove());
 	if (!(pevent & POLLOUT))
-	return (requeue());
+		return (requeue());
 	if (input.empty())
-	input = getData();
+		input = getData();
 	Response	response(input, this->getSessions(), *this);
-	writToCGI(response);
+	try
+	{
+		writToCGI(response);
+	}
+	catch(const std::exception& e)
+	{}
 }
 
-void	EventManager::Event::pipeRead(json &input){
+void	EventManager::Event::pipeRead(json &input)
+{
+	// std::stringstream	ss;
+	// long				status;
+	int					pevent = getRevent();
 
-	int pevent = getRevent();
 	if (pevent & (POLLERR))
 		return (remove());
 	if (!(pevent & (POLLIN | POLLHUP)))
 		return (requeue());
 	if (input.empty())
 		input = getData();
+	if (input.find("headers") == input.end())
+		input["headers"] = json(std::pair<std::string, JsonValue>("Connection", JsonValue("close")));
 	if (input.at("headers").toJson().find("Content-Length") == input.at("headers").toJson().end())
 		input.at("headers").toJson()["Content-Length"] = "0";
 	Response	response(input, this->getSessions(), *this);
-	ft_readCgi_output(response);
+	try
+	{
+		ft_readCgi_output(response);
+	}
+	catch(const std::exception& e)
+	{
+		return ;
+	}
 }
 
 void	Response::fillOtherHeaders(void)
@@ -1273,15 +1372,16 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	(void)blue_print;
 	try
 	{
-		std::cerr << request << std::endl;
 		ft_setResponseMembers();
+		fillOtherHeaders();
+		if (status_code)
+			updateStatusCode(status_code);
 		if (icanRead)
 		{
 			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
 			ft_readStaticFile("StaticFileFD");
 			return ;
 		}
-		fillOtherHeaders();
 		this->blue_print = event.getHost(request.at("serverIndex").toULong());
 		ft_parsURL();
 		if (!this->type || (this->arryFilesO["StaticFileFDP"] != -1 && this->request.at("method").toString() == "POST"))

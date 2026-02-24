@@ -6,11 +6,20 @@ void    ft_killprogram(Response &response)
     waitpid(response.pid, NULL, 0);
 }
 
+void	deleteBodyFile(Response &response, std::string name)
+{
+	if (std::remove(name.c_str()))
+	{
+		ft_killprogram(response);
+		response.status_code = 403;
+		throw std::runtime_error("403");
+	}
+}
+
 void	closeFile(Response &response, std::string name)
 {
 	std::vector<std::string>			filesToClose = response.filesToCloseJ.getKeys();
-	std::vector<std::string>::iterator	it =
-	std::find(filesToClose.begin(), filesToClose.end(), name);
+	std::vector<std::string>::iterator	it = std::find(filesToClose.begin(), filesToClose.end(), name);
 
 	if (response.arryFilesO[name] >= 0)
 		close(response.arryFilesO[name]);
@@ -52,79 +61,6 @@ int	ft_checkCgiHeaders(std::string str)
     return (1);
 }
 
-void	ft_toUper(std::string &src)
-{
-	size_t	i = 0;
-	while (src[i] && src[i] != ':')
-	{
-		src[i] = std::toupper(src[i]);
-		if (src[i] == '-')
-			src[i] = '_';
-		i++;
-	}
-}
-
-void	ft_tackeCgivalue(std::string src, Response &response)
-{
-	ft_toUper(src);
-    size_t			pos = src.find("STATUS:");
-    size_t          i = 0;
-	char			*end;
-    
-    if (pos != std::string::npos)
-    {
-        std::string str = src.substr(pos + 7);
-        response.status_code = atoi(str.c_str());
-        while (i < str.size() && (str[i] == ' ' || str[i] == '\t'))
-            i++;
-        while (isdigit(str[i]))
-            i++;
-        while (i < str.size() && (str[i] == ' ' || str[i] == '\t'))
-            i++;
-        response.statusText = str.substr(i, str.size() - i);
-		return ;
-    }
-    pos = src.find("CONTENT_TYPE:");
-    if (pos != std::string::npos)
-	{
-        response.contentType = src.substr(pos + 13);
-		if (response.contentType[0] == ' ' || response.contentType[0] == '\t')
-			(response.contentType.erase(0, 1));
-		return ;
-	}
-    pos = src.find("CONTENT_LENGTH:");
-    if (pos != std::string::npos)
-        response.normalSize = strtol(src.substr(pos + 15).c_str(), &end, 10);
-}
-
-void    ft_removeCgiHeaders(std::string &buff, Response &response)
-{
-    size_t		pos = buff.find("\r\n\r\n");
-	std::string str;
-	std::string src;
-	size_t		end = 0;
-	size_t		oend = 0;
-
-	if (pos != std::string::npos)
-	{
-        src = buff.substr(0, pos);
-        end = src.find("\r\n");
-        str = src.substr(0, end);
-        while (1)
-        {
-            if (!ft_checkCgiHeaders(str))
-                return ;
-            ft_tackeCgivalue(str, response);
-			if (end == std::string::npos)
-                break ;
-            oend = end + 2;
-            end = src.find("\r\n", end + 2);
-            str = src.substr(oend, end - oend);
-        }
-        buff.erase(0, pos + 4);
-	}
-}
-
 void	CloseCgiBuff(Response &response)
 {
 	trackedFiles(response);
@@ -133,24 +69,30 @@ void	CloseCgiBuff(Response &response)
 
 void	writeToBuffer(Response &response, std::string buff)
 {
-	long		size = response.normalSize - response.bodySize;
-	if (size >= BUFFER_SIZE)
-		size = BUFFER_SIZE;
-	if (!response.normalSize)
-		size = buff.size();
+	long	size = buff.size();
+	size_t	pos;
+
+	if (!ft_checkCgiHeaders(buff))
+		response.haveHeaderFormat = false;
 	ssize_t	n = write(response.arryFilesO["cgiOutputFD"], buff.c_str(), size);
+	pos = buff.find("\r\n\r\n");
+	if (pos != std::string::npos && response.haveHeaderFormat)
+	{
+		response.removeHeaders = true;
+		response.indexStReading = response.bodySize + pos + 4;
+	}
 	if (n > 0)
 		response.bodySize += n;
 	if (size < BUFFER_SIZE && !response.normalSize)
-		response.normalSize = response.bodySize;
+		response.normalSize = response.bodySize - response.indexStReading;
 }
 
 void    ft_readCgi_output(Response &response)
 {
-    char						buff[BUFFER_SIZE];
-    ssize_t						n = 0;
-    std::string					str;
-	struct stat					ss;
+    char		buff[BUFFER_SIZE];
+    ssize_t		n = 0;
+    std::string	str;
+	struct stat	ss;
 
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
@@ -159,38 +101,42 @@ void    ft_readCgi_output(Response &response)
 		response.filesToCloseJ["cgiOutputFD"];
 		if (response.arryFilesO["cgiOutputFD"] < 0)
 		{
-			trackedFiles(response);
-			ft_killprogram(response);
 			response.status_code = 500;
+			ft_killprogram(response);
+			response.request["Object"] = response.toJson();
+			response.event.remove();
+			response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
+			response.event.setPollEvent(POLLOUT);
 			throw std::runtime_error("500");
 		}
 	}
-	if ((time(NULL) - response.start >= CGI_TIMEOUT_MS && response.iCanKillit))
+    n = read(response.arryFilesO["first_arryFdIN"], buff, BUFFER_SIZE);
+	if (n < 0)
 	{
-		CloseCgiBuff(response);
 		response.status_code = 500;
+		ft_killprogram(response);
+		closeFile(response, "cgiOutputFD");
+		response.request["Object"] = response.toJson();
 		response.event.remove();
 		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
 		response.event.setPollEvent(POLLOUT);
 		throw std::runtime_error("500");
 	}
-    n = read(response.arryFilesO["first_arryFdIN"], buff, BUFFER_SIZE - 1);
 	if (!n)
 	{
 		stat(str.c_str(), &ss);
 		if (!response.normalSize)
 			response.normalSize = ss.st_size;
 	}
-	response.iCanKillit = 1;
-	buff[n] = '\0';
-	str = buff;
-	ft_removeCgiHeaders(str, response);
+	str.clear();
+	str.append(buff, n);
 	writeToBuffer(response, str);
 	if (response.bodySize == response.normalSize || !n)
 	{
 		response.icanRead = true;
+		closeFile(response, "cgiOutputFD");
+		response.bodySize -= response.indexStReading;
 		response.request["Object"] = response.toJson();
-		CloseCgiBuff(response);
 		response.event.remove();
 		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
 		response.event.setPollEvent(POLLOUT);
@@ -209,21 +155,18 @@ void	ft_write(Response &response, std::string str)
 
 void	throwProgramError(Response &response)
 {
-	trackedFiles(response);
-	ft_killprogram(response);
+	response.bodySize = 0;
 	response.status_code = 500;
+	closeFile(response, "first_arryFdIN");
+	deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
+	ft_killprogram(response);
+	response.request["Object"] = response.toJson();
+	response.event.remove();
+	response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
+	response.event.setPollEvent(POLLOUT);
 	throw std::runtime_error("500");
 }
 
-void	deleteBodyFile(Response &response)
-{
-	if (std::remove(response.request.at("reqBody").toJson().at("nameFile").toString().c_str()))
-	{
-		ft_killprogram(response);
-		response.status_code = 403;
-		throw std::runtime_error("403");
-	}
-}
 
 void writToCGI(Response &response)
 {
@@ -240,6 +183,8 @@ void writToCGI(Response &response)
 		response.normalSize = response.request.at("reqBody").toJson().at("max_size").toULong();
 	}
 	n = read(response.arryFilesO["requestBodyFD"], buff, BUFFER_SIZE);
+	if (n < 0)
+		throwProgramError(response);
 	str.append(buff, n);
 	ft_write(response, str);
 	if (response.bodySize == response.request.at("reqBody").toJson().at("max_size").toULong() || response.icanRead || !n)
@@ -247,8 +192,12 @@ void writToCGI(Response &response)
 		closeFile(response, "requestBodyFD");
 		response.icanRead = true;
 		response.bodySize = 0;
-		deleteBodyFile(response);
+		deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
+		response.request["Object"] = response.toJson();
 		response.event.remove();
+		response.request["fd"] = response.arryFilesO["first_arryFdIN"];
+		response.event.addEvent(PIPEOUT, response.request);
+		response.event.setPollEvent(0);
 		return ;
 	}
 	response.request["Object"] = response.toJson();
@@ -295,7 +244,6 @@ void	ft_free(Response &response)
 
 void    ft_executCgi(Response &response)
 {
-	response.start = time(NULL);
 	initPipe(response);
 	response.pid = fork();
 	if (response.request.find("reqBody") == response.request.end())
@@ -330,14 +278,6 @@ void    ft_executCgi(Response &response)
 	}
 	response.request["Object"] = response.toJson();
 	response.request["index"] = response.event.getIndex();
-	if (response.request.at("request_methodL").toLong() != GET)
-	{
-		response.request["fd"] = response.arryFilesO["second_arryFdOU"];
-		response.event.addEvent(PIPEIN, response.request);
-	}
-	else
-		closeFile(response, "second_arryFdOU");
-	response.request["fd"] = response.arryFilesO["first_arryFdIN"];
-	response.event.addEvent(PIPEOUT, response.request);
-	response.event.setPollEvent(0);
+	response.request["fd"] = response.arryFilesO["second_arryFdOU"];
+	response.event.addEvent(PIPEIN, response.request);
 }

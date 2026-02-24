@@ -74,8 +74,7 @@ Evariable::Evariable(Response &response)
 	mymap[keys[8]] = response.request.at("method").toString();
 	while (i < response.request.at("headers").toJson().getKeys().size())
 	{
-		if (response.request.at("headers").toJson().getKeys()[i] != "headerSize" )
-			mymap[toUpper(response.request.at("headers").toJson().getKeys()[i])] = response.request.at("headers").toJson().at(response.request.at("headers").toJson().getKeys()[i]).toString();
+		mymap[toUpper(response.request.at("headers").toJson().getKeys()[i])] = response.request.at("headers").toJson().at(response.request.at("headers").toJson().getKeys()[i]).toString();
 		i++;
 	}
 	env = new char*[mymap.size() + 1];

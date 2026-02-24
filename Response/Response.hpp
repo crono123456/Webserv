@@ -42,13 +42,14 @@ class Response
 		unsigned long				bytesSent;
 		unsigned long				normalSize;
 		unsigned long				bodySize;
-		time_t						start;
+		unsigned long				indexStReading;
 		char						**env;
 		char						**arv;
 		int							status_code;
 		int							type;
 		int							pid;
-		bool						iCanKillit;
+		bool						haveHeaderFormat;
+		bool						removeHeaders;
 		bool						icanRead;
 		std::map<std::string, json>	&sessions;
 		std::map<std::string, int>	arryFilesO;
