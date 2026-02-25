@@ -484,7 +484,6 @@ void	Response::ft_readStaticFile(std::string FileName)
 {
 	char			buff[BUFFER_SIZE];
 	ssize_t			n;
-	ssize_t			size;
 	
 	if (buffer[0] || !this->bodySize)
 		SendBffer();
@@ -510,17 +509,8 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	n = read(this->arryFilesO[FileName.c_str()], buff, BUFFER_SIZE);
 	this->buffer.append(buff, n);
-	this->bytesSent += n;
-	size = (this->bodySize + indexStReading) - this->bytesSent;
-	if (size < 0)
-	{
-		size *= -1;
-		if (size <= n)
-			this->buffer.erase(n - size, size);
-	}
-	this->bytesSent -= n;
 	SendBffer();
-	if (this->bytesSent != (this->bodySize + indexStReading) || !n)
+	if (this->bytesSent < (this->bodySize + indexStReading))
 	{
 		request["Object"] = toJson();
 		event.requeue();
@@ -793,7 +783,6 @@ void	Response::splitInfo()
 
 int	Response::fillinfo(void)
 {
-	
 	if (ft_readStaticFileForSession("StaticFileFD"))
 		return (1);
 	this->Cookie = generateRandom(10);
@@ -1370,7 +1359,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	{
 		ft_setResponseMembers();
 		fillOtherHeaders();
-		if (status_code)
+		if (status_code && status_code != 200)
 			updateStatusCode(status_code);
 		if (icanRead)
 		{
