@@ -1353,6 +1353,22 @@ void	Response::treatException(const std::exception &e)
 		event.remove();
 }
 
+int	checkStatusCode(int statusCode)
+{
+	std::vector<int>	validStatus;
+
+	if (!statusCode)
+		return (0);
+	validStatus.push_back(200);
+	validStatus.push_back(201);
+	validStatus.push_back(204);
+	validStatus.push_back(301);
+	validStatus.push_back(302);
+	if (std::find(validStatus.begin(), validStatus.end(), statusCode) != validStatus.end())
+		return (0);
+	return (1);
+}
+
 Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), event(event), request(req)
 {
 	(void)blue_print;
@@ -1360,7 +1376,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	{
 		ft_setResponseMembers();
 		fillOtherHeaders();
-		if (status_code && status_code != 200)
+		if (checkStatusCode(status_code))
 			updateStatusCode(status_code);
 		if (icanRead)
 		{
