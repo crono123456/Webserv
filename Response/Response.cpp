@@ -490,7 +490,8 @@ void	Response::ft_readStaticFile(std::string FileName)
 	if (this->bytesSent == this->bodySize + indexStReading)
 	{
 		closeFile(FileName.c_str());
-		deleteStaticFile();
+		if (icanRead)
+			deleteStaticFile();
 		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 		{
 			event.setPollEvent(POLLIN);
@@ -517,12 +518,12 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	else
 	{
+		if (icanRead)
+			deleteStaticFile();
 		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 		{
 			event.setPollEvent(POLLIN);
 			event.nextEvent(READREQUEST, json());
-			if (icanRead)
-				deleteStaticFile();
 		}
 		else
 			event.remove();
