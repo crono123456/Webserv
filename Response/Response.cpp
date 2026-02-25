@@ -1368,7 +1368,6 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	(void)blue_print;
 	try
 	{
-		std::cerr << request << std::endl;
 		ft_setResponseMembers();
 		fillOtherHeaders();
 		if (status_code)
