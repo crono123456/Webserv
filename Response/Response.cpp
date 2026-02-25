@@ -647,7 +647,9 @@ void	Response::ft_parsPath(void)
         str = this->path.substr(0, index);
     }
 	if (index != std::string::npos)
-		searchForAnyQuary(size, index);
+	{
+		searchForAnyQuary(size, str.size());
+	}
 	ft_extensions(str);
 }
 
@@ -1366,6 +1368,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	(void)blue_print;
 	try
 	{
+		std::cerr << request << std::endl;
 		ft_setResponseMembers();
 		fillOtherHeaders();
 		if (status_code)

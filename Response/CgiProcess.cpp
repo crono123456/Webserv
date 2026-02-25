@@ -67,7 +67,6 @@ int	ft_checkCgiHeaders(std::string str)
 void	CloseCgiBuff(Response &response)
 {
 	trackedFiles(response);
-	// std::cerr << "=================1========================" << std::endl;
 	ft_killprogram(response);
 }
 
@@ -106,7 +105,6 @@ void    ReadCgiOutput(Response &response)
 		if (response.arryFilesO["cgiOutputFD"] < 0)
 		{
 			response.status_code = 500;
-			// std::cerr << "=================2========================" << std::endl;
 			ft_killprogram(response);
 			response.request["Object"] = response.toJson();
 			response.event.remove();
@@ -116,11 +114,9 @@ void    ReadCgiOutput(Response &response)
 		}
 	}
     n = read(response.arryFilesO["first_arryFdIN"], buff, BUFFER_SIZE);
-	// std::cerr << "n =================== " << n << std::endl;
 	if (n < 0)
 	{
 		response.status_code = 500;
-		// std::cerr << "=================3========================" << std::endl;
 		ft_killprogram(response);
 		closeFile(response, "cgiOutputFD");
 		response.request["Object"] = response.toJson();
@@ -166,7 +162,6 @@ void	throwProgramError(Response &response)
 	response.status_code = 500;
 	closeFile(response, "first_arryFdIN");
 	deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
-	// std::cerr << "=================4========================" << std::endl;
 	ft_killprogram(response);
 	response.request["Object"] = response.toJson();
 	response.event.remove();
