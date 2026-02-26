@@ -74,8 +74,8 @@ void	EventManager::startServer()
 	// size_t	i = 0;
 	_running = true;
 	// std::cerr << "["; 
+	// for (size_t i = 0; i < 20; i++)
 	while (_running)
-	for (size_t i = 0; i < 20; i++)
 	{
 		// std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
 		swapQueue();

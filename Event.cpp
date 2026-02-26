@@ -149,6 +149,9 @@ void	EventManager::Event::addFd(json &input){
 	mt["expired"] = false;
 	if (!input.empty())
 	mt["data"] = input;
+	mt["files"] = vector<JsonValue>();
+	mt["processes"] = vector<JsonValue>();
+	mt["file_names"] = vector<JsonValue>();
 	index = _manager->addNewFd(pfd, mt, s);
 	event = chooseEvent(_type);
 	_manager->addToFreeQueue(Event(_manager, index, 0, event, chooseIoType(event), json()));
@@ -169,14 +172,14 @@ void	EventManager::Event::acceptClient(json &input){
 	json		data;
 	if (pevent & (POLLERR | POLLHUP))
 		return (remove());
-	if (!(pevent & POLLIN))
+	if (!(pevent & POLLIN) || _manager->isfree() == FULL)
 		return (requeue());
 	//std::cout << "<[START]>\n";
 	len = sizeof(addr);
 	std::memset(&addr, 0, sizeof(addr));
 	fd = accept(getFd(), reinterpret_cast<sockaddr *>(&addr), &len);
 	if (fd == -1)
-		return (remove());
+		return (requeue());
 	data["fd"] = fd;
 	data["parent"] = _index;
 	getIpPort(addr, data);

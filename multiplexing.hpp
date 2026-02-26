@@ -74,6 +74,14 @@ class EventManager
 				int		getRevent();
 				json	toJson() const;
 				string	getEventString() const;
+				int		create(const string& path, int flags, mode_t mode);
+				int		open(const string& path, int flags, mode_t mode);
+				int		pipe(char fd[2]);
+				int		fork();
+				void	pop(int fd);
+				void	close(int fd);
+				void	unlink(const string& path);
+				void	wait(pid_t pid);
 		};
 		EventManager();
 		~EventManager();
@@ -99,7 +107,16 @@ class EventManager
 		void	runEvents();
 		void	swapQueue();
 		json	toJson();
+		void	add_fd(size_t index, int fd);
+		void	add_fname(size_t index, const string &path);
+		void	add_pid(size_t index, pid_t pid);
+		void	pop(size_t index, int fd);
+		void	clean_fd(size_t index, int fd);
+		void	clean_fname(size_t index, const string &path);
+		void	clean_pid(size_t index, pid_t pid);
 	private:
+		size_t				_poll_fds;
+		size_t				_file_fds;
 		vector<pollfd>		_fds;
 		vector<json>		_metadata;
 		vector<size_t>		_free_space;
