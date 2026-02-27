@@ -213,4 +213,5 @@ json	EventManager::toJson(){
 
 void	EventManager::add_fd(size_t index, int fd){
 	vector <JsonValue> &fds = _metadata[index].at("files").toVector();
+	fds.push_back(JsonValue(fd));
 }
