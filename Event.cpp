@@ -150,7 +150,7 @@ void	EventManager::Event::addFd(json &input){
 	if (!input.empty())
 	mt["data"] = input;
 	mt["files"] = vector<JsonValue>();
-	mt["processes"] = vector<JsonValue>();
+	mt["processes"] = -1;
 	mt["file_names"] = vector<JsonValue>();
 	index = _manager->addNewFd(pfd, mt, s);
 	event = chooseEvent(_type);

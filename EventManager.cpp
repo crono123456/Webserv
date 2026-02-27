@@ -210,3 +210,7 @@ json	EventManager::toJson(){
 		arr->push_back(JsonValue(_free_space[i]));
 	return (ar);
 }
+
+void	EventManager::add_fd(size_t index, int fd){
+	vector <JsonValue> &fds = _metadata[index].at("files").toVector();
+}
