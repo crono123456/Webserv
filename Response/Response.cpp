@@ -491,7 +491,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	{
 		closeFile(FileName.c_str());
 		if (icanRead)
-			deleteStaticFile();
+			DeleteStaticFile(this->path);
 		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 		{
 			event.setPollEvent(POLLIN);
@@ -519,7 +519,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	else
 	{
 		if (icanRead)
-			deleteStaticFile();
+			DeleteStaticFile(this->path);
 		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 		{
 			event.setPollEvent(POLLIN);
@@ -1011,9 +1011,9 @@ std::string	Response::getContentType(void)
 	return ("Content-Type: "+ this->contentType + "\r\n");
 }
 
-void	Response::deleteStaticFile(void)
+void	Response::DeleteStaticFile(std::string fileName)
 {
-	if (std::remove(this->path.c_str()))
+	if (std::remove(fileName.c_str()))
 		updateStatusCode(403);
 	if (!this->status_code)
 		this->status_code = 204;
@@ -1051,7 +1051,7 @@ void	Response::ft_Delete(void)
 		{
 			if (!this->blue_print.conf.deleteStatic)
 				updateStatusCode(403);
-			deleteStaticFile();
+			DeleteStaticFile(this->path);
 			SendBffer();
 			if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 			{
@@ -1091,7 +1091,10 @@ void	Response::ft_PostMethod(void)
 			ft_executCgi(*this);
 		}
 		else
+		{
+			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 			updateStatusCode(400);
+		}
 	}
 	else
 	{
@@ -1100,7 +1103,10 @@ void	Response::ft_PostMethod(void)
 		std::string	newpath = this->blue_print.conf.root + this->blue_print.conf.uploadDir;
 		str = this->path.substr(0, pos);
 		if (newpath != this->path)
+		{
+			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 			updateStatusCode(403);
+		}
 		else
 		{
 			srand(time(NULL));
@@ -1141,14 +1147,16 @@ void	Response::checkDiUpload(void)
 {
 	size_t		pos = this->path.rfind('/');
 	std::string	str;
-
 	std::string	newpath = this->blue_print.conf.root + this->blue_print.conf.uploadDir;
 
 	if (pos != std::string::npos)
 	{
 		str = this->path.substr(0, pos);
 		if (newpath != str)
+		{
+			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 			updateStatusCode(403);
+		}
 	}
 }
 
@@ -1172,17 +1180,24 @@ void	Response::ft_PosteStaticFile(void)
 	}
 	checkDiUpload();
 	if (!this->blue_print.conf.postStatic)
+	{
+		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 		updateStatusCode(403);
+	}
 	if (this->arryFilesO["StaticFileFDP"] < 0)
 	{
 		this->arryFilesO["StaticFileFDP"] = open(this->path.c_str(), O_RDWR | O_CREAT, 0644);
 		if (this->arryFilesO["StaticFileFDP"] < 0)
+		{
+			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 			updateStatusCode(500);
+		}
 		this->filesToCloseJ["StaticFileFDP"];
 		this->arryFilesO["requestBodyFD"] = open(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), O_RDONLY);
 		if (this->arryFilesO["requestBodyFD"] < 0)
 		{
 			closeFile("StaticFileFDP");
+			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 			updateStatusCode(500);
 		}
 		this->filesToCloseJ["requestBodyFD"];
@@ -1197,7 +1212,7 @@ void	Response::ft_PosteStaticFile(void)
 		this->status_code = 201;
 		this->location = this->path;
 		this->path = this->request.at("reqBody").toJson().at("nameFile").toString();
-		deleteStaticFile();
+		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 		SendBffer();
 		if (this->request.at("headers").toJson().at("Connection").toString() == "keep-alive")
 		{

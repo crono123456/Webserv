@@ -100,7 +100,7 @@ class Response
 		void		ft_listDer(void);
 		void		ft_geneHtml(void);
 		void		ft_Delete(void);
-		void		deleteStaticFile(void);
+		void		DeleteStaticFile(std::string fileName);
 		void		ft_PostMethod(void);
         void		checkForIndexFiles();
 		void		splitInfo(void);
