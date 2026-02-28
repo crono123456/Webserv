@@ -16,6 +16,7 @@ SRC = \
 	checkPermission.cpp \
 	fillVector.cpp \
 	methodDirective.cpp \
+	largeHeader.cpp \
 	skipWhiteSapces.cpp \
 	Json.cpp \
 	JsonValue.cpp \

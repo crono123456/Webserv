@@ -176,11 +176,12 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 		line = buff.substr(start, end - start);
 		if (line.empty()) //@ Complete Headers
 		{
+			headers.erase("headerSize");
 			buff.erase(0, start + 2);
 			//# Get index of servers when found Host
 			obj["serverIndex"] = getServerIndex(headers, web);
 			if (obj.at("method").toString() == "GET" || obj.at("method").toString() == "DELETE")
-				return (headers.erase("headerSize"), 1);
+				return 1;
 			//^	If Content-Length and Transfer-Encoding not found in headers
 			if (headers.find("Content-Length") == headers.end() && (headers.find("Transfer-Encoding") == headers.end()
 				|| (headers.find("Transfer-Encoding") != headers.end() && headers.at("Transfer-Encoding").toString() != "chunked")))
@@ -193,16 +194,16 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 			if (headers.find("Transfer-Encoding") != headers.end() && headers.at("Transfer-Encoding").toString() == "chunked")
 			{
 				obj["parse"] = 3;
-			headers.erase("headerSize");
 				return parseBody_TransferEnconding(obj, e);
 			}
 			//^	Parse body with Content-Length
+			if (!strIsDigit(headers.at("Content-Length").toString()))
+				return (obj["status"] = 400, 1);
 			obj.at("reqBody").toJson()["max_size"] = std::strtoul(headers.at("Content-Length").toString().c_str(), NULL, 10);
 			//#	Check if Content-Length greater than client_max_body_size
 			if (web.servers[obj.at("serverIndex").toULong()].conf.max_body_size < obj.at("reqBody").toJson()["max_size"].toULong())
 				return (obj["status"] = 400, 1);
 			obj["parse"] = 2;
-			headers.erase("headerSize");
 			return parseBody_ContentLength(obj, e);
 		}
 		if (!getKeyValue(headers, obj, end, line, web))
@@ -271,7 +272,7 @@ void	EventManager::Event::readRequest(json &obj){
 		return requeue();
 	obj.erase("parse");
 	obj.erase("reqMssg");
-	//cout << obj << endl;
+	cout << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }
