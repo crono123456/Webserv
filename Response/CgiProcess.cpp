@@ -106,8 +106,7 @@ void    ReadCgiOutput(Response &response)
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
 		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
-		response.arryFilesO["cgiOutputFD"] = open(str.c_str(), O_RDWR | O_CREAT, 0644);
-		response.filesToCloseJ["cgiOutputFD"];
+		response.arryFilesO["cgiOutputFD"] = response.event.create(str, O_RDWR | O_CREAT, 0644);
 		if (response.arryFilesO["cgiOutputFD"] < 0)
 		{
 			response.status_code = 500;
@@ -118,6 +117,7 @@ void    ReadCgiOutput(Response &response)
 			response.event.setPollEvent(POLLOUT);
 			throw std::runtime_error("500");
 		}
+		response.filesToCloseJ["cgiOutputFD"];
 	}
     n = read(response.arryFilesO["first_arryFdIN"], buff, BUFFER_SIZE);
 	if (n < 0)
@@ -185,10 +185,10 @@ void writToCGI(Response &response)
 
 	if (response.arryFilesO["requestBodyFD"] < 0)
 	{
-		response.arryFilesO["requestBodyFD"] = open(response.request.at("reqBody").toJson().at("nameFile").toString().c_str(), O_RDONLY | O_CREAT, 0644);
-		response.filesToCloseJ["requestBodyFD"];
+		response.arryFilesO["requestBodyFD"] = response.event.create(response.request.at("reqBody").toJson().at("nameFile").toString(), O_RDONLY | O_CREAT, 0644);
 		if (response.arryFilesO["requestBodyFD"] < 0)
 			throwProgramError(response);
+		response.filesToCloseJ["requestBodyFD"];
 		response.normalSize = response.request.at("reqBody").toJson().at("max_size").toULong();
 	}
 	n = read(response.arryFilesO["requestBodyFD"], buff, BUFFER_SIZE);
@@ -205,6 +205,7 @@ void writToCGI(Response &response)
 		response.request["Object"] = response.toJson();
 		response.event.remove();
 		response.request["fd"] = response.arryFilesO["first_arryFdIN"];
+		response.event.pop(response.arryFilesO["first_arryFdIN"]);
 		response.event.addEvent(PIPEOUT, response.request);
 		response.event.setPollEvent(0);
 		return ;
@@ -288,5 +289,6 @@ void    ft_executCgi(Response &response)
 	response.request["Object"] = response.toJson();
 	response.request["index"] = response.event.getIndex();
 	response.request["fd"] = response.arryFilesO["second_arryFdOU"];
+	response.event.pop(response.arryFilesO["second_arryFdOU"]);
 	response.event.addEvent(PIPEIN, response.request);
 }
