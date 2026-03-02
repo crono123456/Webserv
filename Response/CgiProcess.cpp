@@ -8,7 +8,7 @@ void    ft_killprogram(Response &response)
 
 void	removeTrakingFile(Response &response, std::string name)
 {
-	response.arryFilesO.erase(name);
+	response.arryFilesO[name] = -1;
 	response.filesToCloseJ.erase(name);
 }
 
@@ -31,7 +31,7 @@ void	closeFile(Response &response, std::string name)
 	std::vector<std::string>::iterator	it = std::find(filesToClose.begin(), filesToClose.end(), name);
 
 	if (response.arryFilesO[name] >= 0)
-		close(response.arryFilesO[name]);
+		response.event.close(response.arryFilesO[name]);
 	response.arryFilesO[name] = -1;
 	if (it != filesToClose.end())
 		filesToClose.erase(it);
@@ -68,12 +68,6 @@ int	ft_checkCgiHeaders(std::string str)
     if (spos < pos || tpos < pos)
         return (0);
     return (1);
-}
-
-void	CloseCgiBuff(Response &response)
-{
-	trackedFiles(response);
-	ft_killprogram(response);
 }
 
 void	writeToBuffer(Response &response, std::string buff)
@@ -166,7 +160,7 @@ void	throwProgramError(Response &response)
 {
 	response.bodySize = 0;
 	response.status_code = 500;
-	closeFile(response, "first_arryFdIN");
+	closeFile(response, "requestBodyFD");
 	deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
 	ft_killprogram(response);
 	response.request["Object"] = response.toJson();
@@ -196,7 +190,7 @@ void writToCGI(Response &response)
 		throwProgramError(response);
 	str.append(buff, n);
 	ft_write(response, str);
-	if (response.bodySize == response.request.at("reqBody").toJson().at("max_size").toULong() || response.icanRead || !n)
+	if (response.bodySize == response.request.at("reqBody").toJson().at("max_size").toULong() || !n)
 	{
 		closeFile(response, "requestBodyFD");
 		response.icanRead = true;
