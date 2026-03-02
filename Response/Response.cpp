@@ -656,7 +656,7 @@ void	Response::ft_isPathSafe(void)
 void	Response::ft_finde(void)
 {
 	std::string	dest = this->path;
-	size_t		i = 1;
+	size_t		i = 0;
 	long		size = 0;
 	size_t		start = 0;
 	size_t		newsize = 0;

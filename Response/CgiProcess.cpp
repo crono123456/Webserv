@@ -6,6 +6,12 @@ void    ft_killprogram(Response &response)
     waitpid(response.pid, NULL, 0);
 }
 
+void	removeTrakingFile(Response &response, std::string name)
+{
+	response.arryFilesO.erase(name);
+	response.filesToCloseJ.erase(name);
+}
+
 void	deleteBodyFile(Response &response, std::string name)
 {
 	if (std::remove(name.c_str()))
