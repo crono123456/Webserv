@@ -29,7 +29,7 @@ static void	checkBlocks(string configFile, vector<Block>& servers)
 	int				i = 0;
 	int				n = 0;
 
-	while (configFile[i])
+	while (i < configFile.size())
 	{
 		while (isspace(configFile[i]))
 			i++;

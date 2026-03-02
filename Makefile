@@ -7,25 +7,18 @@ SRC = \
 	Webserv.cpp \
 	Config.cpp \
 	Block.cpp \
-	strIsDigit.cpp \
-	strIsSpace.cpp \
-	splitString.cpp \
+	helperFuncs.cpp \
 	parseListen.cpp \
 	checkSimilarity.cpp \
-	convertToBytes.cpp \
-	checkPermission.cpp \
-	fillVector.cpp \
-	methodDirective.cpp \
-	largeHeader.cpp \
-	skipWhiteSapces.cpp \
+	directiveFuncs.cpp \
 	Json.cpp \
 	JsonValue.cpp \
 	Event.cpp \
 	EventManager.cpp \
 	request.cpp	\
-	./Response/Response.cpp		\
-	./Response/Evariable.cpp		\
-	./Response/CgiProcess.cpp		\
+	./Response/Response.cpp	\
+	./Response/Evariable.cpp \
+	./Response/CgiProcess.cpp \
 
 HDR = multiplexing.hpp
 

@@ -29,7 +29,6 @@ int	strToHex(size_t& num, string str)
 
 int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 {
-	(void)e;
 	json&	body = obj.at("reqBody").toJson();
 	string&	buff = obj.at("reqMssg").toString();
 	string&	name = body.at("nameFile").toString();
@@ -42,7 +41,7 @@ int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 
 	if (fd == -1)
 	{
-		fd = open(name.c_str(), O_CREAT|O_TRUNC|O_WRONLY, 0644);
+		fd = e.create(name.c_str(), O_CREAT|O_TRUNC|O_WRONLY, 0644);
 		if (fd == -1)
 			return (obj["status"] = 500, 1);
 	}
@@ -53,15 +52,15 @@ int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 		string	data;
 
 		if (!strToHex(hexNbr, buff.substr(start,  hexEnd)))
-			return (close(fd), obj["status"] = 400, 1);
+			return (e.close(fd), obj["status"] = 400, 1);
 		size += hexNbr;
 		start = hexEnd + 2;
 		data = buff.substr(start, dataEnd - start);
 		if (data.length() < hexNbr || (!hexNbr && data.length()))
-			return (close(fd), obj["status"] = 400, 1);
+			return (e.close(fd), obj["status"] = 400, 1);
 		if (data.empty()) //@ Complete Body
 		{
-			close(fd);
+			e.close(fd);
 			body["max_size"] = size;
 			buff.clear();
 			body.erase("fd");
@@ -79,7 +78,6 @@ int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 
 int	parseBody_ContentLength(json& obj, EventManager::Event& e)
 {
-	(void)e;
 	json&	body = obj.at("reqBody").toJson();
 	string&	buff = obj.at("reqMssg").toString();
 	long&	fd = body.at("fd").toLong();
@@ -89,14 +87,14 @@ int	parseBody_ContentLength(json& obj, EventManager::Event& e)
 
 	if (fd == -1)
 	{
-		fd = open(name.c_str(), O_CREAT|O_TRUNC|O_WRONLY, 0644);
+		fd = e.create(name, O_CREAT|O_TRUNC|O_WRONLY, 0644);
 		if (fd == -1)
 			return (obj["status"] = 500, 1);
 	}
 	if (buff.length() + size >= (size_t)cLength) //@ Complete Body
 	{
 		write(fd, buff.c_str(), cLength - size);
-		close(fd);
+		e.close(fd);
 		body.erase("fd");
 		buff.clear();
 		return 1;
