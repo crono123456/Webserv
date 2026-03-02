@@ -117,5 +117,6 @@ void	convertToBytes(string str, size_t& size);
 void	checkPermission(vector<string>& values, bool& var);
 void	checkMethods(vector<string> &values, char& methods);
 void	fillVector(vector<string>& arr, vector<string>& values, string &nameBlock);
+void	largeHeader(size_t &large_client_header_buffers, vector<string> &values);
 
 #endif
