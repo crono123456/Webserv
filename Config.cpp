@@ -167,7 +167,7 @@ static void	initialArrDirective(json& arr)
 	arr["toDelete_session"] = 0;
 }
 
-void	Config::fillDirective(int start, int end, string& configFile, string nameBlock, vector<Block>& servers)
+void	Config::fillDirective(size_t start, size_t end, string& configFile, string nameBlock, vector<Block>& servers)
 {
 	string	directive;
 	int		f;

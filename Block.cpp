@@ -1,6 +1,6 @@
 #include "blue_prints.hpp"
 
-void	Block::parseBlock(string& configFile, int& start, vector<string>& values, vector<Block>& servers)
+void	Block::parseBlock(string& configFile, size_t& start, vector<string>& values, vector<Block>& servers)
 {
 	size_t	f = configFile.find('{', start);
 	string	nameBlock = configFile.substr(start, f - start);

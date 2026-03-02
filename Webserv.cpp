@@ -26,7 +26,7 @@ static void	checkBlockServer(int i, string configFile)
 static void	checkBlocks(string configFile, vector<Block>& servers)
 {
 	vector<string>	values;
-	int				i = 0;
+	size_t			i = 0;
 	int				n = 0;
 
 	while (i < configFile.size())

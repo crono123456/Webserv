@@ -80,7 +80,7 @@ class Config
 		vector<Block>		locations;
 		static int			shouldReturn;
 		void	parseListen(string str);
-		void	fillDirective(int start, int end, string& configFile, string nameBlock, vector<Block>& servers);
+		void	fillDirective(size_t start, size_t end, string& configFile, string nameBlock, vector<Block>& servers);
 };
 
 class Block
@@ -89,7 +89,7 @@ class Block
 		Block();
 		string	wayPoint;
 		Config	conf;
-		void	parseBlock(string& configFile, int& start, vector<string>& values, vector<Block>& servers);
+		void	parseBlock(string& configFile, size_t& start, vector<string>& values, vector<Block>& servers);
 };
 
 class WebServer
