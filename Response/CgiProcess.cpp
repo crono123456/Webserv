@@ -225,11 +225,11 @@ void	initPipe(Response &response)
 	int first_arryFd[2];
 	int second_arryFd[2];
 
-	if (pipe(first_arryFd) < 0)
+	if (response.event.pipe(first_arryFd) < 0)
 		throw std::runtime_error("500");
 	initFileTracking(response, "first_arryFdIN", first_arryFd[0]);
 	initFileTracking(response, "first_arryFdOU", first_arryFd[1]);
-	if (pipe(second_arryFd) < 0)
+	if (response.event.pipe(second_arryFd) < 0)
 	{
 		trackedFiles(response);
 		throw std::runtime_error("500");
@@ -286,8 +286,6 @@ void    ft_executCgi(Response &response)
 		closeFile(response, "second_arryFdIN");
 		ft_free(response);
 	}
-	removeTrakingFile(response, "second_arryFdOU");
-	removeTrakingFile(response, "first_arryFdIN");
 	response.request["Object"] = response.toJson();
 	response.request["index"] = response.event.getIndex();
 	response.request["fd"] = response.arryFilesO["second_arryFdOU"];
