@@ -270,7 +270,7 @@ void	EventManager::Event::readRequest(json &obj){
 		return requeue();
 	obj.erase("parse");
 	obj.erase("reqMssg");
-	cout << obj << endl;
+	//cout << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }
