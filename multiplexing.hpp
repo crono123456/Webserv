@@ -6,6 +6,9 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 #include <ctime>
+#include <algorithm>
+#include <signal.h>
+#include <wait.h>
 #include "blue_prints.hpp"
 
 
@@ -74,14 +77,14 @@ class EventManager
 				int		getRevent();
 				json	toJson() const;
 				string	getEventString() const;
-				int		create(const string& path, int flags, mode_t mode);
 				int		open(const string& path, int flags, mode_t mode);
-				int		pipe(char fd[2]);
+				int		create(const string& path, int flags, mode_t mode);
+				int		pipe(int fd[2]);
 				int		fork();
 				void	pop(int fd);
 				void	close(int fd);
 				void	unlink(const string& path);
-				void	wait(pid_t pid);
+				void	wait(int *wait_data);
 		};
 		EventManager();
 		~EventManager();
@@ -113,7 +116,7 @@ class EventManager
 		void	pop(size_t index, int fd);
 		void	clean_fd(size_t index, int fd);
 		void	clean_fname(size_t index, const string &path);
-		void	clean_pid(size_t index, pid_t pid);
+		void	clean_pid(size_t index, int *wait_data);
 	private:
 		size_t				_poll_fds;
 		size_t				_file_fds;

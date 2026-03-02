@@ -21,7 +21,7 @@ using	std::exception;
 
 class	json;
 
-#define DATA_BUFFER_SIZE 48
+#define DATA_BUFFER_SIZE 8
 
 enum _type
 {
@@ -48,16 +48,17 @@ class JsonValue
 				~BadCastExeption() throw();
 				const char	*what(void) const throw();
 		};
-		union __safeAlignementStorage__
-		{
-			char	buffer[DATA_BUFFER_SIZE];
-			long long	align;
-		};
+		// union __safeAlignementStorage__
+		// {
+		// 	char	buffer[DATA_BUFFER_SIZE];
+		// 	long long	align;
+		// };
 		
 		enum _type	_t;
-		union __safeAlignementStorage__ _val;
-		void	destroyResources();
-		void	setupData(const char data[DATA_BUFFER_SIZE]);
+		// union __safeAlignementStorage__ _val;
+		long long	_buffer[8];
+		void		destroyResources();
+		void		setupData(const long long data[DATA_BUFFER_SIZE]);
 	public:
 		JsonValue();
 		JsonValue(const JsonValue           &t);
@@ -71,16 +72,17 @@ class JsonValue
 		JsonValue(const json              &val);
 		JsonValue(const vector<JsonValue> &val);
 		~JsonValue();
-		JsonValue			&operator=(const JsonValue           &e);
-		JsonValue			&operator=(const bool              &val);
-		JsonValue			&operator=(const char              *val);
-		JsonValue			&operator=(const int               &val);
-		JsonValue			&operator=(const unsigned int      &val);
-		JsonValue			&operator=(const long              &val);
-		JsonValue			&operator=(const unsigned long     &val);
-		JsonValue			&operator=(const string            &val);
-		JsonValue			&operator=(const json              &val);
-		JsonValue			&operator=(const vector<JsonValue> &val);
+		JsonValue			&operator=(const JsonValue			&e);
+		JsonValue			&operator=(const bool				&val);
+		JsonValue			&operator=(const char				*val);
+		JsonValue			&operator=(const int				&val);
+		JsonValue			&operator=(const unsigned int		&val);
+		JsonValue			&operator=(const long				&val);
+		JsonValue			&operator=(const unsigned long		&val);
+		JsonValue			&operator=(const string				&val);
+		JsonValue			&operator=(const json				&val);
+		JsonValue			&operator=(const vector<JsonValue>	&val);
+		bool				operator==(const JsonValue			&val) const;
 		string				toPrintable() const;
 		bool				&toBool();
 		long				&toLong();

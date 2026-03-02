@@ -103,6 +103,10 @@ JsonValue	&json::operator[](const string &key)
 	return (_data[key]);
 }
 
+bool	json::operator==(const json& j) const{
+	return (_data == j._data);
+}
+
 ostream	&operator<<(ostream &out, const json &j)
 {
 	out << j.toString();

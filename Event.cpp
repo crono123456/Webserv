@@ -118,6 +118,60 @@ void	EventManager::Event::setPollEvent(int event){
 	_manager->setPollEvent(_index, event);
 }
 
+//*!--------------dataManagement--------------!//
+
+int		EventManager::Event::open(const string& path, int flags, mode_t mode){
+	int	fd = ::open(path.c_str(), flags, mode);
+	if (fd == -1)
+		return (fd);
+	_manager->add_fd(_index, fd);
+	return (fd);
+}
+
+int		EventManager::Event::create(const string& path, int flags, mode_t mode){
+	int	fd = open(path, flags, mode);
+	if (fd == -1)
+		return (fd);
+	_manager->add_fname(_index, path);
+	return (fd);
+}
+
+int		EventManager::Event::pipe(int fd[2]){
+	int result = ::pipe(fd);
+	if (result == -1)
+		return (result);
+	_manager->add_fd(_index, fd[0]);
+	_manager->add_fd(_index, fd[1]);
+	return (result);
+}
+
+int		EventManager::Event::fork(){
+	pid_t	pid = ::fork();
+	if (pid == -1)
+		return (pid);
+	if (pid)
+		_manager->add_pid(_index, pid);
+	return (pid);
+}
+
+void	EventManager::Event::pop(int fd){
+	_manager->pop(_index, fd);
+}
+
+void	EventManager::Event::close(int fd){
+	if (fd == -1)
+		return ;
+	_manager->clean_fd(_index, fd);
+}
+
+void	EventManager::Event::unlink(const string& path){
+	_manager->clean_fname(_index, path);
+}
+
+void	EventManager::Event::wait(int *wait_data){
+	_manager->clean_pid(_index, wait_data);
+}
+
 //*!--------------eventsHelpers--------------!//
 
 void	EventManager::Event::removeFd(json &input){

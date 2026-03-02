@@ -17,6 +17,7 @@ class json
 		~json();
 		JsonValue		&operator[](const string &key);
 		json			&operator=(const json &j);
+		bool			operator==(const json &j) const;
 		bool			empty();
 		string			toString() const;
 		iterator		begin();

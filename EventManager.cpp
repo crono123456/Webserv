@@ -212,6 +212,47 @@ json	EventManager::toJson(){
 }
 
 void	EventManager::add_fd(size_t index, int fd){
-	vector <JsonValue> &fds = _metadata[index].at("files").toVector();
+	vector<JsonValue> &fds = _metadata[index].at("files").toVector();
 	fds.push_back(JsonValue(fd));
+}
+
+void	EventManager::add_pid(size_t index, pid_t pid){
+	long	&p = _metadata[index].at("processes").toLong();
+	p = pid;
+}
+
+void	EventManager::add_fname(size_t index, const string& path){
+	vector <JsonValue> &fnames = _metadata[index].at("file_names").toVector();
+	fnames.push_back(JsonValue(path));
+}
+
+void	EventManager::pop(size_t index, int fd){
+	vector<JsonValue> &fds = _metadata[index].at("files").toVector();
+	vector<JsonValue>::iterator  pos = std::find(fds.begin(), fds.end(), JsonValue(fd));
+	fds.erase(pos);
+}
+
+void	EventManager::clean_fd(size_t index, int fd){
+	vector<JsonValue> &fds = _metadata[index].at("files").toVector();
+	vector<JsonValue>::iterator  pos = std::find(fds.begin(), fds.end(), JsonValue(fd));
+	close(pos->toLong());
+	fds.erase(pos);
+}
+
+void	EventManager::clean_pid(size_t index, int *wait_data)
+{
+	long	&pid = _metadata[index].at("processes").toLong();
+	if (pid == -1)
+		return ;
+	kill(pid, SIGKILL);
+	waitpid(pid, wait_data, 0);
+	pid = -1;
+}
+
+void	EventManager::clean_fname(size_t index, const string &path)
+{
+	vector<JsonValue> &fds = _metadata[index].at("file_names").toVector();
+	vector<JsonValue>::iterator  pos = std::find(fds.begin(), fds.end(), JsonValue(path));
+	std::remove(pos->toString().c_str());
+	fds.erase(pos);
 }
