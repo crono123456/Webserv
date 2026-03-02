@@ -286,6 +286,8 @@ void    ft_executCgi(Response &response)
 		closeFile(response, "second_arryFdIN");
 		ft_free(response);
 	}
+	removeTrakingFile(response, "second_arryFdOU");
+	removeTrakingFile(response, "first_arryFdIN");
 	response.request["Object"] = response.toJson();
 	response.request["index"] = response.event.getIndex();
 	response.request["fd"] = response.arryFilesO["second_arryFdOU"];
