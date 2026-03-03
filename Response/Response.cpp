@@ -140,6 +140,8 @@ std::string	Response::ft_checkNewurl(std::string url, std::string newPath)
 {
 	size_t			size;
 
+	if (!url[0])
+		url = "/";
 	size = url.rfind('/');
 	if (size == url.size() - 1)
 	{
@@ -678,6 +680,7 @@ void	Response::ft_finde(void)
 		}
 		i++;
 	}
+	this->path.erase(0, newsize);
 }
 
 int	Response::searchInMap(void)
