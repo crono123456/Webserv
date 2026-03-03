@@ -121,58 +121,90 @@ void	EventManager::Event::setPollEvent(int event){
 //*!--------------dataManagement--------------!//
 
 int		EventManager::Event::open(const string& path, int flags, mode_t mode){
+	size_t	index = _index;
 	int	fd = ::open(path.c_str(), flags, mode);
 	if (fd == -1)
 		return (fd);
-	_manager->add_fd(_index, fd);
+	if (_input.find("index") != _input.end())
+		index = _input.at("index").toULong();
+	_manager->add_fd(index, fd);
 	return (fd);
 }
 
 int		EventManager::Event::create(const string& path, int flags, mode_t mode){
+	size_t	index = _index;
 	int	fd = open(path, flags, mode);
 	if (fd == -1)
 		return (fd);
-	_manager->add_fname(_index, path);
+	if (_input.find("index") != _input.end())
+		index = _input.at("index").toULong();
+	_manager->add_fname(index, path);
 	return (fd);
 }
 
 int		EventManager::Event::pipe(int fd[2]){
+	size_t	index = _index;
 	int result = ::pipe(fd);
 	if (result == -1)
 		return (result);
-	_manager->add_fd(_index, fd[0]);
-	_manager->add_fd(_index, fd[1]);
+	if (_input.find("index") != _input.end())
+		index = _input.at("index").toULong();
+	_manager->add_fd(index, fd[0]);
+	_manager->add_fd(index, fd[1]);
 	return (result);
 }
 
 int		EventManager::Event::fork(){
-	pid_t	pid = ::fork();
+	size_t	index = _index;
+	pid_t	pid;
+	if (_input.find("index") != _input.end())
+		index = _input.at("index").toULong();
+	pid = ::fork();
 	if (pid == -1)
 		return (pid);
 	if (pid)
-		_manager->add_pid(_index, pid);
+		_manager->add_pid(index, pid);
 	return (pid);
 }
 
 void	EventManager::Event::pop(int fd){
-	_manager->pop(_index, fd);
+	size_t	index = _index;
+	if (_input.find("index") != _input.end())
+		index = _input.at("index").toULong();
+	_manager->pop(index, fd);
 }
 
 void	EventManager::Event::close(int fd){
+	size_t	index = _index;
+	if (_input.find("index") != _input.end())
+		index = _input.at("index").toULong();
 	if (fd == -1)
 		return ;
-	_manager->clean_fd(_index, fd);
+	_manager->clean_fd(index, fd);
 }
 
 void	EventManager::Event::unlink(const string& path){
-	_manager->clean_fname(_index, path);
+	size_t	index = _index;
+	if (_input.find("index") != _input.end())
+		index = _input.at("index").toULong();
+	_manager->clean_fname(index, path);
 }
 
 void	EventManager::Event::wait(int *wait_data){
-	_manager->clean_pid(_index, wait_data);
+	size_t	index = _index;
+	if (_input.find("index") != _input.end())
+		index = _input.at("index").toULong();
+	_manager->clean_pid(index, wait_data);
 }
 
 //*!--------------eventsHelpers--------------!//
+
+bool	EventManager::Event::timedout()
+{
+	if (_manager->getRevent(_index))
+		return (false);
+	return (std::time(NULL) - _born > 60);
+}
 
 void	EventManager::Event::removeFd(json &input){
 	(void)input;

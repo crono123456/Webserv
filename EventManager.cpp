@@ -223,12 +223,16 @@ void	EventManager::add_pid(size_t index, pid_t pid){
 
 void	EventManager::add_fname(size_t index, const string& path){
 	vector <JsonValue> &fnames = _metadata[index].at("file_names").toVector();
+	if (std::find(fnames.begin(), fnames.end(), path) != fnames.end())
+		return ;
 	fnames.push_back(JsonValue(path));
 }
 
 void	EventManager::pop(size_t index, int fd){
 	vector<JsonValue> &fds = _metadata[index].at("files").toVector();
 	vector<JsonValue>::iterator  pos = std::find(fds.begin(), fds.end(), JsonValue(fd));
+	// if (pos == fds.end())
+	// 	return ;
 	fds.erase(pos);
 }
 

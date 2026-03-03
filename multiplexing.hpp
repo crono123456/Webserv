@@ -64,6 +64,7 @@ class EventManager
 				void	addEvent(iotype type, json input);
 				void	requeue();
 				void	nextEvent(events type, json input);
+				bool	timedout();
 				void	remove();
 				void	execute();
 				WebServer			&getConfig();
@@ -114,6 +115,7 @@ class EventManager
 		void	add_fname(size_t index, const string &path);
 		void	add_pid(size_t index, pid_t pid);
 		void	pop(size_t index, int fd);
+		
 		void	clean_fd(size_t index, int fd);
 		void	clean_fname(size_t index, const string &path);
 		void	clean_pid(size_t index, int *wait_data);
