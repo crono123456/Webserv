@@ -78,21 +78,24 @@ void	WebServer::parseConfigFile(string& configFile)
 
 	// {
 	// 	size_t	i = 0;
-	// 	size_t	len = servers.back().conf.IP.size();
+	// 	size_t	len = servers.size();
 
-	 	//cout << "\033[33m================ DEBUG ================\033[0m\n";
+	// 	cout << "\033[33m================ DEBUG ================\033[0m\n";
 
 	// 	while (i < len)
 	// 	{
-	// 		// cout << "-----------------------Way Point: " << servers[i].wayPoint << endl;
+	// 		 cout << "-----------------------Way Point: " << servers[i].wayPoint << endl;
+	//		 cout << "method: " << (int)servers[i].conf.methods << endl;
+	//		 cout << "root: " << servers[i].conf.root << endl;
+	//		 cout << "upload: " << servers[i].conf.upload << endl;
 	// 		// size_t	j = 0;
 	// 		// while (j < servers[i].conf.index.size())
 	// 		// {
 	// 		// 	cout << "index: " << servers[i].conf.index[j] << endl;
 	// 		// 	j++;
 	// 		// }
-	 		//cout << "client_header_buffer_size: " << servers.back().conf.client_header_buffer_size << endl;
-	 		//cout << "large_client_header_buffers: " << servers.back().conf.large_client_header_buffers << endl;
+	// 		//cout << "client_header_buffer_size: " << servers.back().conf.client_header_buffer_size << endl;
+	// 		//cout << "large_client_header_buffers: " << servers.back().conf.large_client_header_buffers << endl;
 	// 		i++;
 	// 	}
 	// 	cout << "\033[33m=======================================\033[0m\n";

@@ -40,7 +40,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 		case CGI:
 			if (values.size() !=  2)
 				throw runtime_error("Many values");
-			if (nameBlock == "location")
+			if (nameBlock != "server")
 				conf.cgi.clear();
 			checkSimilarity(values[0], conf.cgi);
 			conf.cgi[values[0]] = values[1];
@@ -58,7 +58,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			nbr = atoi(values[0].c_str());
 			if (values[0].size() > 3 || nbr < 100 || nbr >= 600)
 				throw runtime_error("must be between 100 and 599");
-			if (nameBlock == "location")
+			if (nameBlock != "server")
 				conf.errorPage.clear();
 			checkSimilarity(nbr, conf.errorPage);
 			conf.errorPage[nbr] = values[1];
@@ -207,6 +207,7 @@ void	Config::fillDirective(size_t start, size_t end, string& configFile, string 
 		{
 			Block	hostBlock;
 
+			hostBlock.conf = *this;
 			hostBlock.parseBlock(configFile, start, values, servers);
 			servers.push_back(hostBlock);
 			continue;

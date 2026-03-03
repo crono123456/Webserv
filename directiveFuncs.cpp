@@ -71,7 +71,7 @@ void	fillVector(vector<string>& arr, vector<string>& values, string &nameBlock)
 {
 	size_t i = 0;
 
-	if (nameBlock == "location")
+	if (nameBlock != "server")
 		arr.clear();
 	checkSimilarity(values);
 	while (i < values.size())

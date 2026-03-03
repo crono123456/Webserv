@@ -1,6 +1,6 @@
 #include "multiplexing.hpp"
 
-int	strToHex(size_t& num, string str)
+static int	strToHex(size_t& num, string str)
 {
 	int		i;
 	int		len = str.length();
@@ -8,9 +8,7 @@ int	strToHex(size_t& num, string str)
 	
 	if (len > 16)
 		return 0;
-	i = -1;
-	while (str[++i])
-		str[i] = toupper(str[i]);
+	strToUpper(str);
 	i = -1;
 	while (str[++i])
 	{
@@ -118,9 +116,9 @@ size_t	getServerIndex(json& headers, WebServer& web)
 	size_t	i;
 	string	host;
 
-	if (headers.find("Host") == headers.end())
+	if (headers.find("host") == headers.end())
 		return (web.servers.size() - 1);
-	host = headers.at("Host").toString();
+	host = headers.at("host").toString();
 	i = 0;
 	while (i < web.servers.size())
 	{
@@ -145,18 +143,19 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line, WebServer& 
 		return (obj["status"] = 400, 0);
 	value = line.substr(dPoint + 1, end - dPoint + 1);
 	skipWhiteSpaces(value);
+	headerSize += key.length() + value.length();
+	//^	check limits of header
+	if (!checkLimitHeaders(headerSize, web))
+		return (obj["status"] = 400, 0);
+	strtoLower(key);
 	if (headers.find(key) != headers.end())
 	{
-		if (key == "Content-Length")
+		if (key == "content-length")
 			return (obj["status"] = 400, 0);
 		headers.at(key).toString() += ", " + value;
 	}
 	else
 		headers[key] = value;
-	headerSize += key.length() + value.length();
-	//^	check limits of header
-	if (!checkLimitHeaders(headerSize, web))
-		return (obj["status"] = 400, 0);
 	return 1;
 }
 
@@ -181,23 +180,23 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 			if (obj.at("method").toString() == "GET" || obj.at("method").toString() == "DELETE")
 				return 1;
 			//^	If Content-Length and Transfer-Encoding not found in headers
-			if (headers.find("Content-Length") == headers.end() && (headers.find("Transfer-Encoding") == headers.end()
-				|| (headers.find("Transfer-Encoding") != headers.end() && headers.at("Transfer-Encoding").toString() != "chunked")))
+			if (headers.find("content-length") == headers.end() && (headers.find("transfer-encoding") == headers.end()
+				|| (headers.find("transfer-encoding") != headers.end() && headers.at("transfer-encoding").toString() != "chunked")))
 				return (obj["status"] = 400, 1);
 			obj["reqBody"] = json();
 			obj.at("reqBody").toJson()["size"] = 0UL;
 			obj.at("reqBody").toJson()["nameFile"] = "/tmp/" + obj.at("ipClient").toString() + ".body";
 			obj.at("reqBody").toJson()["fd"] = -1;
 			//^	Parse body with Transfer-Encoding
-			if (headers.find("Transfer-Encoding") != headers.end() && headers.at("Transfer-Encoding").toString() == "chunked")
+			if (headers.find("transfer-encoding") != headers.end() && headers.at("transfer-encoding").toString() == "chunked")
 			{
 				obj["parse"] = 3;
 				return parseBody_TransferEnconding(obj, e);
 			}
 			//^	Parse body with Content-Length
-			if (!strIsDigit(headers.at("Content-Length").toString()))
+			if (!strIsDigit(headers.at("content-length").toString()))
 				return (obj["status"] = 400, 1);
-			obj.at("reqBody").toJson()["max_size"] = std::strtoul(headers.at("Content-Length").toString().c_str(), NULL, 10);
+			obj.at("reqBody").toJson()["max_size"] = std::strtoul(headers.at("content-length").toString().c_str(), NULL, 10);
 			//#	Check if Content-Length greater than client_max_body_size
 			if (web.servers[obj.at("serverIndex").toULong()].conf.max_body_size < obj.at("reqBody").toJson()["max_size"].toULong())
 				return (obj["status"] = 400, 1);

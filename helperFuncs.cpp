@@ -1,5 +1,27 @@
 #include "blue_prints.hpp"
 
+void	strToUpper(string& str)
+{
+	size_t i = 0;
+
+	while (i < str.length())
+	{
+		str[i] = toupper(str[i]);
+		i++;
+	}
+}
+
+void	strtoLower(string& str)
+{
+	size_t i = 0;
+
+	while (i < str.length())
+	{
+		str[i] = towlower(str[i]);
+		i++;
+	}
+}
+
 bool	strIsSpace(string& str)
 {
 	size_t i = 0;
