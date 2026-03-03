@@ -3,7 +3,7 @@
 void    ft_killprogram(Response &response)
 {
     kill(response.pid, SIGKILL);
-    waitpid(response.pid, NULL, 0);
+	response.event.wait(NULL);
 }
 
 void	removeTrakingFile(Response &response, std::string name)
@@ -284,5 +284,6 @@ void    ft_executCgi(Response &response)
 	response.request["index"] = response.event.getIndex();
 	response.request["fd"] = response.arryFilesO["second_arryFdOU"];
 	response.event.pop(response.arryFilesO["second_arryFdOU"]);
+	response.event.setPollEvent(0);
 	response.event.addEvent(PIPEIN, response.request);
 }
