@@ -57,6 +57,7 @@ class Response
 		EventManager::Event			&event;
 		std::string					buffer;
 		std::string					path;
+		std::string					OldPath;
 		std::string					Query_string;
 		std::string					Path_info;
 		std::string					statusText;

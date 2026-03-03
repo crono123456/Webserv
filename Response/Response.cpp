@@ -140,8 +140,6 @@ std::string	Response::ft_checkNewurl(std::string url, std::string newPath)
 {
 	size_t			size;
 
-	if (!url[0])
-		url = "/";
 	size = url.rfind('/');
 	if (size == url.size() - 1)
 	{
@@ -154,7 +152,11 @@ std::string	Response::ft_checkNewurl(std::string url, std::string newPath)
 	if (newPath == "..")
 	{
 		if (size == 0 || size == std::string::npos)
+		{
+			if (OldPath[0])
+				return (OldPath);
             return "/";
+		}
 		url.erase(size, url.size() - size);
 		return (url);
 	}
@@ -680,6 +682,7 @@ void	Response::ft_finde(void)
 		}
 		i++;
 	}
+	OldPath = this->path.substr(0, newsize);
 	this->path.erase(0, newsize);
 }
 
@@ -841,8 +844,7 @@ int	Response::session(void)
 
 int	Response::checkfile(void)
 {
-	std::string							file = this->request.at("path").toString();
-	std::vector<std::string>::iterator	it = std::find(this->blue_print.conf.auth.begin(), this->blue_print.conf.auth.end(), file);
+	std::vector<std::string>::iterator	it = std::find(this->blue_print.conf.auth.begin(), this->blue_print.conf.auth.end(), path);
 
 	if (it == this->blue_print.conf.auth.end())
 		return (0);
@@ -853,6 +855,8 @@ int	Response::checkfile(void)
 			return (1);
 		}
 		this->location = this->blue_print.conf.auth[0];
+		location.erase(0, blue_print.conf.root.size());
+		location.insert(0, OldPath);
 		updateStatusCode(302);
 	}
 	if (*it == this->blue_print.conf.auth[0])
@@ -862,6 +866,8 @@ int	Response::checkfile(void)
 		{
 			this->bodySize = 0;
 			this->location = *it;
+			location.erase(0, blue_print.conf.root.size());
+			location.insert(0, OldPath);
 			updateStatusCode(302);
 		}
 		if (this->request.at("method").toString() == "POST")
@@ -871,6 +877,8 @@ int	Response::checkfile(void)
 			this->bodySize = 0;
 			this->bytesSent = 0;
 			this->location = *it;
+			location.erase(0, blue_print.conf.root.size());
+			location.insert(0, OldPath);
 			updateStatusCode(302);
 		}
 	}
@@ -918,7 +926,7 @@ void	Response::ft_pathType(void)
 	ft_finde();
 	this->path.insert(0, this->blue_print.conf.root);
 	ft_parsPath();
-	this->request["path"] = this->path.substr(this->blue_print.conf.root.size(), this->path.size() - this->blue_print.conf.root.size());
+	// this->request["path"] = this->path.substr(this->blue_print.conf.root.size(), this->path.size() - this->blue_print.conf.root.size());
 	if (stat(this->path.c_str(), &s))
 		return ;
 	if (S_ISDIR(s.st_mode))
@@ -1168,7 +1176,7 @@ void	Response::ft_PosteStaticFile(void)
 	ssize_t		num;
 	char		buff[BUFFER_SIZE];
 
-	if (this->request.at("path").toString() == this->blue_print.conf.toDelete_session)
+	if (path == this->blue_print.conf.toDelete_session)
 	{
 		if (this->Cookie[0])
 		{
@@ -1177,6 +1185,8 @@ void	Response::ft_PosteStaticFile(void)
 				this->Cookie += "; Max-Age=0";
 		}
 		this->location = this->blue_print.conf.auth[0];
+		location.erase(0, blue_print.conf.root.size());
+		location.insert(0, OldPath);
 		this->bodySize = 0;
 		updateStatusCode(302);
 		return ;
