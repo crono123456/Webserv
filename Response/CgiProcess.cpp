@@ -249,7 +249,7 @@ void	ft_free(Response &response)
 void    ft_executCgi(Response &response)
 {
 	initPipe(response);
-	response.pid = fork();
+	response.pid = response.event.fork();
 	if (response.request.find("reqBody") == response.request.end())
 		response.request["reqBody"] = json(std::pair<std::string, JsonValue>("nameFile", JsonValue("/tmp/" + response.event.getData().at("ip").toString() + ".body")));
 	if (response.pid < 0)
