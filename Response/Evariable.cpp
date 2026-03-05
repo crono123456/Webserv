@@ -41,7 +41,7 @@ std::string toUpper(const std::string &s)
 			result[i] = '_';
         i++;
     }
-	if (s == "Content-Length" || s == "Content-Type")
+	if (s == "content-length" || s == "content-type")
 		return (result);
     return("HTTP_" + result);
 }
