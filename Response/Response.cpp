@@ -469,6 +469,7 @@ void	Response::SendBffer(void)
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders(1));
 	newSize = this->buffer.size();
+	std::cerr << buffer << std::endl;
 	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -691,11 +692,11 @@ int	Response::searchInMap(void)
 	size_t						i = 0;
 	std::vector<std::string>	Stimeout;
 	unsigned long				timeout = time(NULL);
+	std::string					str = this->request.at("headers").toJson().at("cookie").toString();
 
-	if (!this->Cookie[0])
+	if (!str[0])
 		return (0);
-	this->Cookie.erase(0, 4);
-	std::map<std::string, json>::iterator	it = this->sessions.find(this->Cookie);
+	std::map<std::string, json>::iterator	it = this->sessions.find(str);
 	if (it != this->sessions.end())
 	{
 		it = this->sessions.begin();
@@ -710,7 +711,7 @@ int	Response::searchInMap(void)
 			sessions.erase(Stimeout[i]);
 			i++;
 		}
-		if (this->sessions.find(this->Cookie) == this->sessions.end())
+		if (this->sessions.find(str) == this->sessions.end())
 			return (0);
 		return (1);
 	}
@@ -773,6 +774,7 @@ void	Response::splitInfo()
 	std::string			key;
 	std::string			str;
 	std::stringstream	ss(buffer);
+	std::string			requestCookie = this->request.at("headers").toJson().at("cookie").toString();
 
 	while (std::getline(ss, str, '&'))
 	{
@@ -783,7 +785,7 @@ void	Response::splitInfo()
 			std::vector<std::string>::iterator it = std::find(this->blue_print.conf.keyWord.begin(), this->blue_print.conf.keyWord.end(), key);
 			if (it == this->blue_print.conf.keyWord.end())
 				return ;
-			sessions[this->Cookie][key] = str.substr(pos + 1, str.size() - (pos + 1));
+			sessions[requestCookie][key] = str.substr(pos + 1, str.size() - (pos + 1));
 		}
 	}
 }
@@ -792,7 +794,9 @@ int	Response::fillinfo(void)
 {
 	if (ft_readStaticFileForSession("StaticFileFD"))
 		return (1);
-	this->Cookie = generateRandom(10);
+	this->Cookie.clear();
+	this->Cookie = "SID=";
+	this->Cookie += generateRandom(10);
 	this->sessions[this->Cookie];
 	size_t						i = 0;
 	std::vector<std::string>	Stimeout;
@@ -1175,14 +1179,15 @@ void	Response::ft_PosteStaticFile(void)
 {
 	ssize_t		num;
 	char		buff[BUFFER_SIZE];
+	std::string	requestCookie = this->request.at("headers").toJson().at("cookie").toString();
 
 	if (path == this->blue_print.conf.toDelete_session)
 	{
-		if (this->Cookie[0])
+		if (requestCookie[0])
 		{
-			this->Cookie.erase(0, 4);
-			if (this->sessions.erase(this->Cookie))
-				this->Cookie += "; Max-Age=0";
+			requestCookie.erase(0, 4);
+			if (this->sessions.erase(requestCookie))
+				requestCookie += "; Max-Age=0";
 		}
 		this->location = this->blue_print.conf.auth[0];
 		location.erase(0, blue_print.conf.root.size());
@@ -1240,6 +1245,22 @@ void	Response::ft_PosteStaticFile(void)
 	event.requeue();
 }
 
+void	Response::removeOtherSid(std::string &header)
+{
+	std::stringstream	ss(this->request.at("headers").toJson().at("cookie").toString());
+	std::string			buff;
+	size_t				pos = 0;
+
+	while (std::getline(ss, buff,  ';'))
+	{
+		pos = buff.find(';');
+		if (pos != std::string::npos)
+			header += "Set-Cookie: " + buff.insert(pos, "; Max-Age=0") + "\r\n";
+		else
+			header += "Set-Cookie: " + buff.insert(buff.size(), "; Max-Age=0") + "\r\n";
+	}
+}
+
 std::string	Response::generateHttpHeaders(int check)
 {
 	std::stringstream	ss;
@@ -1260,10 +1281,13 @@ std::string	Response::generateHttpHeaders(int check)
 	}
 	else if (this->location[0])
 		headers += getContentLength();
-	if (this->Cookie.size() == 14)
-			headers += "Set-Cookie: " + this->Cookie + "\r\n";
+	if (this->Cookie.size() == 14 && !this->request.at("headers").toJson().at("cookie").toString()[0])
+		headers += "Set-Cookie: " + this->Cookie + "\r\n";
 	else if (this->Cookie[0])
-		headers += "Set-Cookie: SID=" + this->Cookie + "\r\n";
+	{
+		removeOtherSid(headers);
+		headers += "Set-Cookie: " + this->Cookie + "\r\n";
+	}
 	headers += "Connection: " + this->request.at("headers").toJson().at("connection").toString() + "\r\n" + "\r\n";
 	return (headers);
 }
@@ -1356,7 +1380,7 @@ void	Response::fillOtherHeaders(void)
 		this->request.at("headers").toJson()["connection"] = "close";
 	if (this->request.at("status").toLong() != 200)
 		updateStatusCode(this->request.at("status").toLong());
-	this->Cookie = this->request.at("headers").toJson().at("cookie").toString();
+	// this->Cookie = this->request.at("headers").toJson().at("cookie").toString();
 	this->path = this->request.at("path").toString();
 }
 

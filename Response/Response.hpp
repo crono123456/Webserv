@@ -114,6 +114,7 @@ class Response
 		void		setOFiles(json &Data);
 		void		getOFiles(json &Data);
 		void		fillOtherHeaders(void);
+		void		removeOtherSid(std::string &header);
 		json		toJson(void);
 		void		treatException(const std::exception &e);
         // std::map<std::string, json>::iterator	split(std::string &str, char delimiter);
