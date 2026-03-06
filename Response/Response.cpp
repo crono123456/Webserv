@@ -286,7 +286,7 @@ void	Response::ft_listDer(void)
 	ft_geneHtml();
 	this->bodySize = this->buffer.size();
 	SendBffer();
-	if (this->request.at("headers").toJson().at("connection").toString() == "keep-alive")
+	if (this->request.at("connected").toBool())
 	{
 		event.setPollEvent(POLLIN);
 		event.nextEvent(READREQUEST, json());
@@ -341,7 +341,7 @@ std::string Response::generateHttpErrorPage(std::string statusCode)
     html += "    <p class=\"code\">Error " + statusCode + ": " + getStatusText() + "</p>\r\n";
     html += "</body>\r\n";
     html += "</html>\r\n";
-	this->request.at("headers").toJson()["connection"] = "close";
+	this->request["connected"] = false;
     return (html);
 }
 
@@ -497,7 +497,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 		closeFile(FileName.c_str());
 		if (icanRead)
 			DeleteStaticFile(this->path);
-		if (this->request.at("headers").toJson().at("connection").toString() == "keep-alive")
+		if (this->request.at("connected").toBool())
 		{
 			event.setPollEvent(POLLIN);
 			event.nextEvent(READREQUEST, json());
@@ -525,7 +525,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	{
 		if (icanRead)
 			DeleteStaticFile(this->path);
-		if (this->request.at("headers").toJson().at("connection").toString() == "keep-alive")
+		if (this->request.at("connected").toBool())
 		{
 			event.setPollEvent(POLLIN);
 			event.nextEvent(READREQUEST, json());
@@ -1042,7 +1042,7 @@ void	Response::ft_Delete(void)
 	{
 		if (checkfile())
 		{
-			if (this->request.at("headers").toJson().at("connection").toString() == "keep-alive")
+			if (this->request.at("connected").toBool())
 			{
 				event.setPollEvent(POLLIN);
 				event.nextEvent(READREQUEST, json());
@@ -1068,7 +1068,7 @@ void	Response::ft_Delete(void)
 				updateStatusCode(403);
 			DeleteStaticFile(this->path);
 			SendBffer();
-			if (this->request.at("headers").toJson().at("connection").toString() == "keep-alive")
+			if (this->request.at("connected").toBool())
 			{
 				event.setPollEvent(POLLIN);
 				event.nextEvent(READREQUEST, json());
@@ -1085,7 +1085,7 @@ void	Response::ft_PostMethod(void)
 	{
 		if (checkfile())
 		{
-			if (this->request.at("headers").toJson().at("connection").toString() == "keep-alive")
+			if (this->request.at("connected").toBool())
 			{
 				event.setPollEvent(POLLIN);
 				event.nextEvent(READREQUEST, json());
@@ -1232,7 +1232,7 @@ void	Response::ft_PosteStaticFile(void)
 		this->path = this->request.at("reqBody").toJson().at("nameFile").toString();
 		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 		SendBffer();
-		if (this->request.at("headers").toJson().at("connection").toString() == "keep-alive")
+		if (this->request.at("connected").toBool())
 		{
 			event.setPollEvent(POLLIN);
 			event.nextEvent(READREQUEST, json());
@@ -1288,7 +1288,11 @@ std::string	Response::generateHttpHeaders(int check)
 		removeOtherSid(headers);
 		headers += "Set-Cookie: " + this->Cookie + "\r\n";
 	}
-	headers += "Connection: " + this->request.at("headers").toJson().at("connection").toString() + "\r\n" + "\r\n";
+	std::cerr << request << std::endl;
+	if (request.at("connected").toBool())
+		headers += "Connection: keep-alive\r\n\r\n";
+	else
+		headers += "Connection: close\r\n\r\n";
 	return (headers);
 }
 
@@ -1376,12 +1380,14 @@ void	Response::fillOtherHeaders(void)
 		this->request["headers"] = json(std::pair<std::string, JsonValue>("connection", JsonValue("close")));
 	if (this->request.at("headers").toJson().find("cookie") == this->request.at("headers").toJson().end())
 		this->request.at("headers").toJson()["cookie"] = "";
-	if (this->request.at("headers").toJson().find("Connection") == this->request.at("headers").toJson().end())
-		this->request.at("headers").toJson()["connection"] = "close";
 	if (this->request.at("status").toLong() != 200)
 		updateStatusCode(this->request.at("status").toLong());
 	// this->Cookie = this->request.at("headers").toJson().at("cookie").toString();
 	this->path = this->request.at("path").toString();
+	// if (this->request.at("connected") ==  "close")
+	// 	request["connected"] = false;
+	// else
+	// 	request["connected"] = true;
 }
 
 void	Response::treatException(const std::exception &e)
@@ -1396,7 +1402,7 @@ void	Response::treatException(const std::exception &e)
 	if (env && this->status_code != 501)
 		ft_free();
 	if ((this->status_code == 302 || this->status_code == 301)
-		&& (this->request.at("headers").toJson().at("connection").toString() == "keep-alive"))
+		&& (this->request.at("connected").toBool()))
 	{
 		event.setPollEvent(POLLIN);
 		event.nextEvent(READREQUEST, json());
