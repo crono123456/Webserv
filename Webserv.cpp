@@ -33,7 +33,7 @@ static void	checkBlocks(string configFile, vector<Block>& servers)
 	{
 		while (isspace(configFile[i]))
 			i++;
-		if (!configFile[i])
+		if (i >= configFile.size())
 			break;
 		if (!n && configFile.substr(i, 6) == "server")
 		{

@@ -1,5 +1,38 @@
 #include "blue_prints.hpp"
 
+void	errorPageDirective(vector<string>& values, map<int, std::string>& errorPage, string& nameBlock)
+{
+	int nbr;
+
+	if (values.size() !=  2)
+		throw runtime_error("Many values");
+	if (!strIsDigit(values[0]))
+		throw runtime_error("Must be digit");
+	nbr = atoi(values[0].c_str());
+	if (values[0].size() > 3 || nbr < 100 || nbr >= 600)
+		throw runtime_error("must be between 100 and 599");
+	if (nameBlock != "server")
+		errorPage.clear();
+	checkSimilarity(nbr, errorPage);
+	errorPage[nbr] = values[1];
+}
+
+void	directiveReturn(vector<string>& values, int& status, string& URL)
+{
+	int	nbr;
+
+	if (values.size() != 2)
+		throw runtime_error("Many values");
+	if (!strIsDigit(values[0]))
+		throw runtime_error("Must be digit");
+	nbr = atoi(values[0].c_str());
+	if (values[0].size() > 3 || nbr < 100 || nbr >= 600)
+		throw runtime_error("must be between 100 and 599");
+	status = nbr;
+	URL = values[1];
+	Config::shouldReturn = 1;
+}
+
 static void	checkLastCharacter(size_t& nbr, size_t& size, char& c)
 {
 	int		B = 1024;
@@ -93,7 +126,7 @@ void	checkPermission(vector<string>& values, bool& var)
 		throw runtime_error("Invalid value : " + values[0]);
 }
 
-void	checkMethods(vector<string> &values, char& methods)
+void	methodsDirective(vector<string> &values, char& methods)
 {
 	size_t	i = 0;
 	char	m = 0;

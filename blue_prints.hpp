@@ -97,7 +97,7 @@ class WebServer
 	public:
 		WebServer();
 		vector<Block>	servers;
-		int				getIndexServer(string name); //*check if name included in serverNames
+		//int				getIndexServer(string name); //*check if name included in serverNames
 		void			parseConfigFile(string& configFile);
 };
 
@@ -118,8 +118,10 @@ void	strtoLower(string& str);
 //#------------Directive Functions------------------------------
 void	convertToBytes(string str, size_t& size);
 void	checkPermission(vector<string>& values, bool& var);
-void	checkMethods(vector<string> &values, char& methods);
+void	methodsDirective(vector<string> &values, char& methods);
 void	fillVector(vector<string>& arr, vector<string>& values, string &nameBlock);
 void	largeHeader(size_t &large_client_header_buffers, vector<string> &values);
+void	directiveReturn(vector<string>& values, int& status, string& URL);
+void	errorPageDirective(vector<string>& values, map<int, std::string>& errorPage, string& nameBlock);
 
 #endif

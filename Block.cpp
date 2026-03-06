@@ -20,7 +20,7 @@ void	Block::parseBlock(string& configFile, size_t& start, vector<string>& values
 			checkSimilarity(conf.locations, this->wayPoint);
 	}
 	start = f + 1;
-	while (configFile[f])
+	while (f < configFile.size())
 	{
 		if (configFile[f] == '{')
 			o++;
