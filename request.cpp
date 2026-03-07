@@ -175,13 +175,13 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 		{
 			headers.erase("headerSize");
 			buff.erase(0, start + 2);
+			//^	If Connection exist
+			if (headers.find("connection") != headers.end() && headers.at("connection").toString() == "keep-alive")
+				obj["connected"] = true;
 			//# Get index of servers when found Host
 			obj["serverIndex"] = getServerIndex(headers, web);
 			if (obj.at("method").toString() == "GET" || obj.at("method").toString() == "DELETE")
 				return 1;
-			//^	If Connection exist
-			if (headers.find("connection") != headers.end() && headers.at("connection").toString() == "keep-alive")
-				obj["connected"] = true;
 			//^	If Content-Length and Transfer-Encoding not found in headers
 			if (headers.find("content-length") == headers.end() && (headers.find("transfer-encoding") == headers.end()
 				|| (headers.find("transfer-encoding") != headers.end() && headers.at("transfer-encoding").toString() != "chunked")))
