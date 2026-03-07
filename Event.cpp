@@ -27,7 +27,7 @@ static iotype	chooseIoType(events type)
 
 //!
 
-EventManager::Event::Event(EventManager *manager, size_t index, int event, events type, iotype fdtype, json input) : _manager(manager), _born(std::time(NULL)), _index(index), _event(event), _type(fdtype), _input(input){
+EventManager::Event::Event(EventManager *manager, size_t index, events type, iotype fdtype, json input) : _manager(manager), _born(std::time(NULL)), _index(index), _event(type), _type(fdtype), _input(input){
 	void	(Event::*callBacks[])(json&) = {&Event::addFd, &Event::acceptClient, &Event::readRequest, &Event::sendResponse, &Event::pipeRead, &Event::pipeWrite, &Event::removeFd};
 	//std::cout << "created Event: " << getEventString() << std::endl;
 	_callBack = callBacks[type];
@@ -48,9 +48,14 @@ EventManager::Event	&EventManager::Event::operator=(const Event &event) {
 	return (*this);
 }
 
-string	EventManager::Event::getEventString() const{
+string	EventManager::Event::getEventTypeString() const{
 	string	types[] = {"PIPEIN", "PIPEOUT", "CLIENT", "SOCKET"};
 	return (types[_type]);
+}
+
+string	EventManager::Event::getEventString() const{
+	string	events[] = {"ADDFD", "ACCEPTCLIENT", "READREQUEST", "SENDRESPONSE", "PIPEWRITE","PIPEREAD","REMOVEFD"};
+	return (events[_event]);
 }
 
 json	EventManager::Event::toJson() const{
@@ -60,7 +65,8 @@ json	EventManager::Event::toJson() const{
 	strftime(buff, 20, "%y/%m/%d %H-%M-%S", time);
 	j["born"] = buff;
 	j["index"] = _index;
-	j["type"] = getEventString();
+	j["event"] = getEventString();
+	j["type"] = getEventTypeString();
 	j["input"] = _input;
 	return (j);
 }
@@ -76,11 +82,11 @@ void	EventManager::Event::execute(){
 
 void	EventManager::Event::remove(){
 	_manager->addSpEvent();
-	_manager->addToFreeQueue(Event(_manager, _index, -1, REMOVEFD, _type, json()));
+	_manager->addToFreeQueue(Event(_manager, _index, REMOVEFD, _type, json()));
 }
 
 void	EventManager::Event::nextEvent(events ev, json input){
-	_manager->addToFreeQueue(Event(_manager, _index, 0, ev, chooseIoType(ev), input));
+	_manager->addToFreeQueue(Event(_manager, _index, ev, chooseIoType(ev), input));
 }
 
 void	EventManager::Event::createLinkEvent(size_t index, json input){
@@ -201,9 +207,16 @@ void	EventManager::Event::wait(int *wait_data){
 
 bool	EventManager::Event::timedout()
 {
-	if (_manager->getRevent(_index))
+	cout << "hi: " << getEventString();
+	if (_event != ADDFD)
+	{
+		cout << " " << _manager->getRevent(_index);
+		// cerr << toJson() << ',' << endl;
+	}
+	cout << endl;
+	if (_event == ADDFD || _event == ACCEPTCLIENT || _event == REMOVEFD || _manager->getRevent(_index))
 		return (false);
-	return (std::time(NULL) - _born > 60);
+	return (std::time(NULL) - _born > MAXTIME);
 }
 
 void	EventManager::Event::removeFd(json &input){
@@ -236,11 +249,12 @@ void	EventManager::Event::addFd(json &input){
 	if (!input.empty())
 	mt["data"] = input;
 	mt["files"] = vector<JsonValue>();
+	mt["dir"] = -1;
 	mt["processes"] = -1;
 	mt["file_names"] = vector<JsonValue>();
 	index = _manager->addNewFd(pfd, mt, s);
 	event = chooseEvent(_type);
-	_manager->addToFreeQueue(Event(_manager, index, 0, event, chooseIoType(event), json()));
+	_manager->addToFreeQueue(Event(_manager, index, event, chooseIoType(event), json()));
 	//std::cout << "<[END]>\n";
 }
 

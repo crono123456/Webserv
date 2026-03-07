@@ -9,10 +9,13 @@
 #include <algorithm>
 #include <signal.h>
 #include <wait.h>
+#include <dirent.h>
 #include "blue_prints.hpp"
 
 
 #define MAXPOLLFD 900
+#define MAXTIME 10
+#define MAXBUFF 8000
 
 enum	events{
 	ADDFD,
@@ -46,11 +49,11 @@ class EventManager
 				EventManager	*_manager;
 				time_t			_born;
 				size_t			_index;
-				int				_event;
+				events			_event;
 				iotype			_type;
 				json			_input;
 				void			(Event::*_callBack)(json&);
-				Event(EventManager *manager, size_t index, int event, events type, iotype fdtype, json input);
+				Event(EventManager *manager, size_t index, events type, iotype fdtype, json input);
 				Event(const Event &event);
 				~Event();
 				Event	&operator=(const Event &event);
@@ -78,12 +81,16 @@ class EventManager
 				int		getRevent();
 				json	toJson() const;
 				string	getEventString() const;
+				string	getEventTypeString() const;
 				int		open(const string& path, int flags, mode_t mode);
 				int		create(const string& path, int flags, mode_t mode);
+				DIR		*getdir();
+				DIR		*opendir(const string &dirname);
 				int		pipe(int fd[2]);
 				int		fork();
 				void	pop(int fd);
 				void	close(int fd);
+				void	closedir();
 				void	unlink(const string& path);
 				void	wait(int *wait_data);
 		};
@@ -111,20 +118,27 @@ class EventManager
 		void	runEvents();
 		void	swapQueue();
 		json	toJson();
+
+		DIR		*getDir(size_t index);
+
+		void	add_dir(size_t index, DIR * dir);
 		void	add_fd(size_t index, int fd);
 		void	add_fname(size_t index, const string &path);
 		void	add_pid(size_t index, pid_t pid);
 		void	pop(size_t index, int fd);
 		
 		void	clean_fd(size_t index, int fd);
+		void	clean_dir(size_t index);
 		void	clean_fname(size_t index, const string &path);
 		void	clean_pid(size_t index, int *wait_data);
+		void	reset_data(size_t index);
 	private:
 		size_t				_poll_fds;
 		size_t				_file_fds;
 		vector<pollfd>		_fds;
 		vector<json>		_metadata;
 		vector<size_t>		_free_space;
+		vector<DIR*>		_opend_dirs;
 		size_t				_special_event;
 		vector<Event>		_queue[2];
 		int					_current_queue;

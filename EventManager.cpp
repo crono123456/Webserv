@@ -19,13 +19,16 @@ EventManager::~EventManager(){
 	for (size_t i = 0; i < _fds.size(); i++)
 	{
 		if (_fds[i].fd >= 0)
+		{
 			close(_fds[i].fd);
+			reset_data(i);
+		}
 	}
 }
 
 void	EventManager::check(){
 	int	p;
-	int timeout = 30000;
+	int timeout = MAXTIME * 1000;
 	// if (_fds.empty())
 	// 	return ;
 	if (_special_event)
@@ -74,8 +77,8 @@ void	EventManager::startServer()
 	// size_t	i = 0;
 	_running = true;
 	// std::cerr << "["; 
-	// for (size_t i = 0; i < 20; i++)
 	while (_running)
+	for (size_t i = 0; i < 2; i++)
 	{
 		// std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
 		swapQueue();
@@ -109,6 +112,12 @@ void	EventManager::runEvents(){
 	{
 		Event	&ev = queue[i];
 		//std::cout << "type: " << ev.getEventString() << std::endl;
+		if (ev.timedout())
+		{
+			cout << "timed out" << endl;
+			ev.remove();
+			continue;
+		}
 		ev.execute();
 	}
 	queue.clear();
@@ -144,18 +153,32 @@ size_t	EventManager::addNewFd(pollfd pfd, json metadata, storage store){
 void	EventManager::createEvent(iotype type, json input){
 	addSpEvent();
 	input["type"] = type;
-	addToFreeQueue(Event(this, -1, 0, ADDFD, type, input));
+	addToFreeQueue(Event(this, -1, ADDFD, type, input));
 }
 
 void	EventManager::createLinkEvent(size_t index, json input){
-	addToFreeQueue(Event(this, index, 0, SENDRESPONSE, CLIENT, input));
+	addToFreeQueue(Event(this, index, SENDRESPONSE, CLIENT, input));
+}
+
+void	EventManager::reset_data(size_t index)
+{
+	vector<JsonValue>	&fds = _metadata[index].at("files").toVector();
+	vector<JsonValue>	&fnames = _metadata[index].at("file_names").toVector();
+
+	for (size_t i = 0; i < fds.size(); i++) close(fds[i].toLong());
+	fds.clear();
+	clean_pid(index, NULL);
+	for (size_t i = 0; i < fnames.size(); i++) std::remove(fnames[i].toString().c_str());
+	fnames.clear();
 }
 
 void	EventManager::removeFd(size_t index){
+	
 	removeSpEvent();
-	//std::cout << "removed: " << _fds[index].fd << std::endl;
 	close(_fds[index].fd);
 	_fds[index].fd = -1;
+	reset_data(index);
+	_metadata[index].clear();
 	_free_space.push_back(index);
 }
 
@@ -216,6 +239,15 @@ void	EventManager::add_fd(size_t index, int fd){
 	fds.push_back(JsonValue(fd));
 }
 
+// DIR	*EventManager::getDir(size_t index)
+// {
+
+// }
+
+// void	EventManager::add_dir(size_t index, DIR *dir){
+
+// }
+
 void	EventManager::add_pid(size_t index, pid_t pid){
 	long	&p = _metadata[index].at("processes").toLong();
 	p = pid;
@@ -242,6 +274,10 @@ void	EventManager::clean_fd(size_t index, int fd){
 	close(pos->toLong());
 	fds.erase(pos);
 }
+
+// void	EventManager::clean_dir(size_t index){
+	
+// }
 
 void	EventManager::clean_pid(size_t index, int *wait_data)
 {
