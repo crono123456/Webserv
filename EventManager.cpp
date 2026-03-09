@@ -77,8 +77,8 @@ void	EventManager::startServer()
 	// size_t	i = 0;
 	_running = true;
 	// std::cerr << "["; 
+	// for (size_t i = 0; i < 2; i++)
 	while (_running)
-	for (size_t i = 0; i < 2; i++)
 	{
 		// std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
 		swapQueue();
@@ -114,7 +114,7 @@ void	EventManager::runEvents(){
 		//std::cout << "type: " << ev.getEventString() << std::endl;
 		if (ev.timedout())
 		{
-			cout << "timed out" << endl;
+			// cout << "timed out" << endl;
 			ev.remove();
 			continue;
 		}
@@ -168,6 +168,7 @@ void	EventManager::reset_data(size_t index)
 	for (size_t i = 0; i < fds.size(); i++) close(fds[i].toLong());
 	fds.clear();
 	clean_pid(index, NULL);
+	clean_dir(index);
 	for (size_t i = 0; i < fnames.size(); i++) std::remove(fnames[i].toString().c_str());
 	fnames.clear();
 }
@@ -178,6 +179,10 @@ void	EventManager::removeFd(size_t index){
 	close(_fds[index].fd);
 	_fds[index].fd = -1;
 	reset_data(index);
+	// if (_metadata[index].find("index") != _metadata[index].end())
+	// {
+
+	// }
 	_metadata[index].clear();
 	_free_space.push_back(index);
 }
@@ -239,14 +244,29 @@ void	EventManager::add_fd(size_t index, int fd){
 	fds.push_back(JsonValue(fd));
 }
 
-// DIR	*EventManager::getDir(size_t index)
-// {
+DIR	*EventManager::getDir(size_t index)
+{
+	long	&dirIndex = _metadata[index].at("dir").toLong();
 
-// }
+	if(dirIndex == -1)
+		return (NULL);
+	return (_opend_dirs[dirIndex]);
+}
 
-// void	EventManager::add_dir(size_t index, DIR *dir){
-
-// }
+void	EventManager::add_dir(size_t index, DIR *dir){
+	long	&dirIndex = _metadata[index].at("dir").toLong();
+	for (size_t i = 0; i < _opend_dirs.size(); i++)
+	{
+		if (!_opend_dirs[i])
+		{
+			dirIndex = i;
+			_opend_dirs[i] = dir;
+			return ;
+		}
+	}
+	dirIndex = _opend_dirs.size();
+	_opend_dirs.push_back(dir);
+}
 
 void	EventManager::add_pid(size_t index, pid_t pid){
 	long	&p = _metadata[index].at("processes").toLong();
@@ -275,9 +295,12 @@ void	EventManager::clean_fd(size_t index, int fd){
 	fds.erase(pos);
 }
 
-// void	EventManager::clean_dir(size_t index){
-	
-// }
+void	EventManager::clean_dir(size_t index){
+	long	&dirIndex = _metadata[index].at("dir").toLong();
+	closedir(_opend_dirs[dirIndex]);
+	_opend_dirs[dirIndex] = NULL;
+	dirIndex = -1;
+}
 
 void	EventManager::clean_pid(size_t index, int *wait_data)
 {

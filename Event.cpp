@@ -148,6 +148,18 @@ int		EventManager::Event::create(const string& path, int flags, mode_t mode){
 	return (fd);
 }
 
+DIR	*EventManager::Event::getdir(){
+	return (_manager->getDir(_index));
+}
+
+DIR	*EventManager::Event::opendir(const string &dirname){
+	DIR	*dir = ::opendir(dirname.c_str());
+	if (!dir)
+		return (NULL);
+	_manager->add_dir(_index, dir);
+	return (dir);
+}
+
 int		EventManager::Event::pipe(int fd[2]){
 	size_t	index = _index;
 	int result = ::pipe(fd);
@@ -203,17 +215,21 @@ void	EventManager::Event::wait(int *wait_data){
 	_manager->clean_pid(index, wait_data);
 }
 
+void	EventManager::Event::closedir(){
+	_manager->clean_dir(_index);
+}
+
 //*!--------------eventsHelpers--------------!//
 
 bool	EventManager::Event::timedout()
 {
-	cout << "hi: " << getEventString();
-	if (_event != ADDFD)
-	{
-		cout << " " << _manager->getRevent(_index);
-		// cerr << toJson() << ',' << endl;
-	}
-	cout << endl;
+	// cout << "hi: " << getEventString();
+	// if (_event != ADDFD)
+	// {
+	// 	cout << " " << _manager->getRevent(_index);
+	// 	// cerr << toJson() << ',' << endl;
+	// }
+	// cout << endl;
 	if (_event == ADDFD || _event == ACCEPTCLIENT || _event == REMOVEFD || _manager->getRevent(_index))
 		return (false);
 	return (std::time(NULL) - _born > MAXTIME);
