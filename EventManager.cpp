@@ -297,6 +297,8 @@ void	EventManager::clean_fd(size_t index, int fd){
 
 void	EventManager::clean_dir(size_t index){
 	long	&dirIndex = _metadata[index].at("dir").toLong();
+	if (dirIndex == -1)
+		return ;
 	closedir(_opend_dirs[dirIndex]);
 	_opend_dirs[dirIndex] = NULL;
 	dirIndex = -1;
