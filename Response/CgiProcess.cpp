@@ -97,6 +97,14 @@ void    ReadCgiOutput(Response &response)
     std::string	str;
 	struct stat	ss;
 
+	if (response.status_code == 500)
+	{
+		response.request["Object"] = response.toJson();
+		response.event.remove();
+		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
+		response.event.setPollEvent(POLLOUT);
+		throw std::runtime_error("500");
+	}
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
 		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
