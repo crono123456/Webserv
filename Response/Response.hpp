@@ -1,33 +1,16 @@
 #ifndef RESPONSE_HPP
 # define RESPONSE_HPP
 
-# include <poll.h>
-# include <ctime>
-# include <sys/wait.h>
-# include <stdlib.h>
-# include <iostream>
-# include <map>
-# include <vector>
-# include <algorithm>
-# include <sstream>
 # include "../multiplexing.hpp"
 # include "../Json.hpp"
-# include <cstring>
-# include <cstdlib>
-# include <climits>
 # include <sys/stat.h>
-# include <fcntl.h>
-# include <unistd.h>
-# include <filesystem>
-# include <fstream>
-# include <dirent.h>
 # include "CgiProcess.hpp"
 # include "Evariable.hpp"
 
 # define	ISDIRE			1
 # define	ISFILE			2
-# define	CGI_TIMEOUT_MS	5000
 # define	BUFFER_SIZE		8000
+# define	NUMBER_LISTING 5
 # define	SESSION_TIMEOUT 30
 
 class cgiprocess;
@@ -45,15 +28,16 @@ class Response
 		unsigned long				indexStReading;
 		char						**env;
 		char						**arv;
+		DIR							*myDirectory;
 		int							status_code;
 		int							type;
 		int							pid;
 		bool						haveHeaderFormat;
 		bool						removeHeaders;
 		bool						icanRead;
+		bool						icanReadListing;
 		std::map<std::string, json>	&sessions;
 		std::map<std::string, int>	arryFilesO;
-		std::vector<std::string>	directory_content;
 		EventManager::Event			&event;
 		std::string					buffer;
 		std::string					path;
@@ -66,11 +50,12 @@ class Response
 		std::string					contentType;
 		std::string					Cookie;
 		std::string					location;
+		std::string					BufferListingDName;
 		Block						blue_print;
 		json						&request;
 		json						filesToCloseJ;
 		json						arryFilesOJ;
-		std::string	generateHttpHeaders(int check);
+		std::string	generateHttpHeaders(void);
 		std::string	getStatusText(void);
 		std::string	getDate(void);
 		std::string	generateHttpErrorPage(std::string statusCode);
@@ -99,7 +84,6 @@ class Response
 		void		ft_free(void);
         void		ft_getContentFile(void);
 		void		ft_listDer(void);
-		void		ft_geneHtml(void);
 		void		ft_Delete(void);
 		void		DeleteStaticFile(std::string fileName);
 		void		ft_PostMethod(void);
@@ -116,6 +100,8 @@ class Response
 		void		fillOtherHeaders(void);
 		void		removeOtherSid(std::string &header);
 		json		toJson(void);
+		void		generateFirstPartFromListingD(void);
+		void		generateSecondPartFromListingD(void);
 		void		treatException(const std::exception &e);
         // std::map<std::string, json>::iterator	split(std::string &str, char delimiter);
 };

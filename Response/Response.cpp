@@ -9,6 +9,19 @@ void	Response::updateStatusCode(int statusCode)
 	throw std::runtime_error(ss.str());
 }
 
+std::string Tohixa(size_t number)
+{
+    std::string	base = "0123456789abcdef";
+    std::string	result;
+
+    while (number > 0)
+    {
+		result = base[number % 16] + result;
+		number /= 16;
+    }
+    return (result + "\r\n");
+}
+
 void	Response::setOFiles(json &Data)
 {
 	std::map<std::string, int>::iterator	it = arryFilesO.begin();
@@ -46,6 +59,8 @@ json	Response::toJson(void)
 	Data["indexStReading"] = indexStReading;
 	Data["haveHeaderFormat"] = haveHeaderFormat;
 	Data["removeHeaders"] = removeHeaders;
+	Data["icanReadListing"] = icanReadListing;
+	Data["BufferListingDName"] = BufferListingDName;
 	setOFiles(Data);
 	return (Data);
 }
@@ -86,6 +101,8 @@ void	Response::toValue(json &Data)
 	indexStReading = Data.at("indexStReading").toULong();
 	haveHeaderFormat = Data.at("haveHeaderFormat").toBool();
 	removeHeaders = Data.at("removeHeaders").toBool();
+	icanReadListing = Data.at("icanReadListing").toBool();
+	BufferListingDName = Data.at("BufferListingDName").toString();
 	getOFiles(Data);
 }
 
@@ -167,10 +184,29 @@ std::string	Response::ft_checkNewurl(std::string url, std::string newPath)
 	return (url + newPath);
 }
 
-void	Response::ft_geneHtml(void)
+void	Response::checkForIndexFiles(void)
 {
-    size_t  i = 0;
+	std::string	path = this->path;
+	size_t		i = 0;
+	struct stat	s;
 
+	while (i < this->blue_print.conf.index.size())
+	{
+		path += this->blue_print.conf.index[i];
+		if (!stat(path.c_str(), &s) && !S_ISDIR(s.st_mode))
+		{
+			this->path = path;
+			this->bodySize = s.st_size;
+			ft_extensions(this->path);
+			return ;
+		}
+		path = this->path;
+		i++;
+	}
+}
+
+void	Response::generateFirstPartFromListingD(void)
+{
 	this->extension = ".html";
 	this->buffer +=
 		"<!DOCTYPE html>\n"
@@ -214,85 +250,91 @@ void	Response::ft_geneHtml(void)
 		"        <tr>\n"
 		"            <th>Name</th>\n"
 		"        </tr>\n";
-		while (i < this->directory_content.size() && i != 50)
-		{
-			this->buffer +=
+}
+
+void	Response::generateSecondPartFromListingD(void)
+{
+	size_t			i = 0;
+	struct dirent	*smydir;
+
+	smydir = readdir(this->myDirectory);
+	while (smydir && i < NUMBER_LISTING)
+	{
+		this->buffer +=
 			"        <tr style=\"border-bottom:1px solid #ddd;\">\n"
 			"            <td style=\"padding:6px 10px;\">\n"
 			"                  <a href=\""
 			+ ft_checkNewurl(this->request.at("path").toString(),
-							this->directory_content[i]) +
+							smydir->d_name) +
 			"\" style=\"text-decoration:none;color:#0066cc;\">"
-			+ this->directory_content[i] +
+			+ smydir->d_name +
 			"</a>\n"
 			"            </td>\n"
 			"        </tr>\n";
-			i++;
-		}
-        this->buffer +=
-		"    </table>\n"
-		"</body>\n"
-		"</html>\n";
-}
-
-void	Response::checkForIndexFiles(void)
-{
-	std::string	path = this->path;
-	size_t		i = 0;
-	struct stat	s;
-
-	while (i < this->blue_print.conf.index.size())
-	{
-		path += this->blue_print.conf.index[i];
-		if (!stat(path.c_str(), &s) && !S_ISDIR(s.st_mode))
-		{
-			this->path = path;
-			this->bodySize = s.st_size;
-			ft_extensions(this->path);
-			return ;
-		}
-		path = this->path;
+		smydir = readdir(this->myDirectory);
 		i++;
 	}
+	if (!smydir)
+	{
+		this->buffer +=
+			"    </table>\n"
+			"</body>\n"
+			"</html>\n";
+		write(this->arryFilesO["StaticFileFD"], this->buffer.c_str(), this->buffer.size());
+		this->buffer.clear();
+		this->icanReadListing = true;
+		return ;
+	}
+	write(this->arryFilesO["StaticFileFD"], this->buffer.c_str(), this->buffer.size());
+	this->buffer.clear();
 }
 
 void	Response::ft_listDer(void)
 {
-	struct dirent	*smydir;
-
-	checkForIndexFiles();
-	if (this->path[this->path.size() - 1] != '/')
+	if (!this->myDirectory && !icanReadListing)
 	{
-		this->type = ISFILE;
-		this->blue_print.conf.cgi.clear();
-		ft_getContentFile();
-		return ;
+		checkForIndexFiles();
+		if (this->path[this->path.size() - 1] != '/')
+		{
+			this->type = ISFILE;
+			this->blue_print.conf.cgi.clear();
+			ft_getContentFile();
+			return ;
+		}
+		request["connected"] = false;
+		this->myDirectory = event.opendir(this->path);
+		if (!this->myDirectory)
+			updateStatusCode(500);
+		this->BufferListingDName = "/tmp/" + this->request.at("ipClient").toString() + ".buff";
+		this->arryFilesO["StaticFileFD"] = open(this->BufferListingDName.c_str(), O_RDWR | O_CREAT, 0644);
+		if (this->arryFilesO["StaticFileFD"] < 0)
+		{
+			event.closedir();
+			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
+			updateStatusCode(500);
+		}
+		this->filesToCloseJ["StaticFileFD"];
+		generateFirstPartFromListingD();
 	}
-	DIR	*mydir = opendir(this->path.c_str());
-	if (!mydir)
-		updateStatusCode(500);
-	smydir = readdir(mydir);
-	if (!smydir)
+	if (!icanReadListing)
 	{
-		closedir(mydir);
-		updateStatusCode(500);
-	}
-	while (smydir)
-    {
-		this->directory_content.push_back(smydir->d_name);
-	    smydir = readdir(mydir);
-	}
-	closedir(mydir);
-	ft_geneHtml();
-	this->bodySize = this->buffer.size();
-	SendBffer();
-	if (this->request.at("connected").toBool())
-	{
-		event.setPollEvent(POLLIN);
-		event.nextEvent(READREQUEST, json());
+		generateSecondPartFromListingD();
+		buffer.clear();
+		request["Object"] = toJson();
+		event.requeue();
 	}
 	else
-		event.remove();
+	{
+		if (this->myDirectory)
+		{
+			event.closedir();
+			trackedFiles();
+			struct stat	s;
+			stat(this->BufferListingDName.c_str(), &s);
+			this->bodySize = s.st_size;
+		}
+		ft_readStaticFile(this->BufferListingDName);
+	}
 }
 
 int	Response::ft_findeErrorPage(void)
@@ -308,7 +350,7 @@ int	Response::ft_findeErrorPage(void)
 		{
 			this->bodySize = s.st_size;
 			ft_extensions(this->path);
-			ft_readStaticFile("StaticFileFD");
+			ft_readStaticFile(this->path);
 			return (1);
 		}
 		return (0);
@@ -356,6 +398,7 @@ void	Response::ft_setResponseMembers(void)
 	this->icanRead = false;
 	this->haveHeaderFormat = true;
 	this->indexStReading = 0;
+	this->myDirectory = event.getdir();
 	this->removeHeaders = false;
 	this->arryFilesO["StaticFileFD"] = -1;
 	this->arryFilesO["requestBodyFD"] = -1;
@@ -367,6 +410,7 @@ void	Response::ft_setResponseMembers(void)
 	this->arryFilesO["second_arryFdOU"] = -1;
 	this->env = NULL;
 	this->arv = NULL;
+	this->icanReadListing = false;
 	if (this->request.find("Object") != this->request.end())
 		toValue(this->request.at("Object").toJson());
 }
@@ -467,9 +511,8 @@ void	Response::SendBffer(void)
 			buffer.clear();
 	}
 	if (!bytesSent)
-		buffer.insert(0, generateHttpHeaders(1));
+		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
-	std::cerr << buffer << std::endl;
 	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -494,9 +537,9 @@ void	Response::ft_readStaticFile(std::string FileName)
 		SendBffer();
 	if (this->bytesSent == this->bodySize + indexStReading)
 	{
-		closeFile(FileName.c_str());
-		if (icanRead)
-			DeleteStaticFile(this->path);
+		closeFile("StaticFileFD");
+		if (icanRead || icanReadListing)
+			DeleteStaticFile(FileName);
 		if (this->request.at("connected").toBool())
 		{
 			event.setPollEvent(POLLIN);
@@ -506,14 +549,14 @@ void	Response::ft_readStaticFile(std::string FileName)
 			event.remove();
 		return ;
 	}
-	if (this->arryFilesO[FileName.c_str()] < 0)
+	if (this->arryFilesO["StaticFileFD"] < 0)
 	{
-		this->arryFilesO[FileName.c_str()] = open(this->path.c_str(), O_RDONLY);
-		this->filesToCloseJ[FileName];
-		if (this->arryFilesO[FileName.c_str()] < 0)
+		this->arryFilesO["StaticFileFD"] = open(FileName.c_str(), O_RDONLY);
+		this->filesToCloseJ["StaticFileFD"];
+		if (this->arryFilesO["StaticFileFD"] < 0)
 			updateStatusCode(500);
 	}
-	n = read(this->arryFilesO[FileName.c_str()], buff, BUFFER_SIZE);
+	n = read(this->arryFilesO["StaticFileFD"], buff, BUFFER_SIZE);
 	this->buffer.append(buff, n);
 	SendBffer();
 	if (this->bytesSent < (this->bodySize + indexStReading))
@@ -523,8 +566,8 @@ void	Response::ft_readStaticFile(std::string FileName)
 	}
 	else
 	{
-		if (icanRead)
-			DeleteStaticFile(this->path);
+		if (icanRead || icanReadListing)
+			DeleteStaticFile(FileName);
 		if (this->request.at("connected").toBool())
 		{
 			event.setPollEvent(POLLIN);
@@ -898,7 +941,7 @@ void	Response::ft_getContentFile(void)
 		{
 			if (!this->blue_print.conf.upload)
 				updateStatusCode(403);
-			ft_readStaticFile("StaticFileFD");
+			ft_readStaticFile(this->path);
 		}
 		else if (this->extension[0] != '\0' && env)
 		{
@@ -1261,7 +1304,7 @@ void	Response::removeOtherSid(std::string &header)
 	}
 }
 
-std::string	Response::generateHttpHeaders(int check)
+std::string	Response::generateHttpHeaders()
 {
 	std::stringstream	ss;
 	std::string			headers;
@@ -1269,18 +1312,18 @@ std::string	Response::generateHttpHeaders(int check)
 	if (!this->status_code)
 		this->status_code = 200;
 	ss << this->status_code;
-	headers = headers + "HTTP/1.0" + " ";
+	headers = headers + "HTTP/1.1" + " ";
 	headers += ss.str() + " " + getStatusText() + "\r\n";
 	if (this->location[0])
 		headers += "Location: " + this->location + "\r\n";
 	headers += "Date: " + getDate() + "\r\n";
-	if (this->bodySize || check)
-	{
-		headers += getContentLength();
-		headers += getContentType();
-	}
-	else if (this->location[0])
-		headers += getContentLength();
+	// if (this->bodySize || check)
+	// {
+	headers += getContentLength();
+	headers += getContentType();
+	// }
+	// else if (this->location[0])
+	// 	headers += getContentLength();
 	if (this->Cookie.size() == 14 && !this->request.at("headers").toJson().at("cookie").toString()[0])
 		headers += "Set-Cookie: " + this->Cookie + "\r\n";
 	else if (this->Cookie[0])
@@ -1288,7 +1331,6 @@ std::string	Response::generateHttpHeaders(int check)
 		removeOtherSid(headers);
 		headers += "Set-Cookie: " + this->Cookie + "\r\n";
 	}
-	std::cerr << request << std::endl;
 	if (request.at("connected").toBool())
 		headers += "Connection: keep-alive\r\n\r\n";
 	else
@@ -1439,7 +1481,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		if (icanRead)
 		{
 			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
-			ft_readStaticFile("StaticFileFD");
+			ft_readStaticFile(this->path);
 			return ;
 		}
 		this->blue_print = event.getHost(request.at("serverIndex").toULong());
