@@ -208,12 +208,15 @@ void	Response::checkForIndexFiles(void)
 void	Response::generateFirstPartFromListingD(void)
 {
 	this->extension = ".html";
-	this->buffer +=
+	this->buffer.append(
 		"<!DOCTYPE html>\n"
 		"<html lang=\"en\">\n"
 		"<head>\n"
 		"    <meta charset=\"UTF-8\">\n"
-		"    <title>Index of " + this->path + "</title>\n"
+		"    <title>Index of ");
+	this->buffer.append(this->path);
+	this->buffer.append(
+		"</title>\n"
 		"    <style>\n"
 		"        body {\n"
 		"            font-family: monospace;\n"
@@ -245,11 +248,14 @@ void	Response::generateFirstPartFromListingD(void)
 		"    </style>\n"
 		"</head>\n"
 		"<body>\n"
-		"    <h1>" + this->path + "</h1>\n"
+		"    <h1>" );
+		this->buffer.append(this->path);
+		this->buffer.append(
+		"</h1>\n"
 		"    <table>\n"
 		"        <tr>\n"
 		"            <th>Name</th>\n"
-		"        </tr>\n";
+		"        </tr>\n");
 }
 
 void	Response::generateSecondPartFromListingD(void)
@@ -258,28 +264,33 @@ void	Response::generateSecondPartFromListingD(void)
 	struct dirent	*smydir;
 
 	smydir = readdir(this->myDirectory);
-	while (smydir && i < NUMBER_LISTING)
+	while (smydir)
 	{
-		this->buffer +=
+		std::cerr << smydir->d_name << std::endl;
+		this->buffer.append(
 			"        <tr style=\"border-bottom:1px solid #ddd;\">\n"
 			"            <td style=\"padding:6px 10px;\">\n"
-			"                  <a href=\""
-			+ ft_checkNewurl(this->request.at("path").toString(),
-							smydir->d_name) +
-			"\" style=\"text-decoration:none;color:#0066cc;\">"
-			+ smydir->d_name +
+			"                  <a href=\"");
+		this->buffer.append(
+			ft_checkNewurl(this->request.at("path").toString(), smydir->d_name));
+		this->buffer.append(
+			"\" style=\"text-decoration:none;color:#0066cc;\">");
+		this->buffer.append(smydir->d_name);
+		this->buffer.append(
 			"</a>\n"
 			"            </td>\n"
-			"        </tr>\n";
-		smydir = readdir(this->myDirectory);
+			"        </tr>\n");
 		i++;
+		if (i == NUMBER_LISTING)
+			break ;
+		smydir = readdir(this->myDirectory);
 	}
 	if (!smydir)
 	{
-		this->buffer +=
+		this->buffer.append(
 			"    </table>\n"
 			"</body>\n"
-			"</html>\n";
+			"</html>\n");
 		write(this->arryFilesO["StaticFileFD"], this->buffer.c_str(), this->buffer.size());
 		this->buffer.clear();
 		this->icanReadListing = true;
@@ -513,6 +524,7 @@ void	Response::SendBffer(void)
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
+	std::cerr << buffer << std::endl; 
 	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
