@@ -71,9 +71,14 @@ json	EventManager::Event::toJson() const{
 	return (j);
 }
 
-void	EventManager::Event::requeue(){
+void	EventManager::Event::postpone(){
 	//std::cout << "requeue: " << getEventString() << "\n";
 	_manager->addToFreeQueue(Event(*this));
+}
+
+void	EventManager::Event::requeue(){
+	//std::cout << "requeue: " << getEventString() << "\n";
+	_manager->addToFreeQueue(Event(_manager, _index, _event, _type, _input));
 }
 
 void	EventManager::Event::execute(){ 

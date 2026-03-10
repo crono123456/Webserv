@@ -65,6 +65,7 @@ class EventManager
 				void	pipeWrite(json &input);
 				void	pipeRead(json &input);
 				void	addEvent(iotype type, json input);
+				void	postpone();
 				void	requeue();
 				void	nextEvent(events type, json input);
 				bool	timedout();

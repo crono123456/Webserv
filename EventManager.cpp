@@ -114,6 +114,7 @@ void	EventManager::runEvents(){
 		//std::cout << "type: " << ev.getEventString() << std::endl;
 		if (ev.timedout())
 		{
+			_metadata[ev._index].at("expired") = true;
 			// cout << "timed out" << endl;
 			ev.remove();
 			continue;
@@ -174,16 +175,20 @@ void	EventManager::reset_data(size_t index)
 }
 
 void	EventManager::removeFd(size_t index){
-	
+	json	&data = _metadata[index].at("data").toJson();
+	bool	&expired = _metadata[index].at("expired").toBool();
 	removeSpEvent();
 	close(_fds[index].fd);
 	_fds[index].fd = -1;
 	reset_data(index);
-	// if (_metadata[index].find("index") != _metadata[index].end())
-	// {
-
-	// }
-	_metadata[index].clear();
+	if (expired && data.find("index") != data.end())
+	{
+		unsigned long	&i = data.at("index").toULong();
+		data.at("Object").toJson().at("status_code") = 500;
+		_fds[i].events = POLLOUT;
+		addToFreeQueue(Event(this, i, SENDRESPONSE, CLIENT, data));
+	}
+	data.clear();
 	_free_space.push_back(index);
 }
 
