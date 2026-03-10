@@ -266,7 +266,6 @@ void	Response::generateSecondPartFromListingD(void)
 	smydir = readdir(this->myDirectory);
 	while (smydir)
 	{
-		std::cerr << smydir->d_name << std::endl;
 		this->buffer.append(
 			"        <tr style=\"border-bottom:1px solid #ddd;\">\n"
 			"            <td style=\"padding:6px 10px;\">\n"
@@ -524,7 +523,7 @@ void	Response::SendBffer(void)
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
-	std::cerr << buffer << std::endl; 
+	// std::cerr << buffer << std::endl;
 	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -950,11 +949,7 @@ void	Response::ft_getContentFile(void)
 	{
 		checkfile();
 		if (!env || this->extension[0] == '\0')
-		{
-			if (!this->blue_print.conf.upload)
-				updateStatusCode(403);
 			ft_readStaticFile(this->path);
-		}
 		else if (this->extension[0] != '\0' && env)
 		{
 			char	*arv[] =
@@ -1484,6 +1479,7 @@ int	checkStatusCode(int statusCode)
 Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), event(event), request(req)
 {
 	(void)blue_print;
+	std::cerr << request << std::endl;
 	try
 	{
 		ft_setResponseMembers();
