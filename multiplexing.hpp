@@ -94,6 +94,7 @@ class EventManager
 				void	closedir();
 				void	unlink(const string& path);
 				void	wait(int *wait_data);
+				void	reset();
 		};
 		EventManager();
 		~EventManager();

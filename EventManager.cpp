@@ -326,3 +326,7 @@ void	EventManager::clean_fname(size_t index, const string &path)
 	std::remove(pos->toString().c_str());
 	fds.erase(pos);
 }
+
+void	EventManager::Event::reset(){
+	_manager->reset_data(_index);
+}
