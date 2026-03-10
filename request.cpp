@@ -255,9 +255,10 @@ void	EventManager::Event::readRequest(json &obj){
 	if (pevent & (POLLERR | POLLHUP))
 		return (remove());
 	if (!(pevent & POLLIN))
-		return (requeue());
+		return (postpone());
 	if(obj.empty())
 	{
+		reset();
 		obj["ipClient"] = getData().at("ip").toString();
 		obj["reqMssg"] = "";
 		obj["connected"] = false;
