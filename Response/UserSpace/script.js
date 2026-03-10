@@ -1,133 +1,244 @@
-let button_start = document.getElementById("start");
-let first_page = document.getElementById("first_page");
-let second_page = document.getElementById("second_page");
-let third_page = document.getElementById("third_page");
+let pages = document.getElementsByClassName("pages");
+let btnStart = document.getElementById("start-game");
+let inpPlayers = document.getElementsByClassName("inp");
+let btnDone = document.getElementById("done");
+let choose = document.createElement("div");
+let selectPlayer = document.createElement("span");
+let symbols = [document.createElement("span"), document.createElement("span")];
 
-button_start.onclick = function () {
-	first_page.style.display = "none";
-	second_page.style.display = "block";
-	third_page.style.display = "none";
+window.onload = () => {
+	pages[0].style.display = "flex";
+	pages[1].style.display = "none";
+	pages[2].style.display = "none";
+};
+
+btnStart.onclick = () => {
+	pages[0].style.display = "none";
+	pages[1].style.display = "flex";
+	pages[2].style.display = "none";
+	inpPlayers[0].focus();
+};
+
+inpPlayers[0].onfocus = () => {
+	choose.remove();
 }
 
-let name_player1 = document.getElementById("name_player1");
-let name_player2 = document.getElementById("name_player2");
-let confirm = document.getElementById("confirm_name");
-let show_choose = document.getElementById("choose");
-let button_x = document.getElementById("button_x");
-let button_o = document.getElementById("button_o");
-let p = document.getElementById("prg");
-let title = document.getElementById("title");
-let select;
-
-
-confirm.onclick = function () {
-	if (!((name_player1.value === "") || (name_player2.value === ""))) {
-		show_choose.style.opacity = "1";
-		p.innerText = `${name_player1.value}, choose :`
-	}
+inpPlayers[1].onfocus = () => {
+	choose.remove();
 }
 
-button_x.onclick = function () {
-	select = button_x.innerText;
-	second_page.style.display = "none";
-	third_page.style.display = "block";
-	third_page.style.display = "flex";
-	title.innerHTML = `${name_player1.value} start`;
+btnDone.onclick = () => {
+	if (isInputValid() === true)
+		createChildren();
+	else
+		createPopup();
+};
+
+function isInputValid() {
+	let p1 = inpPlayers[0].value;
+	let p2 = inpPlayers[1].value;
+
+	if (p1.length > 15 || !p1.length || p2.length > 15 || !p2.length)
+		return false;
+	if (isAlphabetical(p1) === false || isAlphabetical(p2) === false)
+		return false;
+	if (p1 === p2)
+		return false;
+	return true;
 }
 
-button_o.onclick = function () {
-	select = button_o.innerText;
-	second_page.style.display = "none";
-	third_page.style.display = "block";
-	third_page.style.display = "flex";
-	title.innerHTML = `${name_player1.value} start`;
+function isAlphabetical(str) {
+	for (let i = 0; i < str.length; i++) {
+		if ((str[i] < 'a' || str[i] > 'z') && (str[i] < 'A' || str[i] > 'Z'))
+			return false;
+	}
+	return true;
 }
 
-function end(n1, n2, n3) {
-	title.innerHTML = `${squares[n1]} is winner`;
-	document.getElementById('square' + n1).style.color = 'white';
-	document.getElementById('square' + n2).style.color = 'white';
-	document.getElementById('square' + n3).style.color = 'white';
-	document.getElementById('square' + n1).style.backgroundColor = 'black';
-	document.getElementById('square' + n2).style.backgroundColor = 'black';
-	document.getElementById('square' + n3).style.backgroundColor = 'black';
-	restart.style.display = 'block';
-}
+function createPopup() {
+	let div = document.createElement("div");
+	let popup = document.createElement("div");
+	let wrong = document.createElement("h1");
+	let mssg = document.createElement("p");
 
-let squares = [];
-let nbr = 0;
-let restart = document.getElementById('restart');
-
-function winner() {
-	let i = 1;
-	while (i < 10) {
-		squares[i] = document.getElementById('square' + i).innerHTML;
-		i++;
-	}
-
-	if (squares[1] == squares[2] && squares[2] == squares[3] && squares[1] != '') {
-		end(1, 2, 3);
-		nbr = 1;
-	}
-	else if (squares[4] == squares[5] && squares[5] == squares[6] && squares[5] != '') {
-		end(4, 5, 6);
-		nbr = 1;
-	}
-	else if (squares[7] == squares[8] && squares[8] == squares[9] && squares[8] != '') {
-		end(7, 8, 9);
-		nbr = 1;
-	}
-
-	else if (squares[1] == squares[4] && squares[4] == squares[7] && squares[1] != '') {
-		end(1, 4, 7);
-		nbr = 1;
-	}
-	else if (squares[2] == squares[5] && squares[5] == squares[8] && squares[2] != '') {
-		end(2, 5, 8);
-		nbr = 1;
-	}
-	else if (squares[3] == squares[6] && squares[6] == squares[9] && squares[3] != '') {
-		end(3, 6, 9);
-		nbr = 1;
-	}
-
-	else if (squares[1] == squares[5] && squares[5] == squares[9] && squares[5] != '') {
-		end(1, 5, 9);
-		nbr = 1;
-	}
-	else if (squares[3] == squares[5] && squares[5] == squares[7] && squares[5] != '') {
-		end(3, 5, 7);
-		nbr = 1;
+	div.className = "popup";
+	wrong.innerHTML = "X"
+	mssg.innerHTML = "Invalid Input<br>Must Be <strong><i>Alphabetical</i></strong> and Maximum Characters Is 15";
+	div.appendChild(popup);
+	popup.appendChild(wrong);
+	popup.appendChild(mssg);
+	document.body.appendChild(div);
+	div.onclick = () => {
+		div.remove();
 	}
 }
 
-function fill(id) {
-	if (nbr)
-		return ;
-	let element = document.getElementById(id);
-	if (select === 'X' && element.innerHTML == '') {
-		element.innerHTML = 'X';
-		select = 'O';
-		title.innerHTML = `${select}`;
+function createChildren() {
+
+	selectPlayer.innerHTML = `'${inpPlayers[0].value}' Choose:`;
+	selectPlayer.style.color = "#fff";
+	selectPlayer.style.fontSize = "25px";
+	symbols[0].className = `symbol`;
+	symbols[0].innerHTML = `X`;
+	symbols[0].style.color = "#f00";
+	symbols[1].className = `symbol`;
+	symbols[1].innerHTML = `O`;
+	symbols[1].style.color = "#0f0";
+	for (let i = 0; i < symbols.length; i++) {
+		symbols[i].style.cursor = "pointer";
+		symbols[i].style.fontSize = "25px";
+		symbols[i].style.padding = "10px 15px";
+		symbols[i].style.marginLeft = "30px";
+		symbols[i].style.border = `solid ${symbols[i].style.color} 3px`;
+		symbols[i].style.borderRadius = `8px`;
+		symbols[i].style.fontWeight = `600`;
+		symbols[i].style.transition = "0.1s";
 	}
-	else if (select === 'O' && element.innerHTML == '') {
-		element.innerHTML = 'O';
-		select = 'X';
-		title.innerHTML = `${select}`;
-	}
-	winner();
-	if (nbr != 1 && (squares[1] != '' && squares[2] != '' && squares[3] != '' && squares[4] != '' && squares[5] != '' && squares[6] != '' && squares[7] != '' && squares[8] != '' && squares[9] != '')) {
-		title.innerHTML = 'Draw';
-		restart.style.display = 'block';
-	}
-	restart.addEventListener('click', function () {
-		nbr = 0;
-		element.innerHTML = '';
-		title.innerHTML = `${name_player1.value} start`;
-		element.style.backgroundColor = '#00ff00';
-		element.style.color = '#000';
-		restart.style.display = 'none';
-		third_page.style.display = 'none';
-		second_page.style.display = 'block';
-	});
+	choose.className = "choose";
+	choose.appendChild(selectPlayer);
+	choose.appendChild(symbols[0]);
+	choose.appendChild(symbols[1]);
+	pages[1].appendChild(choose);
 }
+
+let title = document.createElement("h1");
+let game = document.createElement("div");
+
+game.className = "game";
+
+for (let i = 0; i < symbols.length; i++) {
+	symbols[i].onclick = () => {
+		let infoPlayers = [];
+		pages[0].style.display = "none";
+		pages[1].style.display = "none";
+		pages[2].style.display = "flex";
+		infoPlayers.push({ name: inpPlayers[0].value, symbol: symbols[i].innerHTML });
+		if (symbols[i].innerHTML === "X")
+			infoPlayers.push({ name: inpPlayers[1].value, symbol: "O" });
+		else
+			infoPlayers.push({ name: inpPlayers[1].value, symbol: "X" });
+		pages[2].appendChild(title);
+		createSquares(infoPlayers);
+	}
+}
+
+function createSquares(infoPlayers) {
+	for (let i = 0; i < 9; i++) {
+		let square = document.createElement("div");
+		square.className = "square";
+		game.append(square);
+	}
+	pages[2].appendChild(game);
+	startGame(infoPlayers);
+}
+
+let	CTRL = false;
+let restart = document.createElement("button");
+restart.innerHTML = "Restart";
+restart.className = "restart";
+
+function startGame(infoPlayers) {
+	let s = 0;
+	title.innerHTML = `Play ${infoPlayers[s].name}`;
+	for (let i = 0; i < 9; i++) {
+		//#	fill Div
+		game.children[i].onclick = () => {
+			if (game.children[i].innerHTML !== "" || CTRL)
+				return ;
+			game.children[i].innerHTML = infoPlayers[s].symbol;
+			checkWinner(s, infoPlayers);
+			if (!CTRL)
+				checkDraw();
+			if (CTRL)
+			{
+				pages[2].appendChild(restart);
+				return ;
+			}
+			s = (s + 1) % 2;
+			title.innerHTML = `Play ${infoPlayers[s].name}`;
+		}
+	}
+}
+
+function checkWinner(s, infoPlayers) {
+	//*	check rows-------------------------
+	if (game.children[0].innerHTML == game.children[1].innerHTML && game.children[1].innerHTML == game.children[2].innerHTML && game.children[2].innerHTML !== "") {
+		title.innerHTML = `Winner is ${infoPlayers[s].name}`;
+		changeColor(0, 1, 2);
+		CTRL = true;
+	}
+	else if (game.children[3].innerHTML == game.children[4].innerHTML && game.children[4].innerHTML == game.children[5].innerHTML && game.children[5].innerHTML !== "") {
+		title.innerHTML = `Winner is ${infoPlayers[s].name}`;
+		changeColor(3, 4, 5);
+		CTRL = true;
+	}
+	else if (game.children[6].innerHTML == game.children[7].innerHTML && game.children[7].innerHTML == game.children[8].innerHTML && game.children[8].innerHTML !== "") {
+		title.innerHTML = `Winner is ${infoPlayers[s].name}`;
+		changeColor(6, 7, 8);
+		CTRL = true;
+	}
+	//*	check columns-------------------------
+	else if (game.children[0].innerHTML == game.children[3].innerHTML && game.children[3].innerHTML == game.children[6].innerHTML && game.children[6].innerHTML !== "") {
+		title.innerHTML = `Winner is ${infoPlayers[s].name}`;
+		changeColor(0, 3, 6);
+		CTRL = true;
+	}
+	else if (game.children[1].innerHTML == game.children[4].innerHTML && game.children[4].innerHTML == game.children[7].innerHTML && game.children[7].innerHTML !== "") {
+		title.innerHTML = `Winner is ${infoPlayers[s].name}`;
+		changeColor(1, 4, 7);
+		CTRL = true;
+	}
+	else if (game.children[2].innerHTML == game.children[5].innerHTML && game.children[5].innerHTML == game.children[8].innerHTML && game.children[8].innerHTML !== "") {
+		title.innerHTML = `Winner is ${infoPlayers[s].name}`;
+		changeColor(2, 5, 8);
+		CTRL = true;
+	}
+	//*	check slanted-------------------------
+	else if (game.children[0].innerHTML == game.children[4].innerHTML && game.children[4].innerHTML == game.children[8].innerHTML && game.children[8].innerHTML !== "") {
+		title.innerHTML = `Winner is ${infoPlayers[s].name}`;
+		changeColor(0, 4, 8);
+		CTRL = true;
+	}
+	else if (game.children[2].innerHTML == game.children[4].innerHTML && game.children[4].innerHTML == game.children[6].innerHTML && game.children[6].innerHTML !== "") {
+		title.innerHTML = `Winner is ${infoPlayers[s].name}`;
+		changeColor(2, 4, 6);
+		CTRL = true;
+	}
+}
+
+
+function checkDraw()
+{
+	for (let i = 0; i < game.children.length; i++) {
+		if (game.children[i].innerHTML === "")
+			return false;
+	}
+	title.innerHTML = `Draw`;
+	CTRL = true;
+	return true;
+}
+
+function changeColor(n1, n2, n3)
+{
+	game.children[n1].style.backgroundColor = "black";
+	game.children[n1].style.color = "white";
+	game.children[n2].style.backgroundColor = "black";
+	game.children[n2].style.color = "white";
+	game.children[n3].style.backgroundColor = "black";
+	game.children[n3].style.color = "white";
+}
+
+restart.onclick = () => {
+	let childrenSize = pages[2].children.length;
+
+	//^	Remove all squares
+	for (let i = 0; i < 9; i++)
+		game.removeChild(game.firstChild);
+	//^	Remove children of pages[2]
+	for (let i = 0; i < childrenSize; i++)
+		pages[2].removeChild(pages[2].firstChild);
+	pages[0].style.display = "none";
+	pages[1].style.display = "flex";
+	pages[2].style.display = "none";
+	CTRL = false;
+};
