@@ -1479,7 +1479,7 @@ int	checkStatusCode(int statusCode)
 Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), event(event), request(req)
 {
 	(void)blue_print;
-	std::cerr << request << std::endl;
+	// std::cerr << request << std::endl;
 	try
 	{
 		ft_setResponseMembers();
