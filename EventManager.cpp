@@ -82,8 +82,8 @@ void	EventManager::startServer()
 	{
 		std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
 		swapQueue();
-		std::cerr << toJson() << "," << std::flush;
 		check();
+		std::cerr << toJson() << "," << std::flush;
 		runEvents();
 		// i++;
 	}
