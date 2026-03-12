@@ -980,7 +980,6 @@ void	Response::ft_pathType(void)
 	ft_finde();
 	this->path.insert(0, this->blue_print.conf.root);
 	ft_parsPath();
-	// this->request["path"] = this->path.substr(this->blue_print.conf.root.size(), this->path.size() - this->blue_print.conf.root.size());
 	if (stat(this->path.c_str(), &s))
 		return ;
 	if (S_ISDIR(s.st_mode))
@@ -1146,6 +1145,11 @@ void	Response::ft_PostMethod(void)
 		}
 		if (this->extension[0] != '\0' && env)
 		{
+			if (!this->blue_print.conf.postStatic)
+			{
+				DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
+				updateStatusCode(403);
+			}
 			char	*arv[] =
 			{
 				(char *)this->blue_print.conf.cgi[this->extension].c_str(),
@@ -1431,12 +1435,7 @@ void	Response::fillOtherHeaders(void)
 		this->request.at("headers").toJson()["cookie"] = "";
 	if (this->request.at("status").toLong() != 200)
 		updateStatusCode(this->request.at("status").toLong());
-	// this->Cookie = this->request.at("headers").toJson().at("cookie").toString();
 	this->path = this->request.at("path").toString();
-	// if (this->request.at("connected") ==  "close")
-	// 	request["connected"] = false;
-	// else
-	// 	request["connected"] = true;
 }
 
 void	Response::treatException(const std::exception &e)
