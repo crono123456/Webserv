@@ -76,18 +76,18 @@ void	EventManager::startServer()
 {
 	// size_t	i = 0;
 	_running = true;
-	// std::cerr << "["; 
-	// for (size_t i = 0; i < 2; i++)
-	while (_running)
+	std::cerr << "["; 
+	// while (_running)
+	for (size_t i = 0; i < 20; i++)
 	{
-		// std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
+		std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
 		swapQueue();
-		// std::cerr << toJson() << "," << std::flush;
+		std::cerr << toJson() << "," << std::flush;
 		check();
 		runEvents();
 		// i++;
 	}
-	// std::cerr << "]" << std::endl;
+	std::cerr << "]" << std::endl;
 }
 
 void	EventManager::stop(){ _running = false; }
