@@ -1141,11 +1141,10 @@ void	Response::ft_PostMethod(void)
 			}
 			else
 				event.remove();
-			return ;
 		}
-		if (this->extension[0] != '\0' && env)
+		else if (this->extension[0] != '\0' && env)
 		{
-			if (!this->blue_print.conf.postStatic)
+			if (!this->blue_print.conf.upload)
 			{
 				DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 				updateStatusCode(403);
@@ -1251,7 +1250,7 @@ void	Response::ft_PosteStaticFile(void)
 		return ;
 	}
 	checkDiUpload();
-	if (!this->blue_print.conf.postStatic)
+	if (!this->blue_print.conf.upload)
 	{
 		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 		updateStatusCode(403);
