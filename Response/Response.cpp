@@ -500,6 +500,8 @@ void    ft_removeCgiHeaders(std::string src, Response &response)
 		oend = end + 2;
 		end = src.find("\r\n", end + 2);
 		str = src.substr(oend, end - oend);
+		if (!str[0])
+			break ;
 	}
 }
 
