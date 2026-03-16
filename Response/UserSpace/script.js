@@ -2,15 +2,9 @@ let pages = document.getElementsByClassName("pages");
 let btnStart = document.getElementById("start-game");
 let inpPlayers = document.getElementsByClassName("inp");
 let btnDone = document.getElementById("done");
-let choose = document.createElement("div");
-let selectPlayer = document.createElement("span");
-let symbols = [document.createElement("span"), document.createElement("span")];
-
-window.onload = () => {
-	pages[0].style.display = "flex";
-	pages[1].style.display = "none";
-	pages[2].style.display = "none";
-};
+let choose = document.querySelector(".choose");
+let selectPlayer = document.querySelector("#select-player");
+let symbols = document.getElementsByClassName("symbol");
 
 btnStart.onclick = () => {
 	pages[0].style.display = "none";
@@ -20,16 +14,19 @@ btnStart.onclick = () => {
 };
 
 inpPlayers[0].onfocus = () => {
-	choose.remove();
+	choose.style.display = "none";
 }
 
 inpPlayers[1].onfocus = () => {
-	choose.remove();
+	choose.style.display = "none";
 }
 
 btnDone.onclick = () => {
 	if (isInputValid() === true)
-		createChildren();
+	{
+		choose.style.display = "flex";
+		selectPlayer.innerHTML = `'${inpPlayers[0].value}' Choose`;
+	}
 	else
 		createPopup();
 };
@@ -38,7 +35,7 @@ function isInputValid() {
 	let p1 = inpPlayers[0].value;
 	let p2 = inpPlayers[1].value;
 
-	if (p1.length > 15 || !p1.length || p2.length > 15 || !p2.length)
+	if (!p1.length || !p2.length)
 		return false;
 	if (isAlphabetical(p1) === false || isAlphabetical(p2) === false)
 		return false;
@@ -71,34 +68,6 @@ function createPopup() {
 	div.onclick = () => {
 		div.remove();
 	}
-}
-
-function createChildren() {
-
-	selectPlayer.innerHTML = `'${inpPlayers[0].value}' Choose:`;
-	selectPlayer.style.color = "#fff";
-	selectPlayer.style.fontSize = "25px";
-	symbols[0].className = `symbol`;
-	symbols[0].innerHTML = `X`;
-	symbols[0].style.color = "#f00";
-	symbols[1].className = `symbol`;
-	symbols[1].innerHTML = `O`;
-	symbols[1].style.color = "#0f0";
-	for (let i = 0; i < symbols.length; i++) {
-		symbols[i].style.cursor = "pointer";
-		symbols[i].style.fontSize = "25px";
-		symbols[i].style.padding = "10px 15px";
-		symbols[i].style.marginLeft = "30px";
-		symbols[i].style.border = `solid ${symbols[i].style.color} 3px`;
-		symbols[i].style.borderRadius = `8px`;
-		symbols[i].style.fontWeight = `600`;
-		symbols[i].style.transition = "0.1s";
-	}
-	choose.className = "choose";
-	choose.appendChild(selectPlayer);
-	choose.appendChild(symbols[0]);
-	choose.appendChild(symbols[1]);
-	pages[1].appendChild(choose);
 }
 
 let title = document.createElement("h1");

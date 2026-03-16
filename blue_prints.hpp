@@ -16,8 +16,6 @@ using std::runtime_error;
 
 #define LOG(x) cout << "<" << x << ">\n"	//!	For Debug
 
-#define NUM_ELEMENT 19
-
 typedef enum __method__{
 	GET = 1,
 	POST = 2,
@@ -37,7 +35,6 @@ typedef enum __directive__{
 	LISTEN,
 	LOGFILE,
 	METHOD,
-	POST_STATIC,
 	RETURN,
 	ROOT,
 	SHOWDIR,
@@ -54,8 +51,6 @@ class Config
 		Config();
 		~Config();
 		json				arr;
-		string				arrDirective[NUM_ELEMENT];
-		int					numOfSim[NUM_ELEMENT];
 		char				methods;
 		string				root;
 		size_t				max_body_size;
@@ -65,7 +60,6 @@ class Config
 		vector<string>		auth;
 		vector<string>		keyWord;
 		bool				deleteStatic;
-		bool				postStatic;
 		bool				showDir;
 		bool				upload;
 		string				uploadDir;
@@ -97,7 +91,6 @@ class WebServer
 	public:
 		WebServer();
 		vector<Block>	servers;
-		//int				getIndexServer(string name); //*check if name included in serverNames
 		void			parseConfigFile(string& configFile);
 };
 

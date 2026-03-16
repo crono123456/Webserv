@@ -8,12 +8,12 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 	{
 		case LISTEN:
 			if (values.size() !=  1)
-				throw runtime_error("Many values");	//@	must change string
+				throw runtime_error("Wrong values number");
 			conf.parseListen(values[0]);
 			break;
 		case ROOT:
 			if (values.size() !=  1)
-				throw runtime_error("Many values"); //@	must change string
+				throw runtime_error("Wrong values number");
 			conf.root = values[0];
 			break;
 		case INDEX:
@@ -21,7 +21,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			break;
 		case METHOD:
 			if (values.size() >  3)
-				throw runtime_error("Many values");
+				throw runtime_error("Wrong values number");
 			methodsDirective(values, conf.methods);
 			break;
 		case SHOWDIR:
@@ -32,12 +32,12 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			break;
 		case UPLOADDIR:
 			if (values.size() !=  1)
-				throw runtime_error("Many values");
+				throw runtime_error("Wrong values number");
 			conf.uploadDir = values[0];
 			break;
 		case CGI:
 			if (values.size() !=  2)
-				throw runtime_error("Many values");
+				throw runtime_error("Wrong values number");
 			if (nameBlock != "server")
 				conf.cgi.clear();
 			checkSimilarity(values[0], conf.cgi);
@@ -45,7 +45,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			break;
 		case CMBODYSIZE:
 			if (values.size() !=  1)
-				throw runtime_error("Many values");
+				throw runtime_error("Wrong values number");
 			convertToBytes(values[0], conf.max_body_size);
 			break;
 		case ERRORPAGE:
@@ -53,16 +53,13 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			break;
 		case LOGFILE:
 			if (values.size() !=  1)
-				throw runtime_error("Many values");
+				throw runtime_error("Wrong values number");
 			conf.logFile = open(values[0].c_str(), O_CREAT|O_WRONLY, 0644);
 			//if (conf.logFile < 0)
 			//	throw runtime_error(values[0] + ": not found");
 			break;
 		case RETURN:
 			directiveReturn(values, conf.status, conf.URL);
-			break;
-		case POST_STATIC:
-			checkPermission(values, conf.postStatic);
 			break;
 		case DELETE_STATIC:
 			checkPermission(values, conf.deleteStatic);
@@ -77,12 +74,12 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			break;
 		case TODELETE_SESSION:
 			if (values.size() != 1)
-				throw runtime_error("Many values");
+				throw runtime_error("Wrong values number");
 			conf.toDelete_session = values[0];
 			break;
 		case CLIENT_HEADER_BUFFER_SIZE:
 			if (values.size() != 1)
-				throw runtime_error("Many values");
+				throw runtime_error("Wrong values number");
 			convertToBytes(values[0], conf.client_header_buffer_size);
 			break;
 		case LARGE_CLIENT_HEADER_BUFFER:
@@ -93,7 +90,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 
 static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 {
-	int				i = 0;
+	size_t			i = 0;
 	vector<string>	keys;
 
 	if (conf.shouldReturn)
@@ -103,7 +100,7 @@ static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 	if (conf.arr.find(name) == conf.arr.end())
 		throw runtime_error("Invalid directive in " + nameBlock + " block");
 	keys = conf.arr.getKeys();
-	while (i < NUM_ELEMENT)
+	while (i < keys.size())
 	{
 		if(keys[i] == name)
 		{
@@ -117,6 +114,7 @@ static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 				num = i;
 			else
 				throw runtime_error(name + ": SPAM");
+			//cout << "Directive Name: " << name << "\t| index is: " << num << endl;
 			return ;
 		}
 		i++;
@@ -139,7 +137,6 @@ static void	initialArrDirective(json& arr)
 	arr["index"] = 0;
 	arr["logfile"] = 0;
 	arr["return"] = 0;
-	arr["post_static_file"] = 0;
 	arr["delete_static_file"] = 0;
 	arr["auth"] = 0;
 	arr["keyword"] = 0;
@@ -206,12 +203,10 @@ void	Config::fillDirective(size_t start, size_t end, string& configFile, string 
 
 Config::Config()
 {
-	//serverName = "default";
 	methods = 1;
 	max_body_size = 1048576;
 	showDir = false;
 	upload = false;
-	postStatic = false;
 	deleteStatic = false;
 	status = 200;
 	logFile = -1;

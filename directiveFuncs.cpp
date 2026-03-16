@@ -5,7 +5,7 @@ void	errorPageDirective(vector<string>& values, map<int, std::string>& errorPage
 	int nbr;
 
 	if (values.size() !=  2)
-		throw runtime_error("Many values");
+		throw runtime_error("Wrong values number");
 	if (!strIsDigit(values[0]))
 		throw runtime_error("Must be digit");
 	nbr = atoi(values[0].c_str());
@@ -22,7 +22,7 @@ void	directiveReturn(vector<string>& values, int& status, string& URL)
 	int	nbr;
 
 	if (values.size() != 2)
-		throw runtime_error("Many values");
+		throw runtime_error("Wrong values number");
 	if (!strIsDigit(values[0]))
 		throw runtime_error("Must be digit");
 	nbr = atoi(values[0].c_str());
@@ -87,7 +87,7 @@ void	largeHeader(size_t &large_client_header_buffers, vector<string> &values)
 	size_t r;
 
 	if (values.size() != 2)
-		throw runtime_error("Many values");
+		throw runtime_error("Wrong values number");
 	if (!strIsDigit(values[0]))
 		throw runtime_error("Must be digit");
 	convertToBytes(values[1], large_client_header_buffers);
@@ -117,7 +117,7 @@ void	fillVector(vector<string>& arr, vector<string>& values, string &nameBlock)
 void	checkPermission(vector<string>& values, bool& var)
 {
 	if (values.size() !=  1)
-		throw runtime_error("Many values");
+		throw runtime_error("Wrong values number");
 	if (values[0] == "off")
 		var = false;
 	else if (values[0] == "on")

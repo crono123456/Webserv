@@ -17,7 +17,7 @@
 	<div class="pages" id="page-1">
 		<h1>XO Game</h1>
 		<button id="start-game">Start Game</button>
-		<form action= "OSSAMA" method="POST">
+		<form action="OSSAMA" method="POST">
 			<input type="submit" value="DELETE">
 		</form>
 	</div>
@@ -25,12 +25,19 @@
 		<h1>Enter Your Names</h1>
 		<div class="user-input">
 			<div class="player-1">
-				<input class="inp" type="text" placeholder="Enter Your Name">
+				<input maxlength="10" class="inp" type="text" placeholder="Enter Your Name">
 			</div>
 			<div class="player-2">
-				<input class="inp" type="text" placeholder="Enter Your Name">
+				<input maxlength="10" class="inp" type="text" placeholder="Enter Your Name">
 			</div>
 			<button id="done">Done</button>
+		</div>
+		<div class="choose">
+			<span id="select-player">'name-of-player' Choose</span>
+			<div>
+				<span class="symbol">X</span>
+				<span class="symbol">O</span>
+			</div>
 		</div>
 	</div>
 	<div class="pages" id="page-3"></div>

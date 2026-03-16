@@ -32,7 +32,8 @@ body {
 	color: #ddd;
 }
 
-#page-1 button, #page-1 input {
+#page-1 button,
+#page-1 input {
 	width: 250px;
 	padding: 30px 0px;
 	border-radius: 10px;
@@ -41,7 +42,8 @@ body {
 	border-bottom: 5px solid #666666;
 }
 
-button, #page-1 input {
+button,
+#page-1 input {
 	transition: 0.2s;
 	border: none;
 	background-color: #eee;
@@ -49,7 +51,8 @@ button, #page-1 input {
 	cursor: pointer;
 }
 
-button:hover, #page-1 input:hover {
+button:hover,
+#page-1 input:hover {
 	background-color: #ddd;
 	scale: 0.95;
 }
@@ -119,9 +122,45 @@ button:hover, #page-1 input:hover {
 	font-weight: 600;
 }
 
+.choose {
+	display: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 20px;
+	color: #eee;
+	font-size: 25px;
+
+}
+
+.choose div {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 40px;
+}
+
+.choose .symbol {
+	cursor: pointer;
+	border-radius: 8px;
+	padding: 10px 15px;
+	border: solid 3px;
+	transition: 0.3s;
+	font-weight: 600;
+}
+
+.choose .symbol:nth-child(1) {
+	color: #f00;
+}
+
+.choose .symbol:nth-child(2) {
+	color: #0f0;
+}
+
 
 .choose .symbol:hover {
 	opacity: 0.6;
+	scale: 0.95;
 }
 
 /** ---------------------Popup Style--------------------------- **/
@@ -208,15 +247,17 @@ button:hover, #page-1 input:hover {
 	display: none;
 }
 
-@media (max-width:500px) {
+@media (max-width:700px) {
 
-	#page-1 button, #page-1 input {
+	#page-1 button,
+	#page-1 input {
 		width: 200px;
 		padding: 20px 0px;
 		font-size: x-large;
 	}
+
 	.pages h1 {
-		font-size: 35px;
+		font-size: 28px;
 	}
 
 	.user-input {
@@ -231,5 +272,9 @@ button:hover, #page-1 input:hover {
 	.game .square {
 		width: 98px;
 		height: 98px;
+	}
+
+	.choose span {
+		font-size: 17px;
 	}
 }
