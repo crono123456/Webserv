@@ -1366,7 +1366,7 @@ void	EventManager::Event::sendResponse(json &input){
 	int			pevent = getRevent();
 
 	if (pevent & (POLLERR | POLLHUP))
-		return (remove());
+		return (mark(), remove());
 	if (!(pevent & POLLOUT))
 		return (postpone());
 	input["clientFd"] = getFd();
@@ -1389,7 +1389,7 @@ void	EventManager::Event::pipeWrite(json &input)
 	int	pevent = getRevent();
 
 	if (pevent & (POLLERR | POLLHUP))
-		return (remove());
+		return (mark(), remove());
 	if (!(pevent & POLLOUT))
 		return (postpone());
 	if (input.empty())
@@ -1410,7 +1410,7 @@ void	EventManager::Event::pipeRead(json &input)
 	int	pevent = getRevent();
 
 	if (pevent & (POLLERR))
-		return (remove());
+		return (mark(), remove());
 	if (!(pevent & (POLLIN | POLLHUP)))
 		return (postpone());
 	if (input.empty())
