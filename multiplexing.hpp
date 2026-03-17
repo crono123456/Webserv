@@ -70,6 +70,7 @@ class EventManager
 				void	nextEvent(events type, json input);
 				bool	timedout();
 				void	remove();
+				void	mark();
 				void	execute();
 				WebServer			&getConfig();
 				Block				&getHost(size_t index);
@@ -116,6 +117,7 @@ class EventManager
 		void	createEvent(iotype type, json input);
 		size_t	addNewFd(pollfd pfd, json metadata, storage store);
 		void	removeFd(size_t index);
+		void	mark(size_t	idnex);
 		void	addToFreeQueue(const Event &ev);
 		void	runEvents();
 		void	swapQueue();

@@ -76,18 +76,18 @@ void	EventManager::startServer()
 {
 	// size_t	i = 0;
 	_running = true;
-	std::cerr << "["; 
-	// while (_running)
-	for (size_t i = 0; i < 20; i++)
+	// std::cerr << "["; 
+	// for (size_t i = 0; i < 20; i++)
+	while (_running)
 	{
-		std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
+		// std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
 		swapQueue();
 		check();
-		std::cerr << toJson() << "," << std::flush;
+		// std::cerr << toJson() << "," << std::flush;
 		runEvents();
 		// i++;
 	}
-	std::cerr << "]" << std::endl;
+	// std::cerr << "]" << std::endl;
 }
 
 void	EventManager::stop(){ _running = false; }
@@ -114,8 +114,9 @@ void	EventManager::runEvents(){
 		//std::cout << "type: " << ev.getEventString() << std::endl;
 		if (ev.timedout())
 		{
-			_metadata[ev._index].at("expired") = true;
+			
 			// cout << "timed out" << endl;
+			ev.mark();
 			ev.remove();
 			continue;
 		}
@@ -172,6 +173,10 @@ void	EventManager::reset_data(size_t index)
 	clean_dir(index);
 	for (size_t i = 0; i < fnames.size(); i++) std::remove(fnames[i].toString().c_str());
 	fnames.clear();
+}
+
+void	EventManager::mark(size_t index){
+	_metadata[index].at("expired").toBool() = true;
 }
 
 void	EventManager::removeFd(size_t index){
@@ -325,8 +330,4 @@ void	EventManager::clean_fname(size_t index, const string &path)
 	vector<JsonValue>::iterator  pos = std::find(fds.begin(), fds.end(), JsonValue(path));
 	std::remove(pos->toString().c_str());
 	fds.erase(pos);
-}
-
-void	EventManager::Event::reset(){
-	_manager->reset_data(_index);
 }

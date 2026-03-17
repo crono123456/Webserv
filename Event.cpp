@@ -224,6 +224,10 @@ void	EventManager::Event::closedir(){
 	_manager->clean_dir(_index);
 }
 
+void	EventManager::Event::reset(){
+	_manager->reset_data(_index);
+}
+
 //*!--------------eventsHelpers--------------!//
 
 bool	EventManager::Event::timedout()
@@ -238,6 +242,10 @@ bool	EventManager::Event::timedout()
 	if (_event == ADDFD || _event == ACCEPTCLIENT || _event == REMOVEFD || _manager->getRevent(_index))
 		return (false);
 	return (std::time(NULL) - _born > MAXTIME);
+}
+
+void	EventManager::Event::mark(){
+	_manager->mark(_index);
 }
 
 void	EventManager::Event::removeFd(json &input){
