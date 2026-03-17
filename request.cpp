@@ -253,7 +253,7 @@ void	EventManager::Event::readRequest(json &obj){
 	int		(*arrFunc[])(json&, Event&) = {&parseRequestLine, &parseHeaders, &parseBody_ContentLength, &parseBody_TransferEnconding};
 
 	if (pevent & (POLLERR | POLLHUP))
-		return (remove());
+		return (mark(), remove());
 	if (!(pevent & POLLIN))
 		return (postpone());
 	if(obj.empty())
