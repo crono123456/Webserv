@@ -84,6 +84,14 @@ void	writeToBuffer(Response &response, std::string buff)
 		response.removeHeaders = true;
 		response.indexStReading = response.bodySize + pos + 4;
 	}
+	else if (pos != std::string::npos && !response.haveHeaderFormat)
+	{
+		response.request["Object"] = response.toJson();
+		response.event.remove();
+		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
+		response.event.setPollEvent(POLLOUT);
+		throw std::runtime_error("502");
+	}
 	if (n > 0)
 		response.bodySize += n;
 	if (size < BUFFER_SIZE && !response.normalSize)

@@ -56,7 +56,6 @@ class Response
 		json						filesToCloseJ;
 		json						arryFilesOJ;
 		std::string	generateHttpHeaders(void);
-		std::string	getStatusText(void);
 		std::string	getDate(void);
 		std::string	generateHttpErrorPage(std::string statusCode);
 		std::string	getContentType(void);
@@ -105,5 +104,7 @@ class Response
 		void		treatException(const std::exception &e);
         // std::map<std::string, json>::iterator	split(std::string &str, char delimiter);
 };
+
+std::string	getStatusText(Response &response);
 
 #endif

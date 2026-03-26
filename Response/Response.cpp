@@ -379,7 +379,7 @@ std::string Response::generateHttpErrorPage(std::string statusCode)
     html += "<html lang=\"en\">\r\n";
     html += "<head>\r\n";
     html += "    <meta charset=\"UTF-8\">\r\n";
-    html += "    <title>" + statusCode + " " + getStatusText() + "</title>\r\n";
+    html += "    <title>" + statusCode + " " + getStatusText(*this) + "</title>\r\n";
     html += "    <style>\r\n";
     html += "        body { font-family: Arial, sans-serif; background: #f2f2f2; color: #333; text-align: center; padding: 50px; }\r\n";
     html += "        h1 { font-size: 50px; }\r\n";
@@ -388,9 +388,9 @@ std::string Response::generateHttpErrorPage(std::string statusCode)
     html += "    </style>\r\n";
     html += "</head>\r\n";
     html += "<body>\r\n";
-    html += "    <h1>" + statusCode + " " + getStatusText() + "</h1>\r\n";
+    html += "    <h1>" + statusCode + " " + getStatusText(*this) + "</h1>\r\n";
     html += "    <p>The server returned an error while trying to process your request.</p>\r\n";
-    html += "    <p class=\"code\">Error " + statusCode + ": " + getStatusText() + "</p>\r\n";
+    html += "    <p class=\"code\">Error " + statusCode + ": " + getStatusText(*this) + "</p>\r\n";
     html += "</body>\r\n";
     html += "</html>\r\n";
 	this->request["connected"] = false;
@@ -1003,11 +1003,11 @@ std::string	Response::getContentLength(void)
 	return ("Content-Length: " + ss.str() + "\r\n");
 }
 
-std::string Response::getStatusText(void)
+std::string	getStatusText(Response &response)
 {
 	std::map<int, std::string>	myMap;
 
-	if (!this->statusText[0])
+	if (!response.statusText[0])
 	{
 		myMap[200] = "OK";
 		myMap[201] = "Created";
@@ -1021,9 +1021,9 @@ std::string Response::getStatusText(void)
 		myMap[501] = "Not Implemented";
 		myMap[502] = "Bad Gateway";
 		myMap[503] = "Service Unavailable";
-		return (myMap[this->status_code]);
+		return (myMap[response.status_code]);
 	}
-	return (this->statusText);
+	return (response.statusText);
 }
 
 std::string Response::getDate(void)
@@ -1325,7 +1325,7 @@ std::string	Response::generateHttpHeaders()
 		this->status_code = 200;
 	ss << this->status_code;
 	headers = headers + "HTTP/1.1" + " ";
-	headers += ss.str() + " " + getStatusText() + "\r\n";
+	headers += ss.str() + " " + getStatusText(*this) + "\r\n";
 	if (this->location[0])
 		headers += "Location: " + this->location + "\r\n";
 	headers += "Date: " + getDate() + "\r\n";
