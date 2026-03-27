@@ -1024,14 +1024,13 @@ std::string	getStatusText(Response &response)
 		myMap[201] = "Created";
 		myMap[204] = "No Content";
 		myMap[301] = "Moved Permanently";
-		myMap[302] = "Found";
+		myMap[302] = "Moved Temporarily";
 		myMap[400] = "Bad Request";
 		myMap[403] = "Forbidden";
 		myMap[404] = "Not Found";
 		myMap[500] = "Internal Server Error";
 		myMap[501] = "Not Implemented";
 		myMap[502] = "Bad Gateway";
-		myMap[503] = "Service Unavailable";
 		return (myMap[response.status_code]);
 	}
 	return (response.statusText);
