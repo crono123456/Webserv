@@ -442,6 +442,7 @@ void	Response::ft_extensions(std::string str)
 void	ft_toUper(std::string &src)
 {
 	size_t	i = 0;
+
 	while (src[i] && src[i] != ':')
 	{
 		src[i] = std::toupper(src[i]);
@@ -451,7 +452,7 @@ void	ft_toUper(std::string &src)
 	}
 }
 
-void	ft_tackeCgivalue(std::string src, Response &response)
+int	ft_tackeCgivalue(std::string src, Response &response)
 {
 	ft_toUper(src);
     size_t			pos = src.find("STATUS:");
@@ -469,7 +470,7 @@ void	ft_tackeCgivalue(std::string src, Response &response)
         while (i < str.size() && (str[i] == ' ' || str[i] == '\t'))
             i++;
         response.statusText = str.substr(i, str.size() - i);
-		return ;
+		return (1);
     }
     pos = src.find("CONTENT_TYPE:");
     if (pos != std::string::npos)
@@ -477,27 +478,37 @@ void	ft_tackeCgivalue(std::string src, Response &response)
         response.contentType = src.substr(pos + 13);
 		if (response.contentType[0] == ' ' || response.contentType[0] == '\t')
 			(response.contentType.erase(0, 1));
-		return ;
+		return (1);
 	}
     pos = src.find("CONTENT_LENGTH:");
     if (pos != std::string::npos)
+	{
         response.normalSize = strtol(src.substr(pos + 15).c_str(), &end, 10);
+		return (1);
+	}
+	return (0);
 }
 
-void    ft_removeCgiHeaders(std::string src, Response &response)
+void    ft_removeCgiHeaders(std::string &src, Response &response)
 {
 	std::string str;
 	size_t		end = 0;
 	size_t		oend = 0;
+	int			check = 0;
 
 	end = src.find("\r\n");
 	str = src.substr(0, end);
 	while (1)
 	{
-		ft_tackeCgivalue(str, response);
+		check = ft_tackeCgivalue(str, response);
+		if (check)
+			src.erase(oend, end - oend + 2);
 		if (end == std::string::npos)
 			break ;
-		oend = end + 2;
+		if (!check)
+			oend = end + 2;
+		else
+			end = oend - 2;
 		end = src.find("\r\n", end + 2);
 		str = src.substr(oend, end - oend);
 		if (!str[0])
@@ -514,18 +525,18 @@ void	Response::SendBffer(void)
 	if (removeHeaders)
 	{
 		ft_removeCgiHeaders(buffer, *this);
-		if (newSize >= 0)
-		{
-			buffer.erase(0, size - newSize);
-			removeHeaders = 0;
-		}
-		else
-			buffer.clear();
+		// if (newSize >= 0)
+		// {
+		// 	buffer.erase(0, size - newSize);
+		// 	removeHeaders = 0;
+		// }
+		// else
+		// 	buffer.clear();
 	}
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
-	// std::cerr << buffer << std::endl;
+	std::cerr << buffer << std::endl;
 	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -1344,13 +1355,15 @@ std::string	Response::generateHttpHeaders()
 		headers += "Set-Cookie: " + this->Cookie + "\r\n";
 	}
 	if (request.at("connected").toBool())
-		headers += "Connection: keep-alive\r\n\r\n";
+		headers += "Connection: keep-alive\r\n";
 	else
-		headers += "Connection: close\r\n\r\n";
+		headers += "Connection: close\r\n";
+	// if (!indexStReading)
+	// 	headers += "\r\n";
 	return (headers);
 }
 
-void		Response::ft_treatExFilAndDer(void)
+void	Response::ft_treatExFilAndDer(void)
 {
 	if (this->request.at("method").toString() == "GET")
 		ft_getContentFile();

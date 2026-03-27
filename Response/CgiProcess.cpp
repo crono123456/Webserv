@@ -60,10 +60,10 @@ void	trackedFiles(Response &response)
 int	ft_checkCgiHeaders(std::string str)
 {
     size_t  pos = str.find(":");
-    size_t  tpos = str.find(" ");
-    size_t  spos = str.find("\t");
+    size_t  tpos = str.find("\r");
+    size_t  spos = str.find(" ");
 
-    if (pos == std::string::npos || pos == 0)
+    if (pos == std::string::npos || pos == 0 || tpos == std::string::npos || spos == std::string::npos)
         return (0);
     if (spos < pos || tpos < pos)
         return (0);
@@ -86,6 +86,7 @@ void	writeToBuffer(Response &response, std::string buff)
 	}
 	else if (pos != std::string::npos && !response.haveHeaderFormat)
 	{
+		response.status_code = 502;
 		response.request["Object"] = response.toJson();
 		response.event.remove();
 		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
