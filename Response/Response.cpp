@@ -536,7 +536,7 @@ void	Response::SendBffer(void)
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
-	// std::cerr << buffer << std::endl;
+	std::cerr << buffer << std::endl;
 	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -1357,8 +1357,8 @@ std::string	Response::generateHttpHeaders()
 		headers += "Connection: keep-alive\r\n";
 	else
 		headers += "Connection: close\r\n";
-	// if (!indexStReading)
-	// 	headers += "\r\n";
+	if (!indexStReading)
+		headers += "\r\n";
 	return (headers);
 }
 
