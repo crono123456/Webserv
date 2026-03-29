@@ -17,6 +17,15 @@
 #define MAXTIME 10
 #define MAXBUFF 8000
 
+enum	logmode{
+	NEWCONNECTION,
+	ACCEPTED,
+	REFUSED,
+	SENT,
+	DISCONNECT,
+	TIMEOUT
+};
+
 enum	events{
 	ADDFD,
 	ACCEPTCLIENT,
@@ -96,6 +105,7 @@ class EventManager
 				void	unlink(const string& path);
 				void	wait(int *wait_data);
 				void	reset();
+				void	log(json info);
 		};
 		EventManager();
 		~EventManager();
