@@ -147,6 +147,16 @@ void    ReadCgiOutput(Response &response)
 		stat(str.c_str(), &ss);
 		if (!response.normalSize)
 			response.normalSize = ss.st_size;
+		if (!response.normalSize)
+		{
+			response.status_code = 502;
+			ft_killprogram(response);
+			response.request["Object"] = response.toJson();
+			response.event.remove();
+			response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
+			response.event.setPollEvent(POLLOUT);
+			throw std::runtime_error("502");
+		}
 	}
 	str.clear();
 	str.append(buff, n);

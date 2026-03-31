@@ -524,20 +524,21 @@ void	Response::SendBffer(void)
 	newSize = (bytesSent + size) - indexStReading;
 	if (removeHeaders)
 	{
-		std::cerr << "im in !!!!!" << std::endl;
 		ft_removeCgiHeaders(buffer, *this);
-		// if (newSize >= 0)
-		// {
-		// 	buffer.erase(0, size - newSize);
-		// 	removeHeaders = 0;
-		// }
-		// else
-		// 	buffer.clear();
+		if (newSize >= 0)
+			removeHeaders = 0;
+		if (!contentType[0])
+		{
+			buffer.clear();
+			removeHeaders = false;
+			indexStReading = 0;
+			statusText.clear();
+			updateStatusCode(502);
+		}
 	}
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
-	std::cerr << buffer << std::endl;
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -1491,7 +1492,6 @@ int	checkStatusCode(int statusCode)
 Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), event(event), request(req)
 {
 	(void)blue_print;
-	// std::cerr << request << std::endl;
 	try
 	{
 		ft_setResponseMembers();
