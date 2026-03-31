@@ -1058,8 +1058,6 @@ std::string	Response::getContentType(void)
 	if (this->bodySize && this->contentType[0] == '\0')
 	{
 		mimeTypes[".html"] = "text/html";
-		mimeTypes[".py"] = "text/html";
-		mimeTypes[".sh"] = "text/html";
 		mimeTypes[".htm"]  = "text/html";
 		mimeTypes[".css"]  = "text/css";
 		mimeTypes[".txt"]  = "text/plain";
@@ -1215,7 +1213,7 @@ void	Response::ft_parsURL(void)
 	}
 	if (!(this->blue_print.conf.methods & this->request.at("request_methodL").toLong()))
 		updateStatusCode(403);
-	if ((this->extension == ".php" || this->extension == ".py") && (blue_print.conf.cgi.find(extension) != blue_print.conf.cgi.end()))
+	if (blue_print.conf.cgi.find(extension) != blue_print.conf.cgi.end())
 	{
 		if (this->type == ISFILE && this->extension[0] != '\0' && this->blue_print.conf.cgi.empty()
 			&& !this->blue_print.conf.cgi[this->extension].c_str()[0])
