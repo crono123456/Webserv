@@ -524,6 +524,7 @@ void	Response::SendBffer(void)
 	newSize = (bytesSent + size) - indexStReading;
 	if (removeHeaders)
 	{
+		std::cerr << "im in !!!!!" << std::endl;
 		ft_removeCgiHeaders(buffer, *this);
 		// if (newSize >= 0)
 		// {
@@ -537,7 +538,7 @@ void	Response::SendBffer(void)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
 	std::cerr << buffer << std::endl;
-	ssize_t n = send(this->request.at("clientFd").toLong(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
+	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
 		bytesSent += size;
@@ -1381,7 +1382,6 @@ void	EventManager::Event::sendResponse(json &input){
 		return (mark(), remove());
 	if (!(pevent & POLLOUT))
 		return (postpone());
-	input["clientFd"] = getFd();
 	if (input.at("method").toString() == "GET")
 		input["request_methodL"] = GET;
 	else if (input.at("method").toString() == "DELETE")
