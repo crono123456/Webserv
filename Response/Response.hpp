@@ -25,7 +25,6 @@ class Response
 		unsigned long				bytesSent;
 		unsigned long				normalSize;
 		unsigned long				bodySize;
-		unsigned long				indexStReading;
 		char						**env;
 		char						**arv;
 		DIR							*myDirectory;
@@ -69,6 +68,7 @@ class Response
         int			session(void);
 		int			fillinfo(void);
 		int			ft_readStaticFileForSession(std::string FileName);
+		void	    ft_removeCgiHeaders(void);
 		void		checkDiUpload(void);
         void		ft_setResponseMembers(void);
         void		ft_parsURL(void);

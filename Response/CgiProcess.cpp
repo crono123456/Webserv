@@ -57,46 +57,11 @@ void	trackedFiles(Response &response)
 	response.filesToCloseJ.clear();
 }
 
-int	ft_checkCgiHeaders(std::string str)
-{
-    size_t  pos = str.find(":");
-    size_t  tpos = str.find("\r");
-    size_t  spos = str.find(" ");
-
-    if (pos == std::string::npos || pos == 0 || tpos == std::string::npos || spos == std::string::npos)
-        return (0);
-    if (spos < pos || tpos < pos)
-        return (0);
-    return (1);
-}
-
 void	writeToBuffer(Response &response, std::string buff)
 {
-	long	size = buff.size();
-	size_t	pos;
-
-	if (!ft_checkCgiHeaders(buff))
-		response.haveHeaderFormat = false;
-	ssize_t	n = write(response.arryFilesO["cgiOutputFD"], buff.c_str(), size);
-	pos = buff.find("\r\n\r\n");
-	if (pos != std::string::npos && response.haveHeaderFormat)
-	{
-		response.removeHeaders = true;
-		response.indexStReading = response.bodySize + pos + 4;
-	}
-	else if (pos != std::string::npos && !response.haveHeaderFormat)
-	{
-		response.status_code = 502;
-		response.request["Object"] = response.toJson();
-		response.event.remove();
-		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
-		response.event.setPollEvent(POLLOUT);
-		throw std::runtime_error("502");
-	}
-	if (n > 0)
-		response.bodySize += n;
-	if (size < BUFFER_SIZE && !response.normalSize)
-		response.normalSize = response.bodySize - response.indexStReading;
+	ssize_t	n = write(response.arryFilesO["cgiOutputFD"], buff.c_str(), buff.size());
+	response.removeHeaders = true;
+	response.bodySize += n;
 }
 
 void    ReadCgiOutput(Response &response)
@@ -144,9 +109,9 @@ void    ReadCgiOutput(Response &response)
 	}
 	if (!n)
 	{
+		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
 		stat(str.c_str(), &ss);
-		if (!response.normalSize)
-			response.normalSize = ss.st_size;
+		response.normalSize = ss.st_size;
 		if (!response.normalSize)
 		{
 			response.status_code = 502;
@@ -158,14 +123,13 @@ void    ReadCgiOutput(Response &response)
 			throw std::runtime_error("502");
 		}
 	}
-	str.clear();
+	str.clear(); 
 	str.append(buff, n);
 	writeToBuffer(response, str);
-	if (response.bodySize == response.normalSize || !n)
+	if (response.bodySize == response.normalSize)
 	{
 		response.icanRead = true;
 		closeFile(response, "cgiOutputFD");
-		response.bodySize -= response.indexStReading;
 		response.request["Object"] = response.toJson();
 		response.event.remove();
 		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
@@ -217,7 +181,7 @@ void writToCGI(Response &response)
 		throwProgramError(response);
 	str.append(buff, n);
 	ft_write(response, str);
-	if (response.bodySize == response.request.at("reqBody").toJson().at("max_size").toULong() || !n)
+	if (response.bodySize == response.request.at("reqBody").toJson().at("max_size").toULong())
 	{
 		closeFile(response, "requestBodyFD");
 		response.icanRead = true;

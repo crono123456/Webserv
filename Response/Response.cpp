@@ -9,6 +9,15 @@ void	Response::updateStatusCode(int statusCode)
 	throw std::runtime_error(ss.str());
 }
 
+int	ft_checkCgiHeaders(std::string &str)
+{
+	size_t	pos = str.find(":");
+
+    if (pos == std::string::npos || pos == 0)
+		return (0);
+    return (1);
+}
+
 std::string Tohixa(size_t number)
 {
     std::string	base = "0123456789abcdef";
@@ -56,7 +65,6 @@ json	Response::toJson(void)
 	Data["Cookie"] = Cookie;
 	Data["location"] = location;
 	Data["filesToCloseJ"] = filesToCloseJ;
-	Data["indexStReading"] = indexStReading;
 	Data["haveHeaderFormat"] = haveHeaderFormat;
 	Data["removeHeaders"] = removeHeaders;
 	Data["icanReadListing"] = icanReadListing;
@@ -98,7 +106,6 @@ void	Response::toValue(json &Data)
 	Cookie = Data.at("Cookie").toString();
 	location = Data.at("location").toString();
 	filesToCloseJ = Data.at("filesToCloseJ").toJson();
-	indexStReading = Data.at("indexStReading").toULong();
 	haveHeaderFormat = Data.at("haveHeaderFormat").toBool();
 	removeHeaders = Data.at("removeHeaders").toBool();
 	icanReadListing = Data.at("icanReadListing").toBool();
@@ -407,7 +414,6 @@ void	Response::ft_setResponseMembers(void)
 	this->bytesSent = 0;
 	this->icanRead = false;
 	this->haveHeaderFormat = true;
-	this->indexStReading = 0;
 	this->myDirectory = event.getdir();
 	this->removeHeaders = false;
 	this->arryFilesO["StaticFileFD"] = -1;
@@ -452,7 +458,7 @@ void	ft_toUper(std::string &src)
 	}
 }
 
-int	ft_tackeCgivalue(std::string src, Response &response)
+int	ft_tackeCgivalue(std::string src, Response &response, int &checkBodySize)
 {
 	ft_toUper(src);
     size_t			pos = src.find("STATUS:");
@@ -473,47 +479,64 @@ int	ft_tackeCgivalue(std::string src, Response &response)
 		return (1);
     }
     pos = src.find("CONTENT_TYPE:");
-    if (pos != std::string::npos)
+    if (pos != std::string::npos && !i)
 	{
         response.contentType = src.substr(pos + 13);
-		if (response.contentType[0] == ' ' || response.contentType[0] == '\t')
-			(response.contentType.erase(0, 1));
+		while (i < response.contentType.size() && (response.contentType[i] == ' ' || response.contentType[i] == '\t'))
+            i++;
+		response.contentType.erase(0, i);
 		return (1);
 	}
     pos = src.find("CONTENT_LENGTH:");
-    if (pos != std::string::npos)
+    if (pos != std::string::npos && !i)
 	{
-        response.normalSize = strtol(src.substr(pos + 15).c_str(), &end, 10);
+		response.bodySize = strtol(src.substr(pos + 15).c_str(), &end, 10);
+		checkBodySize = response.bodySize;
 		return (1);
 	}
 	return (0);
 }
 
-void    ft_removeCgiHeaders(std::string &src, Response &response)
+void    Response::ft_removeCgiHeaders(void)
 {
 	std::string str;
 	size_t		end = 0;
 	size_t		oend = 0;
 	int			check = 0;
+	int			checkBodySize = 0;
 
-	end = src.find("\r\n");
-	str = src.substr(0, end);
+	end = buffer.find("\r\n");
+	str = buffer.substr(0, end);
 	while (1)
 	{
-		check = ft_tackeCgivalue(str, response);
-		if (check)
-			src.erase(oend, end - oend + 2);
-		if (end == std::string::npos)
+		check = ft_checkCgiHeaders(str);
+		if (!check)
 			break ;
+		check = ft_tackeCgivalue(str, *this, checkBodySize);
+		if (check)
+			buffer.erase(oend, end - oend + 2);
 		if (!check)
 			oend = end + 2;
 		else
 			end = oend - 2;
-		end = src.find("\r\n", end + 2);
-		str = src.substr(oend, end - oend);
-		if (!str[0])
-			break ;
+		if (!checkBodySize)
+			bodySize -= str.size() + 2;
+		end = buffer.find("\r\n", end + 2);
+		str = buffer.substr(oend, end - oend);
+		if (end == oend)
+		{
+			if (!checkBodySize)
+				bodySize -= 2;
+			return ;
+		}
 	}
+	buffer.clear();
+	removeHeaders = false;
+	icanRead = false;
+	contentType.clear();
+	statusText.clear();
+	bodySize = 0;
+	updateStatusCode(502);
 }
 
 void	Response::SendBffer(void)
@@ -521,17 +544,13 @@ void	Response::SendBffer(void)
 	unsigned long	size = buffer.size();
 	long			newSize;
 
-	newSize = (bytesSent + size) - indexStReading;
 	if (removeHeaders)
 	{
-		ft_removeCgiHeaders(buffer, *this);
-		if (newSize >= 0)
-			removeHeaders = 0;
+		ft_removeCgiHeaders();
 		if (!contentType[0])
 		{
 			buffer.clear();
 			removeHeaders = false;
-			indexStReading = 0;
 			statusText.clear();
 			updateStatusCode(502);
 		}
@@ -539,6 +558,7 @@ void	Response::SendBffer(void)
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
+	std::cerr << buffer << std::endl;
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -561,7 +581,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	
 	if (buffer[0] || !this->bodySize)
 		SendBffer();
-	if (this->bytesSent == this->bodySize + indexStReading)
+	if (this->bytesSent == this->bodySize)
 	{
 		closeFile("StaticFileFD");
 		if (icanRead || icanReadListing)
@@ -585,7 +605,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 	n = read(this->arryFilesO["StaticFileFD"], buff, BUFFER_SIZE);
 	this->buffer.append(buff, n);
 	SendBffer();
-	if (this->bytesSent < (this->bodySize + indexStReading))
+	if (this->bytesSent < this->bodySize)
 	{
 		request["Object"] = toJson();
 		event.requeue();
@@ -1357,7 +1377,7 @@ std::string	Response::generateHttpHeaders()
 		headers += "Connection: keep-alive\r\n";
 	else
 		headers += "Connection: close\r\n";
-	if (!indexStReading)
+	if (!icanRead)
 		headers += "\r\n";
 	return (headers);
 }
