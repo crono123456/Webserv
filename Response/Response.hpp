@@ -65,7 +65,6 @@ class Response
 		int			searchInMap(void);
         int			checkfile(void);
         int			ft_findQuary(std::string real, std::string &newstr);
-        int			session(void);
 		int			fillinfo(void);
 		int			ft_readStaticFileForSession(std::string FileName);
 		void	    ft_removeCgiHeaders(void);
@@ -102,7 +101,6 @@ class Response
 		void		generateFirstPartFromListingD(void);
 		void		generateSecondPartFromListingD(void);
 		void		treatException(const std::exception &e);
-        // std::map<std::string, json>::iterator	split(std::string &str, char delimiter);
 };
 
 std::string	getStatusText(Response &response);

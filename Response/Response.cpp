@@ -545,16 +545,7 @@ void	Response::SendBffer(void)
 	long			newSize;
 
 	if (removeHeaders)
-	{
 		ft_removeCgiHeaders();
-		if (!contentType[0])
-		{
-			buffer.clear();
-			removeHeaders = false;
-			statusText.clear();
-			updateStatusCode(502);
-		}
-	}
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
@@ -828,35 +819,6 @@ std::string	Response::generateRandom(int num)
 	return (newstr);
 }
 
-// std::map<std::string, json>::iterator	Response::split(std::string &str, char delimiter)
-// {
-// 	size_t	pos;
-
-// 	pos = str.find(delimiter);
-// 	if (pos != std::string::npos)
-// 	{
-// 		std::vector<std::string>::iterator it = std::find(this->blue_print.conf.keyWord.begin(), this->blue_print.conf.keyWord.end(), str.substr(0, pos));
-// 		if (it == this->blue_print.conf.keyWord.end())
-// 		{
-// 			return (sessions.begin());
-// 		}
-// 		std::map<std::string, json>::iterator mapit = sessions.begin();
-// 		while (mapit != sessions.end())
-// 		{
-// 			if (mapit->second.find(*it))
-// 			{
-// 				if (mapit->second.at(*it).toString() == str.substr(pos + 1, str.size() - (pos + 1)))
-// 				{
-// 					return (mapit);
-// 				}
-// 			}
-// 			mapit++;
-// 		}
-// 		return (mapit);
-// 	}
-// 	return (sessions.end());
-// }
-
 void	Response::splitInfo()
 {
 	size_t				pos;
@@ -907,34 +869,6 @@ int	Response::fillinfo(void)
 	return (0);
 }
 
-int	Response::session(void)
-{
-	// std::stringstream						ss(this->request.at("reqBody").toJson().at("nameFile").toString());
-	// std::string								buff;
-	// std::map<std::string, json>::iterator	it = this->sessions.end();
-
-	srand(time(NULL));
-	return (fillinfo());
-	// while (std::getline(ss, buff, '&'))
-	// {
-	// 	it = split(buff, '=');
-	// 	if (it == this->sessions.end())
-	// 	{
-	// 		return ;
-	// 	}
-	// 	else
-	// 	{
-	// 		if (!this->Cookie[0])
-	// 			this->Cookie = it->first;
-	// 		else
-	// 		{
-	// 			if (this->Cookie != it->first)
-	// 				this->Cookie = "";
-	// 		}
-	// 	}
-	// }
-}
-
 int	Response::checkfile(void)
 {
 	std::vector<std::string>::iterator	it = std::find(this->blue_print.conf.auth.begin(), this->blue_print.conf.auth.end(), path);
@@ -965,7 +899,8 @@ int	Response::checkfile(void)
 		}
 		if (this->request.at("method").toString() == "POST")
 		{
-			if (session())
+			srand(time(NULL));
+			if (fillinfo())
 				return (1);
 			this->bodySize = 0;
 			this->bytesSent = 0;
@@ -1102,6 +1037,8 @@ std::string	Response::getContentType(void)
 		mimeTypes[".pptx"] = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 		if (mimeTypes.find(this->extension) != mimeTypes.end())
 			return ("Content-Type: " + mimeTypes[this->extension] + "\r\n");
+		if (icanRead)
+			return ("");
 		return ("Content-Type: application/octet-stream\r\n");
 	}
 	return ("Content-Type: "+ this->contentType + "\r\n");
@@ -1359,13 +1296,8 @@ std::string	Response::generateHttpHeaders()
 	if (this->location[0])
 		headers += "Location: " + this->location + "\r\n";
 	headers += "Date: " + getDate() + "\r\n";
-	// if (this->bodySize || check)
-	// {
 	headers += getContentLength();
 	headers += getContentType();
-	// }
-	// else if (this->location[0])
-	// 	headers += getContentLength();
 	if (this->Cookie.size() == 14 && !this->request.at("headers").toJson().at("cookie").toString()[0])
 		headers += "Set-Cookie: " + this->Cookie + "\r\n";
 	else if (this->Cookie[0])
