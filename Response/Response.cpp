@@ -787,16 +787,25 @@ std::string	Response::findCookie(std::string cookies)
 {
 	std::stringstream	ss(cookies);
 	std::string			buff;
+	std::string			value;
+	size_t				i;
 
 	while (std::getline(ss, buff, ';'))
 	{
+		i = 0;
+		while (buff[i] && (buff[i] == ' ' || buff[i] == '\t'))
+			i++;
+		buff.erase(0, i);
 		if (this->sessions.find(buff) != this->sessions.end())
-			return (buff);
-		if (Cookie[0])
-			Cookie += '\x1E';
-		Cookie += buff + "; Max-Age=0";
+			value = buff;
+		else
+		{
+			if (Cookie[0])
+				Cookie += '\x1E';
+			Cookie += buff + "; Max-Age=0";
+		}
 	}
-	return ("");
+	return (value);
 }
 
 int	Response::searchInMap(void)
@@ -824,10 +833,13 @@ int	Response::searchInMap(void)
 		if (this->sessions.find(str) == this->sessions.end())
 		{
 			if (Cookie[0])
-				Cookie += ";";
+				Cookie += "; \x1E";
 			Cookie += str + "; Max-Age=0";
 			return (0);
 		}
+		if (Cookie[0])
+			Cookie += "; \x1E";
+		Cookie += str;
 		return (1);
 	}
 	return (0);
@@ -1305,9 +1317,12 @@ void	Response::ft_PosteStaticFile(void)
 
 void	Response::otherCookies(std::string &header)
 {
-	std::stringstream	ss(Cookie);
+	std::string	value;
 	std::string			buff;
 	size_t				i = 0;
+	if (!Cookie[0])
+		findCookie(request.at("headers").toJson().at("cookie").toString());
+	std::stringstream	ss(Cookie);
 
 	while (std::getline(ss, buff,  '\x1E'))
 	{
