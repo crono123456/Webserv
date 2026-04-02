@@ -96,7 +96,8 @@ class Response
 		void		setOFiles(json &Data);
 		void		getOFiles(json &Data);
 		void		fillOtherHeaders(void);
-		void		removeOtherSid(std::string &header);
+		std::string	findCookie(std::string cookies);
+		void		otherCookies(std::string &header);
 		json		toJson(void);
 		void		generateFirstPartFromListingD(void);
 		void		generateSecondPartFromListingD(void);

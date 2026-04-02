@@ -503,32 +503,48 @@ void    Response::ft_removeCgiHeaders(void)
 	size_t		end = 0;
 	size_t		oend = 0;
 	int			check = 0;
+	size_t		i;
 	int			checkBodySize = 0;
 
 	end = buffer.find("\r\n");
 	str = buffer.substr(0, end);
-	while (1)
+	if (end != std::string::npos)
 	{
-		check = ft_checkCgiHeaders(str);
-		if (!check)
-			break ;
-		check = ft_tackeCgivalue(str, *this, checkBodySize);
-		if (check)
-			buffer.erase(oend, end - oend + 2);
-		if (!check)
-			oend = end + 2;
-		else
-			end = oend - 2;
-		if (!checkBodySize)
-			bodySize -= str.size() + 2;
-		end = buffer.find("\r\n", end + 2);
-		str = buffer.substr(oend, end - oend);
-		if (end == oend)
+		while (1)
 		{
+			i = 0;
+			while (i < str.size() && str[i] != '\r')
+			{
+				if (str[i] == '\0' || str[i] == '\n')
+				{
+					check = 2;
+					break ;
+				}
+				i++;
+			}
+			if (check == 2)
+				break ;
+			check = ft_checkCgiHeaders(str);
+			if (!check)
+				break ;
+			check = ft_tackeCgivalue(str, *this, checkBodySize);
+			if (check)
+				buffer.erase(oend, end - oend + 2);
+			if (!check)
+				oend = end + 2;
+			else
+				end = oend - 2;
 			if (!checkBodySize)
-				bodySize -= 2;
-			return ;
-		}
+				bodySize -= str.size() + 2;
+			end = buffer.find("\r\n", end + 2);
+			str = buffer.substr(oend, end - oend);
+			if (end == oend)
+			{
+				if (!checkBodySize)
+					bodySize -= 2;
+				return ;
+			}
+		}	
 	}
 	buffer.clear();
 	removeHeaders = false;
@@ -767,19 +783,33 @@ void	Response::ft_finde(void)
 	this->path.erase(0, newsize);
 }
 
+std::string	Response::findCookie(std::string cookies)
+{
+	std::stringstream	ss(cookies);
+	std::string			buff;
+
+	while (std::getline(ss, buff, ';'))
+	{
+		if (this->sessions.find(buff) != this->sessions.end())
+			return (buff);
+		if (Cookie[0])
+			Cookie += '\x1E';
+		Cookie += buff + "; Max-Age=0";
+	}
+	return ("");
+}
+
 int	Response::searchInMap(void)
 {
 	size_t						i = 0;
 	std::vector<std::string>	Stimeout;
 	unsigned long				timeout = time(NULL);
 	std::string					str = this->request.at("headers").toJson().at("cookie").toString();
-
-	if (!str[0])
-		return (0);
-	std::map<std::string, json>::iterator	it = this->sessions.find(str);
-	if (it != this->sessions.end())
+	
+	str = findCookie(str);
+	if (str[0])
 	{
-		it = this->sessions.begin();
+		std::map<std::string, json>::iterator it = this->sessions.begin();
 		while (it != this->sessions.end())
 		{
 			if (it->second.at("Session_timeout").toULong() <= timeout)
@@ -792,7 +822,12 @@ int	Response::searchInMap(void)
 			i++;
 		}
 		if (this->sessions.find(str) == this->sessions.end())
+		{
+			if (Cookie[0])
+				Cookie += ";";
+			Cookie += str + "; Max-Age=0";
 			return (0);
+		}
 		return (1);
 	}
 	return (0);
@@ -845,14 +880,16 @@ int	Response::fillinfo(void)
 {
 	if (ft_readStaticFileForSession("StaticFileFD"))
 		return (1);
+	std::string	olCookie = Cookie;
+	if (olCookie[0])
+		olCookie += '\x1E';
 	this->Cookie.clear();
-	this->Cookie = "SID=";
+	this->Cookie += "SID=";
 	this->Cookie += generateRandom(10);
 	this->sessions[this->Cookie];
 	size_t						i = 0;
 	std::vector<std::string>	Stimeout;
 	unsigned long				timeout = time(NULL);
-	
 	this->sessions[this->Cookie]["Session_timeout"] = timeout + SESSION_TIMEOUT;
 	std::map<std::string, json>::iterator	it = this->sessions.begin();
 	while (it != this->sessions.end())
@@ -866,6 +903,7 @@ int	Response::fillinfo(void)
 		sessions.erase(Stimeout[i]);
 		i++;
 	}
+	Cookie.insert(0, olCookie);
 	return (0);
 }
 
@@ -878,9 +916,7 @@ int	Response::checkfile(void)
 	if (*it != this->blue_print.conf.auth[0] && this->request.at("method").toString() == "GET")
 	{
 		if (searchInMap())
-		{
 			return (1);
-		}
 		this->location = this->blue_print.conf.auth[0];
 		location.erase(0, blue_print.conf.root.size());
 		location.insert(0, OldPath);
@@ -1267,19 +1303,19 @@ void	Response::ft_PosteStaticFile(void)
 	event.requeue();
 }
 
-void	Response::removeOtherSid(std::string &header)
+void	Response::otherCookies(std::string &header)
 {
-	std::stringstream	ss(this->request.at("headers").toJson().at("cookie").toString());
+	std::stringstream	ss(Cookie);
 	std::string			buff;
-	size_t				pos = 0;
+	size_t				i = 0;
 
-	while (std::getline(ss, buff,  ';'))
+	while (std::getline(ss, buff,  '\x1E'))
 	{
-		pos = buff.find(';');
-		if (pos != std::string::npos)
-			header += "Set-Cookie: " + buff.insert(pos, "; Max-Age=0") + "\r\n";
-		else
-			header += "Set-Cookie: " + buff.insert(buff.size(), "; Max-Age=0") + "\r\n";
+		i = 0;
+		while (buff[i] && (buff[i] == ' ' || buff[i] == '\t'))
+			i++;
+		buff.erase(0, i);
+		header += "Set-Cookie: " + buff + "\r\n";
 	}
 }
 
@@ -1291,20 +1327,17 @@ std::string	Response::generateHttpHeaders()
 	if (!this->status_code)
 		this->status_code = 200;
 	ss << this->status_code;
-	headers = headers + "HTTP/1.1" + " ";
+	headers = headers + "HTTP/1.0" + " ";
 	headers += ss.str() + " " + getStatusText(*this) + "\r\n";
 	if (this->location[0])
 		headers += "Location: " + this->location + "\r\n";
 	headers += "Date: " + getDate() + "\r\n";
 	headers += getContentLength();
 	headers += getContentType();
-	if (this->Cookie.size() == 14 && !this->request.at("headers").toJson().at("cookie").toString()[0])
+	if (this->Cookie[0] && !this->request.at("headers").toJson().at("cookie").toString()[0])
 		headers += "Set-Cookie: " + this->Cookie + "\r\n";
-	else if (this->Cookie[0])
-	{
-		removeOtherSid(headers);
-		headers += "Set-Cookie: " + this->Cookie + "\r\n";
-	}
+	else if (request.at("headers").toJson().at("cookie").toString()[0])
+		otherCookies(headers);
 	if (request.at("connected").toBool())
 		headers += "Connection: keep-alive\r\n";
 	else
