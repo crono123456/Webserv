@@ -1249,15 +1249,14 @@ void	Response::ft_PosteStaticFile(void)
 {
 	ssize_t		num;
 	char		buff[BUFFER_SIZE];
-	std::string	requestCookie = this->request.at("headers").toJson().at("cookie").toString();
+	std::string	requestCookie = findCookie(this->request.at("headers").toJson().at("cookie").toString());
 
 	if (path == this->blue_print.conf.toDelete_session)
 	{
 		if (requestCookie[0])
 		{
-			requestCookie.erase(0, 4);
-			if (this->sessions.erase(requestCookie))
-				requestCookie += "; Max-Age=0";
+			Cookie.erase();
+			this->sessions.erase(requestCookie);
 		}
 		this->location = this->blue_print.conf.auth[0];
 		location.erase(0, blue_print.conf.root.size());
@@ -1320,10 +1319,10 @@ void	Response::otherCookies(std::string &header)
 	std::string	value;
 	std::string			buff;
 	size_t				i = 0;
+
 	if (!Cookie[0])
 		findCookie(request.at("headers").toJson().at("cookie").toString());
 	std::stringstream	ss(Cookie);
-
 	while (std::getline(ss, buff,  '\x1E'))
 	{
 		i = 0;
