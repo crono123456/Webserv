@@ -496,7 +496,7 @@ void    Response::removeCgiHeaders(void)
 
 	end = buffer.find("\r\n");
 	str = buffer.substr(0, end);
-	if (end != std::string::npos)
+	if (end != std::string::npos || bodySize <= MAX_CGI_OUTPUT_SIZE)
 	{
 		while (1)
 		{
