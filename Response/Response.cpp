@@ -11,24 +11,14 @@ void	Response::updateStatusCode(int statusCode)
 
 int	ft_checkCgiHeaders(std::string &str)
 {
-	size_t	pos = str.find(":");
+	size_t	i = 0;
+	while (str[i] && i == ' ')
+		i++;
+	size_t	pos = str.find(":", i);
 
     if (pos == std::string::npos || pos == 0)
 		return (0);
     return (1);
-}
-
-std::string Tohixa(size_t number)
-{
-    std::string	base = "0123456789abcdef";
-    std::string	result;
-
-    while (number > 0)
-    {
-		result = base[number % 16] + result;
-		number /= 16;
-    }
-    return (result + "\r\n");
 }
 
 void	Response::setOFiles(json &Data)
@@ -146,7 +136,7 @@ void	Response::trackedFiles(void)
 	filesToCloseJ.clear();
 }
 
-void	Response::ft_free(void)
+void	Response::free(void)
 {
 	size_t	i = 0;
 
@@ -162,9 +152,8 @@ void	Response::ft_free(void)
 
 std::string	Response::ft_checkNewurl(std::string url, std::string newPath)
 {
-	size_t			size;
-
-	size = url.rfind('/');
+	size_t	size = url.rfind('/');
+	
 	if (size == url.size() - 1)
 	{
 		if (url != "/")
@@ -181,8 +170,7 @@ std::string	Response::ft_checkNewurl(std::string url, std::string newPath)
 				return (OldPath);
             return "/";
 		}
-		url.erase(size, url.size() - size);
-		return (url);
+		return (url.erase(size, url.size() - size));
 	}
 	else if (newPath == ".")
 		return (url);
@@ -204,7 +192,7 @@ void	Response::checkForIndexFiles(void)
 		{
 			this->path = path;
 			this->bodySize = s.st_size;
-			ft_extensions(this->path);
+			findExtensions(this->path);
 			return ;
 		}
 		path = this->path;
@@ -306,7 +294,7 @@ void	Response::generateSecondPartFromListingD(void)
 	this->buffer.clear();
 }
 
-void	Response::ft_listDer(void)
+void	Response::listDer(void)
 {
 	if (!this->myDirectory && !icanReadListing)
 	{
@@ -315,7 +303,7 @@ void	Response::ft_listDer(void)
 		{
 			this->type = ISFILE;
 			this->blue_print.conf.cgi.clear();
-			ft_getContentFile();
+			getContentFile();
 			return ;
 		}
 		request["connected"] = false;
@@ -350,11 +338,11 @@ void	Response::ft_listDer(void)
 			stat(this->BufferListingDName.c_str(), &s);
 			this->bodySize = s.st_size;
 		}
-		ft_readStaticFile(this->BufferListingDName);
+		readStaticFile(this->BufferListingDName);
 	}
 }
 
-int	Response::ft_findeErrorPage(void)
+int	Response::findeErrorPage(void)
 {
 	struct stat								s;
 	std::map<int, std::string>::iterator	it = this->blue_print.conf.errorPage.find(this->status_code);
@@ -366,8 +354,8 @@ int	Response::ft_findeErrorPage(void)
 		if (!stat(this->path.c_str(), &s) && !S_ISDIR(s.st_mode))
 		{
 			this->bodySize = s.st_size;
-			ft_extensions(this->path);
-			ft_readStaticFile(this->path);
+			findExtensions(this->path);
+			readStaticFile(this->path);
 			return (1);
 		}
 		return (0);
@@ -379,7 +367,7 @@ std::string Response::generateHttpErrorPage(std::string statusCode)
 {
     std::string			html;
 
-	if (ft_findeErrorPage())
+	if (findeErrorPage())
 		return ("");
 	this->extension = ".html";
     html += "<!DOCTYPE html>\r\n";
@@ -404,7 +392,7 @@ std::string Response::generateHttpErrorPage(std::string statusCode)
     return (html);
 }
 
-void	Response::ft_setResponseMembers(void)
+void	Response::setResponseMembers(void)
 {
 	this->status_code = 0;
 	this->type = 0;
@@ -431,7 +419,7 @@ void	Response::ft_setResponseMembers(void)
 		toValue(this->request.at("Object").toJson());
 }
 
-void	Response::ft_extensions(std::string str)
+void	Response::findExtensions(std::string str)
 {
 	size_t	index = str.rfind('.');
 
@@ -445,7 +433,7 @@ void	Response::ft_extensions(std::string str)
 	this->extension = str.substr(index, str.size() - index);
 }
 
-void	ft_toUper(std::string &src)
+void	toUper(std::string &src)
 {
 	size_t	i = 0;
 
@@ -458,9 +446,9 @@ void	ft_toUper(std::string &src)
 	}
 }
 
-int	ft_tackeCgivalue(std::string src, Response &response, int &checkBodySize)
+int	tackeCgivalue(std::string src, Response &response, int &checkBodySize)
 {
-	ft_toUper(src);
+	toUper(src);
     size_t			pos = src.find("STATUS:");
     size_t          i = 0;
 	char			*end;
@@ -497,7 +485,7 @@ int	ft_tackeCgivalue(std::string src, Response &response, int &checkBodySize)
 	return (0);
 }
 
-void    Response::ft_removeCgiHeaders(void)
+void    Response::removeCgiHeaders(void)
 {
 	std::string str;
 	size_t		end = 0;
@@ -527,7 +515,7 @@ void    Response::ft_removeCgiHeaders(void)
 			check = ft_checkCgiHeaders(str);
 			if (!check)
 				break ;
-			check = ft_tackeCgivalue(str, *this, checkBodySize);
+			check = tackeCgivalue(str, *this, checkBodySize);
 			if (check)
 				buffer.erase(oend, end - oend + 2);
 			if (!check)
@@ -561,7 +549,7 @@ void	Response::SendBffer(void)
 	long			newSize;
 
 	if (removeHeaders)
-		ft_removeCgiHeaders();
+		removeCgiHeaders();
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
@@ -581,7 +569,7 @@ void	Response::SendBffer(void)
 	}
 }
 
-void	Response::ft_readStaticFile(std::string FileName)
+void	Response::readStaticFile(std::string FileName)
 {
 	char			buff[BUFFER_SIZE];
 	ssize_t			n;
@@ -632,7 +620,7 @@ void	Response::ft_readStaticFile(std::string FileName)
 }
 
 
-int	Response::ft_readStaticFileForSession(std::string FileName)
+int	Response::readStaticFileForSession(std::string FileName)
 {
 	char		buff[BUFFER_SIZE];
 	struct stat	ss;
@@ -666,7 +654,7 @@ int	Response::ft_readStaticFileForSession(std::string FileName)
 }
 
 
-int	Response::ft_findQuary(std::string real, std::string &newstr)
+int	Response::findQuary(std::string real, std::string &newstr)
 {
 	struct stat	s;
 	std::string	str;
@@ -714,14 +702,14 @@ void	Response::searchForAnyQuary(size_t size, size_t index)
 		this->Path_info = this->path.substr(index, this->path.size() - index);
 }
 
-void	Response::ft_parsPath(void)
+void	Response::parsPath(void)
 {
 	struct stat		s;
 	std::string		str;
 	size_t			index = 0;
 	size_t			size = 0;
 
-	size = ft_findQuary(this->path, str);
+	size = findQuary(this->path, str);
 	index = this->path.find('/', 1);
 	if (index != std::string::npos && !size)
     	str = this->path.substr(0, index);
@@ -742,11 +730,11 @@ void	Response::ft_parsPath(void)
 	{
 		searchForAnyQuary(size, str.size());
 	}
-	ft_extensions(str);
+	findExtensions(str);
 }
 
 
-void	Response::ft_isPathSafe(void)
+void	Response::isPathSafe(void)
 {
 	if (this->request.at("path").toString().find("/../") == std::string::npos
 		&& this->request.at("path").toString().find("/..") == std::string::npos)
@@ -754,7 +742,7 @@ void	Response::ft_isPathSafe(void)
 	updateStatusCode(403);
 }
 
-void	Response::ft_finde(void)
+void	Response::finde(void)
 {
 	std::string	dest = this->path;
 	size_t		i = 0;
@@ -890,7 +878,7 @@ void	Response::splitInfo()
 
 int	Response::fillinfo(void)
 {
-	if (ft_readStaticFileForSession("StaticFileFD"))
+	if (readStaticFileForSession("StaticFileFD"))
 		return (1);
 	std::string	olCookie = Cookie;
 	if (olCookie[0])
@@ -961,13 +949,13 @@ int	Response::checkfile(void)
 	return (1);
 }
 
-void	Response::ft_getContentFile(void)
+void	Response::getContentFile(void)
 {
 	if (this->type == ISFILE)
 	{
 		checkfile();
 		if (!env || this->extension[0] == '\0')
-			ft_readStaticFile(this->path);
+			readStaticFile(this->path);
 		else if (this->extension[0] != '\0' && env)
 		{
 			char	*arv[] =
@@ -986,18 +974,18 @@ void	Response::ft_getContentFile(void)
 			this->path += "/";
 		if (!this->blue_print.conf.showDir)
 			updateStatusCode(403);
-		ft_listDer();
+		listDer();
 		return ;
 	}
 }
 
-void	Response::ft_pathType(void)
+void	Response::pathType(void)
 {
 	struct stat	s;
 
-	ft_finde();
+	finde();
 	this->path.insert(0, this->blue_print.conf.root);
-	ft_parsPath();
+	parsPath();
 	if (stat(this->path.c_str(), &s))
 		return ;
 	if (S_ISDIR(s.st_mode))
@@ -1100,7 +1088,7 @@ void	Response::DeleteStaticFile(std::string fileName)
 		this->status_code = 204;
 }
 
-void	Response::ft_Delete(void)
+void	Response::Delete(void)
 {
 	if (this->type == ISDIRE)
 		updateStatusCode(403);
@@ -1145,7 +1133,7 @@ void	Response::ft_Delete(void)
 	}
 }
 
-void	Response::ft_PostMethod(void)
+void	Response::PostMethod(void)
 {
 	if (this->type == ISFILE)
 	{
@@ -1196,17 +1184,17 @@ void	Response::ft_PostMethod(void)
 		{
 			srand(time(NULL));
 			this->path.append(generateRandom(10) + ".file");
-			ft_PosteStaticFile();
+			PosteStaticFile();
 		}
 	}
 }
 
-void	Response::ft_parsURL(void)
+void	Response::parsURL(void)
 {
 	std::stringstream	ss;
 
-	ft_isPathSafe();
-	ft_pathType();
+	isPathSafe();
+	pathType();
 	if (this->blue_print.conf.URL[0] && this->blue_print.conf.URL != this->path)
 	{
 		if (this->blue_print.conf.status != 301 && this->blue_print.conf.status != 302)
@@ -1245,7 +1233,7 @@ void	Response::checkDiUpload(void)
 	}
 }
 
-void	Response::ft_PosteStaticFile(void)
+void	Response::PosteStaticFile(void)
 {
 	ssize_t		num;
 	char		buff[BUFFER_SIZE];
@@ -1361,14 +1349,14 @@ std::string	Response::generateHttpHeaders()
 	return (headers);
 }
 
-void	Response::ft_treatExFilAndDer(void)
+void	Response::treatExFilAndDer(void)
 {
 	if (this->request.at("method").toString() == "GET")
-		ft_getContentFile();
+		getContentFile();
 	else if (this->request.at("method").toString() == "DELETE")
-		ft_Delete();
+		Delete();
 	else if (this->request.at("method").toString() == "POST")
-		ft_PostMethod();
+		PostMethod();
 	else
 		updateStatusCode(501);
 }
@@ -1459,7 +1447,7 @@ void	Response::treatException(const std::exception &e)
 		this->bodySize = 0;
 	SendBffer();
 	if (env && this->status_code != 501)
-		ft_free();
+		free();
 	if ((this->status_code == 302 || this->status_code == 301)
 		&& (this->request.at("connected").toBool()))
 	{
@@ -1491,27 +1479,27 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	(void)blue_print;
 	try
 	{
-		ft_setResponseMembers();
+		setResponseMembers();
 		fillOtherHeaders();
 		if (checkStatusCode(status_code))
 			updateStatusCode(status_code);
 		if (icanRead)
 		{
 			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
-			ft_readStaticFile(this->path);
+			readStaticFile(this->path);
 			return ;
 		}
 		this->blue_print = event.getHost(request.at("serverIndex").toULong());
-		ft_parsURL();
+		parsURL();
 		if (!this->type || (this->arryFilesO["StaticFileFDP"] != -1 && this->request.at("method").toString() == "POST"))
 		{
 			if (this->request.at("method").toString() == "POST")
-				ft_PosteStaticFile();
+				PosteStaticFile();
 			else
 				updateStatusCode(404);
 		}
 		else
-			ft_treatExFilAndDer();
+			treatExFilAndDer();
 	}
 	catch (const std::exception &e)
 	{
