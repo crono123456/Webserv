@@ -553,7 +553,6 @@ void	Response::SendBffer(void)
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
-	// std::cerr << buffer << std::endl;
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -744,25 +743,27 @@ void	Response::isPathSafe(void)
 
 void	Response::finde(void)
 {
-	std::string	dest = this->path;
+	std::string	dest;
 	size_t		i = 0;
 	long		size = 0;
 	size_t		start = 0;
 	size_t		newsize = 0;
+	Block		oldBlock = blue_print;
 
-	while (i < this->blue_print.conf.locations.size())
+	while (i < oldBlock.conf.locations.size())
 	{
-		start = this->blue_print.conf.locations[i].wayPoint.size();
+		dest = this->path;
+		start = oldBlock.conf.locations[i].wayPoint.size();
 		size = dest.size() - start;
 		if (size <= (long)dest.size() && size >= 0)
 			dest.erase(start, size);
-		if (dest == this->blue_print.conf.locations[i].wayPoint)
+		if (dest == oldBlock.conf.locations[i].wayPoint)
 		{
-			size = this->blue_print.conf.locations[i].wayPoint.size();
+			size = oldBlock.conf.locations[i].wayPoint.size();
 			if (newsize <= start)
 			{
 				newsize = size;
-				this->blue_print = this->blue_print.conf.locations[i];
+				this->blue_print = oldBlock.conf.locations[i];
 			}
 		}
 		i++;
@@ -984,6 +985,8 @@ void	Response::pathType(void)
 	struct stat	s;
 
 	finde();
+	if (this->blue_print.conf.root[this->blue_print.conf.root.size() - 1] != '/')
+		this->blue_print.conf.root += '/';
 	this->path.insert(0, this->blue_print.conf.root);
 	parsPath();
 	if (stat(this->path.c_str(), &s))
@@ -1021,6 +1024,7 @@ std::string	getStatusText(Response &response)
 		myMap[400] = "Bad Request";
 		myMap[403] = "Forbidden";
 		myMap[404] = "Not Found";
+		myMap[405] = "Method Not Allowed"; 
 		myMap[500] = "Internal Server Error";
 		myMap[501] = "Not Implemented";
 		myMap[502] = "Bad Gateway";
@@ -1205,7 +1209,7 @@ void	Response::parsURL(void)
 		throw std::runtime_error(ss.str());
 	}
 	if (!(this->blue_print.conf.methods & this->request.at("request_methodL").toLong()))
-		updateStatusCode(403);
+		updateStatusCode(405);
 	if (blue_print.conf.cgi.find(extension) != blue_print.conf.cgi.end())
 	{
 		if (this->type == ISFILE && this->extension[0] != '\0' && this->blue_print.conf.cgi.empty()
@@ -1358,7 +1362,7 @@ void	Response::treatExFilAndDer(void)
 	else if (this->request.at("method").toString() == "POST")
 		PostMethod();
 	else
-		updateStatusCode(501);
+		updateStatusCode(405);
 }
 
 void	EventManager::Event::sendResponse(json &input){
@@ -1384,19 +1388,19 @@ Response::Response(json &jsonValue, std::map<std::string, json> &sess, EventMana
 
 void	EventManager::Event::pipeWrite(json &input)
 {
-	int	pevent = getRevent();
-
-	if (pevent & (POLLERR | POLLHUP))
-		return (mark(), remove());
-	if (!(pevent & POLLOUT))
-		return (postpone());
-	if (input.empty())
-		input = getData();
-	if (input.at("reqBody").toJson().find("max_size") == input.at("reqBody").toJson().end())
-		input.at("reqBody").toJson()["max_size"] = 0UL;
-	Response	response(input, this->getSessions(), *this);
 	try
 	{
+		int	pevent = getRevent();
+	
+		if (input.empty())
+			input = getData();
+		if (input.at("reqBody").toJson().find("max_size") == input.at("reqBody").toJson().end())
+			input.at("reqBody").toJson()["max_size"] = 0UL;
+		Response	response(input, this->getSessions(), *this);
+		if (pevent & (POLLERR | POLLHUP))
+			return (setAfterWritToCGI(response));
+		if (!(pevent & POLLOUT))
+			return (postpone());
 		writToCGI(response);
 	}
 	catch(const std::exception& e)
@@ -1462,13 +1466,12 @@ int	checkStatusCode(int statusCode)
 {
 	std::vector<int>	validStatus;
 
-	if (!statusCode)
-		return (0);
 	validStatus.push_back(200);
 	validStatus.push_back(201);
 	validStatus.push_back(204);
 	validStatus.push_back(301);
 	validStatus.push_back(302);
+	validStatus.push_back(0);
 	if (std::find(validStatus.begin(), validStatus.end(), statusCode) != validStatus.end())
 		return (0);
 	return (1);

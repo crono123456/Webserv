@@ -17,6 +17,7 @@ void	deleteBodyFile(Response &response, std::string name)
 	if (std::remove(name.c_str()))
 	{
 		response.status_code = 403;
+		response.icanRead = false;
 		response.request["Object"] = response.toJson();
 		response.event.remove();
 		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
@@ -68,6 +69,7 @@ void	checkStatusCode(Response &response)
 {
 	if (response.status_code == 500)
 	{
+		response.icanRead = false;
 		response.request["Object"] = response.toJson();
 		response.event.remove();
 		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
@@ -84,6 +86,7 @@ void	readingFromBufferFile(Response &response, char *buff, ssize_t &n)
     n = read(response.arryFilesO["first_arryFdIN"], buff, BUFFER_SIZE);
 	if (n < 0)
 	{
+		response.icanRead = false;
 		response.status_code = 500;
 		ft_killprogram(response);
 		closeFile(response, "cgiOutputFD");
@@ -136,6 +139,7 @@ void    ReadCgiOutput(Response &response)
 		response.arryFilesO["cgiOutputFD"] = response.event.create(str, O_RDWR | O_CREAT, 0644);
 		if (response.arryFilesO["cgiOutputFD"] < 0)
 		{
+			response.icanRead = false;
 			response.status_code = 500;
 			ft_killprogram(response);
 			response.request["Object"] = response.toJson();
@@ -168,6 +172,7 @@ void	writeToCgi(Response &response, std::string buffer)
 void	throwProgramError(Response &response)
 {
 	response.bodySize = 0;
+	response.icanRead = false;
 	response.status_code = 500;
 	closeFile(response, "requestBodyFD");
 	deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
@@ -181,10 +186,13 @@ void	throwProgramError(Response &response)
 
 void	setAfterWritToCGI(Response &response)
 {
-	closeFile(response, "requestBodyFD");
-	response.icanRead = true;
 	response.bodySize = 0;
-	deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
+	response.icanRead = true;
+	if (response.arryFilesO["requestBodyFD"] >= 0)
+	{
+		closeFile(response, "requestBodyFD");
+		deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
+	}
 	response.request["Object"] = response.toJson();
 	response.event.remove();
 	response.request["fd"] = response.arryFilesO["first_arryFdIN"];
@@ -233,11 +241,15 @@ void	initPipe(Response &response)
 	int second_arryFd[2];
 
 	if (response.event.pipe(first_arryFd) < 0)
+	{
+		response.icanRead = false;
 		throw std::runtime_error("500");
+	}
 	initFileTracking(response, "first_arryFdIN", first_arryFd[0]);
 	initFileTracking(response, "first_arryFdOU", first_arryFd[1]);
 	if (response.event.pipe(second_arryFd) < 0)
 	{
+		response.icanRead = false;
 		trackedFiles(response);
 		throw std::runtime_error("500");
 	}
@@ -267,6 +279,7 @@ void    ft_executCgi(Response &response)
 		response.request["reqBody"] = json(std::pair<std::string, JsonValue>("nameFile", JsonValue("/tmp/" + response.event.getData().at("ip").toString() + ".body")));
 	if (response.pid < 0)
 	{
+		response.icanRead = false;
 		trackedFiles(response);
 		throw std::runtime_error("500");
 	}
