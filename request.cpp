@@ -145,7 +145,7 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line, WebServer& 
 	skipWhiteSpaces(value);
 	headerSize += key.length() + value.length();
 	//^	check limits of header
-	if (!checkLimitHeaders(headerSize, web))
+	if (!checkLimitHeaders(headerSize, web) || value.find('\r') != string::npos || value.find('\n') != string::npos || value.find('\0') != string::npos)
 		return (obj["status"] = 400, 0);
 	strtoLower(key);
 	if (headers.find(key) != headers.end())
@@ -233,7 +233,7 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	if (words.size() != 3)
 		return (obj["status"] = 400, 1);
 	if (words[0] != "DELETE" && words[0] != "POST" && words[0] != "GET")
-		return (obj["status"] = 501, 1);
+		return (obj["status"] = 405, 1);
 	if (words[2] != "HTTP/1.1" && words[2] != "HTTP/1.0")
 		return (obj["status"] = 400, 1);
 	obj["method"] = words[0];
@@ -274,7 +274,7 @@ void	EventManager::Event::readRequest(json &obj){
 		return requeue();
 	obj.erase("parse");
 	obj.erase("reqMssg");
-	//cout << obj << endl;
+	cout << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }
