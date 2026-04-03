@@ -246,6 +246,7 @@ bool	EventManager::Event::timedout()
 
 void	EventManager::Event::mark(){
 	_manager->mark(_index);
+	// _manager->stop();
 }
 
 void	EventManager::Event::removeFd(json &input){

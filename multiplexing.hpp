@@ -14,7 +14,7 @@
 
 
 #define MAXPOLLFD 900
-#define MAXTIME 10
+#define MAXTIME 60
 #define MAXBUFF 8000
 
 enum	logmode{
@@ -105,7 +105,7 @@ class EventManager
 				void	unlink(const string& path);
 				void	wait(int *wait_data);
 				void	reset();
-				void	log(json info);
+				void	log(logmode mode, int status, string method);
 		};
 		EventManager();
 		~EventManager();
@@ -146,6 +146,7 @@ class EventManager
 		void	clean_fname(size_t index, const string &path);
 		void	clean_pid(size_t index, int *wait_data);
 		void	reset_data(size_t index);
+		void	log(size_t index, string message);
 	private:
 		size_t				_poll_fds;
 		size_t				_file_fds;
