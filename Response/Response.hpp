@@ -39,6 +39,7 @@ class Response
 		std::map<std::string, json>	&sessions;
 		std::map<std::string, int>	arryFilesO;
 		EventManager::Event			&event;
+		std::string					emptyLine;
 		std::string					buffer;
 		std::string					path;
 		std::string					OldPath;

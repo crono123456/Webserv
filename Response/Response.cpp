@@ -59,6 +59,7 @@ json	Response::toJson(void)
 	Data["removeHeaders"] = removeHeaders;
 	Data["icanReadListing"] = icanReadListing;
 	Data["BufferListingDName"] = BufferListingDName;
+	Data["emptyLine"] = emptyLine;
 	setOFiles(Data);
 	return (Data);
 }
@@ -100,6 +101,7 @@ void	Response::toValue(json &Data)
 	removeHeaders = Data.at("removeHeaders").toBool();
 	icanReadListing = Data.at("icanReadListing").toBool();
 	BufferListingDName = Data.at("BufferListingDName").toString();
+	emptyLine = Data.at("emptyLine").toString();
 	getOFiles(Data);
 }
 
@@ -401,6 +403,7 @@ void	Response::setResponseMembers(void)
 	this->normalSize = 0;
 	this->bytesSent = 0;
 	this->icanRead = false;
+	this->emptyLine = "\r\n";
 	this->haveHeaderFormat = true;
 	this->myDirectory = event.getdir();
 	this->removeHeaders = false;
@@ -491,6 +494,7 @@ void    Response::removeCgiHeaders(void)
 	size_t		end = 0;
 	size_t		oend = 0;
 	int			check = 0;
+	int			start = 0;
 	size_t		i;
 	int			checkBodySize = 0;
 
@@ -513,15 +517,21 @@ void    Response::removeCgiHeaders(void)
 			if (check == 2)
 				break ;
 			check = ft_checkCgiHeaders(str);
+			if (!start && !check)
+			{
+				emptyLine = "\r\n";
+				return ;
+			}
 			if (!check)
 				break ;
 			check = tackeCgivalue(str, *this, checkBodySize);
 			if (check)
+			{
 				buffer.erase(oend, end - oend + 2);
-			if (!check)
-				oend = end + 2;
-			else
 				end = oend - 2;
+			}
+			else
+				oend = end + 2;
 			if (!checkBodySize)
 				bodySize -= str.size() + 2;
 			end = buffer.find("\r\n", end + 2);
@@ -532,11 +542,13 @@ void    Response::removeCgiHeaders(void)
 					bodySize -= 2;
 				return ;
 			}
+			start = 1;
 		}	
 	}
 	buffer.clear();
 	removeHeaders = false;
 	icanRead = false;
+	emptyLine = "\r\n";
 	contentType.clear();
 	statusText.clear();
 	bodySize = 0;
@@ -553,6 +565,7 @@ void	Response::SendBffer(void)
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
+	std::cerr << buffer << std::endl;
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -1012,25 +1025,27 @@ std::string	Response::getContentLength(void)
 
 std::string	getStatusText(Response &response)
 {
-	std::map<int, std::string>	myMap;
+	std::map<int, std::string>				myMap;
+	std::map<int, std::string>::iterator	it;
 
-	if (!response.statusText[0])
-	{
-		myMap[200] = "OK";
-		myMap[201] = "Created";
-		myMap[204] = "No Content";
-		myMap[301] = "Moved Permanently";
-		myMap[302] = "Moved Temporarily";
-		myMap[400] = "Bad Request";
-		myMap[403] = "Forbidden";
-		myMap[404] = "Not Found";
-		myMap[405] = "Method Not Allowed"; 
-		myMap[500] = "Internal Server Error";
-		myMap[501] = "Not Implemented";
-		myMap[502] = "Bad Gateway";
-		return (myMap[response.status_code]);
-	}
-	return (response.statusText);
+	myMap[200] = "OK";
+	myMap[201] = "Created";
+	myMap[204] = "No Content";
+	myMap[301] = "Moved Permanently";
+	myMap[302] = "Moved Temporarily";
+	myMap[400] = "Bad Request";
+	myMap[403] = "Forbidden";
+	myMap[404] = "Not Found";
+	myMap[405] = "Method Not Allowed"; 
+	myMap[500] = "Internal Server Error";
+	myMap[501] = "Not Implemented";
+	myMap[502] = "Bad Gateway";
+	it = myMap.find(response.status_code);
+	if (it != myMap.end() && it->second == response.statusText)
+		return (response.statusText);
+	else if (response.statusText[0])
+		response.status_code = 200;
+	return (myMap[response.status_code]);
 }
 
 std::string Response::getDate(void)
@@ -1332,9 +1347,9 @@ std::string	Response::generateHttpHeaders()
 
 	if (!this->status_code)
 		this->status_code = 200;
+	headers = ' ' + getStatusText(*this) + "\r\n";
 	ss << this->status_code;
-	headers = headers + "HTTP/1.0" + " ";
-	headers += ss.str() + " " + getStatusText(*this) + "\r\n";
+	headers.insert(0, "HTTP/1.0 " + ss.str());
 	if (this->location[0])
 		headers += "Location: " + this->location + "\r\n";
 	headers += "Date: " + getDate() + "\r\n";
@@ -1348,9 +1363,7 @@ std::string	Response::generateHttpHeaders()
 		headers += "Connection: keep-alive\r\n";
 	else
 		headers += "Connection: close\r\n";
-	if (!icanRead)
-		headers += "\r\n";
-	return (headers);
+	return (headers + emptyLine);
 }
 
 void	Response::treatExFilAndDer(void)
