@@ -59,7 +59,8 @@ Evariable::Evariable(Response &response)
 		"SERVER_NAME",
 		"SERVER_SOFTWARE",
 		"REDIRECT_STATUS",
-		"REQUEST_METHOD"
+		"REQUEST_METHOD",
+		"SERVER_PROTOCOL"
 	};
 	mymap[keys[0]] = "CGI/1.1";
 	mymap[keys[1]] = response.request.at("path").toString();
@@ -72,6 +73,7 @@ Evariable::Evariable(Response &response)
 	mymap[keys[6]] = "MyServer/0.1";
 	mymap[keys[7]] = "200";
 	mymap[keys[8]] = response.request.at("method").toString();
+	mymap[keys[9]] = "HTTP/1.0";
 	while (i < response.request.at("headers").toJson().getKeys().size())
 	{
 		mymap[toUpper(response.request.at("headers").toJson().getKeys()[i])] = response.request.at("headers").toJson().at(response.request.at("headers").toJson().getKeys()[i]).toString();
