@@ -86,6 +86,7 @@ void	readingFromBufferFile(Response &response, char *buff, ssize_t &n)
 	std::string	str;
 
     n = read(response.arryFilesO["first_arryFdIN"], buff, BUFFER_SIZE);
+	// std::cerr << "------------------------------------------------------> == " << n << std::endl;
 	if (n < 0)
 	{
 		response.icanRead = false;
@@ -171,6 +172,7 @@ void    ReadCgiOutput(Response &response)
 
 void	writeToCgi(Response &response, std::string buffer)
 {
+	// std::cerr  << "*******************************************" << buffer << std::endl;
 	ssize_t	n = write(response.arryFilesO["second_arryFdOU"], buffer.c_str(), buffer.size());
 	response.bodySize += n;
 }

@@ -308,6 +308,8 @@ void	Response::listDer(void)
 			getContentFile();
 			return ;
 		}
+		if (!this->blue_print.conf.showDir)
+			updateStatusCode(404);
 		request["connected"] = false;
 		this->myDirectory = event.opendir(this->path);
 		if (!this->myDirectory)
@@ -560,12 +562,18 @@ void	Response::SendBffer(void)
 	unsigned long	size = buffer.size();
 	long			newSize;
 
+	// std::cerr << buffer << std::endl;
 	if (removeHeaders)
+	{
+		// std::cerr << "-------------------------1---------------------------" << std::endl;
 		removeCgiHeaders();
+		status_code = 200;
+	}
 	if (!bytesSent)
-		buffer.insert(0, generateHttpHeaders());
+	buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
-	std::cerr << buffer << std::endl;
+	// std::cerr << "----------------------2------------------------------" << std::endl;
+	// std::cerr << buffer << std::endl;
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -986,8 +994,6 @@ void	Response::getContentFile(void)
 	{
 		if (this->path[this->path.size() - 1] != '/')
 			this->path += "/";
-		if (!this->blue_print.conf.showDir)
-			updateStatusCode(403);
 		listDer();
 		return ;
 	}
@@ -1168,11 +1174,12 @@ void	Response::PostMethod(void)
 		}
 		else if (this->extension[0] != '\0' && env)
 		{
-			if (!this->blue_print.conf.upload)
-			{
-				DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
-				updateStatusCode(403);
-			}
+			// if (!this->blue_print.conf.upload)
+			// {
+			// 	std::cerr << "kkkkkkkkkkkkkkkkkkkk" << std::endl;
+			// 	DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
+			// 	updateStatusCode(403);
+			// }
 			char	*arv[] =
 			{
 				(char *)this->blue_print.conf.cgi[this->extension].c_str(),
@@ -1180,6 +1187,7 @@ void	Response::PostMethod(void)
 			};
 			this->arv = arv;
 			this->bodySize = 0;
+			// std::cerr  << "**********************1*********************" << std::endl;
 			ft_executCgi(*this);
 		}
 		else
@@ -1353,8 +1361,8 @@ std::string	Response::generateHttpHeaders()
 	if (this->location[0])
 		headers += "Location: " + this->location + "\r\n";
 	headers += "Date: " + getDate() + "\r\n";
-	headers += getContentLength();
 	headers += getContentType();
+	headers += getContentLength();
 	if (this->Cookie[0] && !this->request.at("headers").toJson().at("cookie").toString()[0])
 		headers += "Set-Cookie: " + this->Cookie + "\r\n";
 	else if (request.at("headers").toJson().at("cookie").toString()[0])
@@ -1404,7 +1412,7 @@ void	EventManager::Event::pipeWrite(json &input)
 	try
 	{
 		int	pevent = getRevent();
-	
+		
 		if (input.empty())
 			input = getData();
 		if (input.at("reqBody").toJson().find("max_size") == input.at("reqBody").toJson().end())
