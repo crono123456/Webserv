@@ -778,6 +778,10 @@ void	Response::finde(void)
 		size = dest.size() - start;
 		if (size <= (long)dest.size() && size >= 0)
 			dest.erase(start, size);
+		if (oldBlock.conf.locations[i].wayPoint[start - 1] != '/')
+			oldBlock.conf.locations[i].wayPoint += '/';
+		if (dest[dest.size() - 1] != '/')
+			dest += '/';
 		if (dest == oldBlock.conf.locations[i].wayPoint)
 		{
 			size = oldBlock.conf.locations[i].wayPoint.size();
