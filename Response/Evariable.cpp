@@ -22,6 +22,7 @@ void	Evariable::ft_setenv(void)
 	while (it != mymap.end())
 	{
 		str = it->first + "=" + it->second;
+		// std::cerr << str << std::endl;
 		env[i] = ft_strcopy(str);
 		i++;
 		it++;
@@ -50,6 +51,7 @@ Evariable::Evariable(Response &response)
 {
 	size_t				i = 0;
 	std::stringstream	ss;
+	std::string			key;
 	std::string keys[] = {
 		"GATEWAY_INTERFACE",
 		"SCRIPT_NAME",
@@ -74,9 +76,16 @@ Evariable::Evariable(Response &response)
 	mymap[keys[7]] = "200";
 	mymap[keys[8]] = response.request.at("method").toString();
 	mymap[keys[9]] = "HTTP/1.0";
+	if (response.request.at("method").toString() == "POST")
+	{
+		ss << response.request.at("reqBody").toJson().at("max_size").toULong();
+		mymap["CONTENT_LENGTH"] = ss.str();
+	}
 	while (i < response.request.at("headers").toJson().getKeys().size())
 	{
-		mymap[toUpper(response.request.at("headers").toJson().getKeys()[i])] = response.request.at("headers").toJson().at(response.request.at("headers").toJson().getKeys()[i]).toString();
+		key = toUpper(response.request.at("headers").toJson().getKeys()[i]);
+		if (key != "HTTP_TRANSFER_ENCODING")
+			mymap[key] = response.request.at("headers").toJson().at(response.request.at("headers").toJson().getKeys()[i]).toString();
 		i++;
 	}
 	env = new char*[mymap.size() + 1];
