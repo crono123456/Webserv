@@ -17,7 +17,11 @@ void	Block::parseBlock(string& configFile, size_t& start, vector<string>& values
 		if (values[0] == "host")
 			checkSimilarity(servers, this->wayPoint);
 		else
+		{
+			if (this->wayPoint[0] != '/')
+				throw runtime_error("No / prefix");
 			checkSimilarity(conf.locations, this->wayPoint);
+		}
 	}
 	start = f + 1;
 	while (f < configFile.size())
