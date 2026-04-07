@@ -40,6 +40,8 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 				throw runtime_error("Wrong values number");
 			if (nameBlock != "server")
 				conf.cgi.clear();
+			if (values[0][0] != '.' || std::count(values[0].begin(), values[0].end(), '.') != 1)
+				throw runtime_error("Invalid Extention");
 			checkSimilarity(values[0], conf.cgi);
 			conf.cgi[values[0]] = values[1];
 			break;
