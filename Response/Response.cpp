@@ -562,7 +562,6 @@ void	Response::SendBffer(void)
 	unsigned long	size = buffer.size();
 	long			newSize;
 
-	// std::cerr << buffer << std::endl;
 	if (removeHeaders)
 		removeCgiHeaders();
 	if (!bytesSent)
