@@ -429,7 +429,8 @@ void	Response::findExtensions(std::string str)
 	size_t	index = str.rfind('.');
 
 	this->cgiFile = str;
-	this->path = str;
+	if (str[0])
+		this->path = str;
 	if (index == std::string::npos)
 	{
 		this->extension = "";
@@ -740,9 +741,7 @@ void	Response::parsPath(void)
         str = this->path.substr(0, index);
     }
 	if (index != std::string::npos)
-	{
 		searchForAnyQuary(size, str.size());
-	}
 	findExtensions(str);
 }
 
@@ -788,6 +787,8 @@ void	Response::finde(void)
 	}
 	OldPath = this->path.substr(0, newsize);
 	this->path.erase(0, newsize);
+	if (path[0] != '/')
+		path.insert(0, "/");
 }
 
 std::string	Response::findCookie(std::string cookies)
@@ -999,10 +1000,11 @@ void	Response::getContentFile(void)
 void	Response::pathType(void)
 {
 	struct stat	s;
-
+	
 	finde();
-	if (this->blue_print.conf.root[this->blue_print.conf.root.size() - 1] != '/')
-		this->blue_print.conf.root += '/';
+	size_t		size = this->blue_print.conf.root.size() - 1;
+	if (this->blue_print.conf.root[size] == '/')
+		this->blue_print.conf.root.erase(size, 1);
 	this->path.insert(0, this->blue_print.conf.root);
 	parsPath();
 	if (stat(this->path.c_str(), &s))
