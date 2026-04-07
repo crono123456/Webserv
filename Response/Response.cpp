@@ -737,6 +737,7 @@ void	Response::parsPath(void)
     }
 	if (index != std::string::npos)
 		searchForAnyQuary(size, str.size());
+	
 	findExtensions(str);
 }
 
