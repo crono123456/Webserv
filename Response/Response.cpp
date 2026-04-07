@@ -564,16 +564,10 @@ void	Response::SendBffer(void)
 
 	// std::cerr << buffer << std::endl;
 	if (removeHeaders)
-	{
-		// std::cerr << "-------------------------1---------------------------" << std::endl;
 		removeCgiHeaders();
-		status_code = 200;
-	}
 	if (!bytesSent)
 	buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
-	// std::cerr << "----------------------2------------------------------" << std::endl;
-	// std::cerr << buffer << std::endl;
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -1178,12 +1172,11 @@ void	Response::PostMethod(void)
 		}
 		else if (this->extension[0] != '\0' && env)
 		{
-			// if (!this->blue_print.conf.upload)
-			// {
-			// 	std::cerr << "kkkkkkkkkkkkkkkkkkkk" << std::endl;
-			// 	DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
-			// 	updateStatusCode(403);
-			// }
+			if (!this->blue_print.conf.upload)
+			{
+				DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
+				updateStatusCode(403);
+			}
 			char	*arv[] =
 			{
 				(char *)this->blue_print.conf.cgi[this->extension].c_str(),
@@ -1191,7 +1184,6 @@ void	Response::PostMethod(void)
 			};
 			this->arv = arv;
 			this->bodySize = 0;
-			// std::cerr  << "**********************1*********************" << std::endl;
 			ft_executCgi(*this);
 		}
 		else

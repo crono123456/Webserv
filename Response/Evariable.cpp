@@ -70,7 +70,10 @@ Evariable::Evariable(Response &response)
 		mymap[keys[1]].insert(0, "/");
 	mymap[keys[2]] = response.cgiFile;
 	mymap[keys[3]] = response.Query_string;
-	mymap[keys[4]] = response.Path_info;
+	if (response.Path_info[0])
+		mymap[keys[4]] = response.Path_info;
+	else
+		mymap[keys[4]] = "/";
 	mymap[keys[5]] = "serverName";
 	mymap[keys[6]] = "MyServer/0.1";
 	mymap[keys[7]] = "200";
