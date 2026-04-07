@@ -497,7 +497,6 @@ void    Response::removeCgiHeaders(void)
 	size_t		end = 0;
 	size_t		oend = 0;
 	int			check = 0;
-	int			start = 0;
 	size_t		i;
 	int			checkBodySize = 0;
 
@@ -520,11 +519,6 @@ void    Response::removeCgiHeaders(void)
 			if (check == 2)
 				break ;
 			check = ft_checkCgiHeaders(str);
-			if (!start && !check)
-			{
-				emptyLine = "\r\n";
-				return ;
-			}
 			if (!check)
 				break ;
 			check = tackeCgivalue(str, *this, checkBodySize);
@@ -543,9 +537,10 @@ void    Response::removeCgiHeaders(void)
 			{
 				if (!checkBodySize)
 					bodySize -= 2;
+				if (!contentType[0])
+					break ;
 				return ;
 			}
-			start = 1;
 		}	
 	}
 	buffer.clear();
@@ -566,7 +561,7 @@ void	Response::SendBffer(void)
 	if (removeHeaders)
 		removeCgiHeaders();
 	if (!bytesSent)
-	buffer.insert(0, generateHttpHeaders());
+		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
