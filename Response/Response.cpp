@@ -785,6 +785,8 @@ void	Response::finde(void)
 	this->path.erase(0, newsize);
 	if (path[0] != '/')
 		path.insert(0, "/");
+	if (request.at("reqBody").toJson().at("max_size").toULong() > blue_print.conf.max_body_size)
+		updateStatusCode(400);
 }
 
 std::string	Response::findCookie(std::string cookies)
