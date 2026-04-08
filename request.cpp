@@ -33,7 +33,6 @@ int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 	size_t&		size = body.at("size").toULong();
 	long&		fd = body.at("fd").toLong();
 	size_t&		serverIndex = obj.at("serverIndex").toULong();
-	cout << "serverIndex: " << serverIndex << endl;
 	WebServer&	web = e.getConfig();
 	size_t		hexEnd = buff.find("\r\n");
 	size_t		dataEnd;
@@ -279,7 +278,7 @@ void	EventManager::Event::readRequest(json &obj){
 		return requeue();
 	obj.erase("parse");
 	obj.erase("reqMssg");
-	cerr << obj << endl;
+	//cerr << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }
