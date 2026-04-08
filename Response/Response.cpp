@@ -750,18 +750,18 @@ void	Response::isPathSafe(void)
 	updateStatusCode(403);
 }
 
-void	Response::finde(void)
+void	findLocation(Response &response)
 {
 	std::string	dest;
 	size_t		i = 0;
 	long		size = 0;
 	size_t		start = 0;
 	size_t		newsize = 0;
-	Block		oldBlock = blue_print;
+	Block		oldBlock = response.blue_print;
 
 	while (i < oldBlock.conf.locations.size())
 	{
-		dest = this->path;
+		dest = response.path;
 		start = oldBlock.conf.locations[i].wayPoint.size();
 		size = dest.size() - start;
 		if (size <= (long)dest.size() && size >= 0)
@@ -776,17 +776,15 @@ void	Response::finde(void)
 			if (newsize <= start)
 			{
 				newsize = size;
-				this->blue_print = oldBlock.conf.locations[i];
+				response.blue_print = oldBlock.conf.locations[i];
 			}
 		}
 		i++;
 	}
-	OldPath = this->path.substr(0, newsize);
-	this->path.erase(0, newsize);
-	if (path[0] != '/')
-		path.insert(0, "/");
-	if (request.find("reqBody") != request.end() && request.at("reqBody").toJson().at("max_size").toULong() > blue_print.conf.max_body_size)
-		updateStatusCode(400);
+	response.OldPath = response.path.substr(0, newsize);
+	response.path.erase(0, newsize);
+	if (response.path[0] != '/')
+		response.path.insert(0, "/");
 }
 
 std::string	Response::findCookie(std::string cookies)
@@ -999,7 +997,7 @@ void	Response::pathType(void)
 {
 	struct stat	s;
 	
-	finde();
+	findLocation(*this);
 	size_t		size = this->blue_print.conf.root.size() - 1;
 	if (this->blue_print.conf.root[size] == '/')
 		this->blue_print.conf.root.erase(size, 1);

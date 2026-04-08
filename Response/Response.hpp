@@ -75,7 +75,6 @@ class Response
         void		parsURL(void);
         void		isPathSafe(void);
         void		pathType(void);
-        void		finde(void);
         void		parsPath(void);
         void		findExtensions(std::string str);
 		void		treatExFilAndDer(void);
@@ -107,5 +106,6 @@ class Response
 };
 
 std::string	getStatusText(Response &response);
+void		findLocation(Response &response);
 
 #endif
