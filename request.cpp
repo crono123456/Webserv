@@ -27,15 +27,18 @@ static int	strToHex(size_t& num, string str)
 
 int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 {
-	json&	body = obj.at("reqBody").toJson();
-	string&	buff = obj.at("reqMssg").toString();
-	string&	name = body.at("nameFile").toString();
-	size_t&	size = body.at("size").toULong();
-	long&	fd = body.at("fd").toLong();
-	size_t	hexEnd = buff.find("\r\n");
-	size_t	dataEnd;
-	size_t	start = 0;
-	size_t	hexNbr = 0;
+	json&		body = obj.at("reqBody").toJson();
+	string&		buff = obj.at("reqMssg").toString();
+	string&		name = body.at("nameFile").toString();
+	size_t&		size = body.at("size").toULong();
+	long&		fd = body.at("fd").toLong();
+	size_t&		serverIndex = obj.at("serverIndex").toULong();
+	cout << "serverIndex: " << serverIndex << endl;
+	WebServer&	web = e.getConfig();
+	size_t		hexEnd = buff.find("\r\n");
+	size_t		dataEnd;
+	size_t		start = 0;
+	size_t		hexNbr = 0;
 
 	if (fd == -1)
 	{
@@ -52,6 +55,8 @@ int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 		if (!strToHex(hexNbr, buff.substr(start,  hexEnd)))
 			return (e.close(fd), obj["status"] = 400, 1);
 		size += hexNbr;
+		if (web.servers[serverIndex].conf.max_body_size < size)
+			return (obj["status"] = 400, 1);
 		start = hexEnd + 2;
 		data = buff.substr(start, dataEnd - start);
 		if (data.length() < hexNbr || (!hexNbr && data.length()))
@@ -274,7 +279,7 @@ void	EventManager::Event::readRequest(json &obj){
 		return requeue();
 	obj.erase("parse");
 	obj.erase("reqMssg");
-	// cout << obj << endl;
+	cerr << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }
