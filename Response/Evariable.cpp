@@ -61,7 +61,8 @@ Evariable::Evariable(Response &response)
 		"SERVER_SOFTWARE",
 		"REDIRECT_STATUS",
 		"REQUEST_METHOD",
-		"SERVER_PROTOCOL"
+		"SERVER_PROTOCOL",
+		"SCRIPT_FILENAME"
 	};
 	mymap[keys[0]] = "CGI/1.1";
 	mymap[keys[1]] = response.cgiFile.substr(size, response.cgiFile.size() - size);
@@ -74,6 +75,7 @@ Evariable::Evariable(Response &response)
 	mymap[keys[6]] = "200";
 	mymap[keys[7]] = response.request.at("method").toString();
 	mymap[keys[8]] = "HTTP/1.0";
+	mymap[keys[9]] = response.cgiFile;
 	if (response.request.at("method").toString() == "POST")
 	{
 		ss << response.request.at("reqBody").toJson().at("max_size").toULong();

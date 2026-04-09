@@ -15,7 +15,6 @@ int	ft_checkCgiHeaders(std::string &str)
 	while (str[i] && i == ' ')
 		i++;
 	size_t	pos = str.find(":", i);
-
     if (pos == std::string::npos || pos == 0)
 		return (0);
     return (1);
@@ -992,7 +991,7 @@ void	Response::getContentFile(void)
 	}
 }
 
-void	removeExtraS(std::string &path)
+std::string	removeExtraS(std::string path)
 {
 	int i = 0;
 	std::string	newpath;
@@ -1008,7 +1007,7 @@ void	removeExtraS(std::string &path)
         else
             i++;
     }
-    path = newpath;
+    return (newpath);
 }
 
 void	Response::pathType(void)
@@ -1018,8 +1017,8 @@ void	Response::pathType(void)
 	findLocation(*this);
 	this->path.insert(0, this->blue_print.conf.root);
 	parsPath();
-	removeExtraS(path);
-	removeExtraS(OldPath);
+	path = removeExtraS(path);
+	OldPath = removeExtraS(OldPath);
 	if (stat(this->path.c_str(), &s))
 		return ;
 	if (S_ISDIR(s.st_mode))
