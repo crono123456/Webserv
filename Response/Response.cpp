@@ -924,7 +924,6 @@ int	Response::checkfile(void)
 {
 	std::vector<std::string>::iterator	it = std::find(this->blue_print.conf.auth.begin(), this->blue_print.conf.auth.end(), path);
 
-	std::cerr << path << std::endl;
 	if (it == this->blue_print.conf.auth.end())
 		return (0);
 	if (*it != this->blue_print.conf.auth[0] && this->request.at("method").toString() == "GET")
@@ -1015,6 +1014,7 @@ void	Response::pathType(void)
 	struct stat	s;
 	
 	findLocation(*this);
+	this->blue_print.conf.root += "/";
 	this->path.insert(0, this->blue_print.conf.root);
 	parsPath();
 	path = removeExtraS(path);
