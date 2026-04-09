@@ -783,8 +783,6 @@ void	findLocation(Response &response)
 	}
 	response.OldPath = response.path.substr(0, newsize);
 	response.path.erase(0, newsize);
-	if (response.path[0] != '/')
-		response.path.insert(0, "/");
 }
 
 std::string	Response::findCookie(std::string cookies)
@@ -927,6 +925,7 @@ int	Response::checkfile(void)
 {
 	std::vector<std::string>::iterator	it = std::find(this->blue_print.conf.auth.begin(), this->blue_print.conf.auth.end(), path);
 
+	std::cerr << path << std::endl;
 	if (it == this->blue_print.conf.auth.end())
 		return (0);
 	if (*it != this->blue_print.conf.auth[0] && this->request.at("method").toString() == "GET")
@@ -993,16 +992,34 @@ void	Response::getContentFile(void)
 	}
 }
 
+void	removeExtraS(std::string &path)
+{
+	int i = 0;
+	std::string	newpath;
+
+    while (path[i])
+    {
+        newpath.append(1, path[i]);
+        if (path[i] == '/')
+        {
+            while (path[i] == '/')
+                i++;
+        }
+        else
+            i++;
+    }
+    path = newpath;
+}
+
 void	Response::pathType(void)
 {
 	struct stat	s;
 	
 	findLocation(*this);
-	size_t		size = this->blue_print.conf.root.size() - 1;
-	if (this->blue_print.conf.root[size] == '/')
-		this->blue_print.conf.root.erase(size, 1);
 	this->path.insert(0, this->blue_print.conf.root);
 	parsPath();
+	removeExtraS(path);
+	removeExtraS(OldPath);
 	if (stat(this->path.c_str(), &s))
 		return ;
 	if (S_ISDIR(s.st_mode))
