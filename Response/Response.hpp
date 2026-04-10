@@ -107,5 +107,6 @@ class Response
 
 std::string	getStatusText(Response &response);
 void		findLocation(Response &response);
+std::string	removeExtraS(std::string path);
 
 #endif
