@@ -1,23 +1,39 @@
 #include "multiplexing.hpp"
 
-size_t	getClientMaxBodySize(Block &server, string path)
+size_t	getClientMaxBodySize(Block block, string path)
 {
-	size_t	i = 0;
+	//cout << "=============================================\n";
+	std::string	dest;
+	size_t		i = 0;
+	long		size = 0;
+	size_t		start = 0;
+	size_t		newsize = 0;
+	Block		oldBlock = block;
 
-	// if (!server.conf.locations.size())
-		// return (server.conf.max_body_size);
-	if (path[path.length() - 1] != '/')
-		path += "/";
-	while (i < server.conf.locations.size())
+	while (i < oldBlock.conf.locations.size())
 	{
-		string wayPoint = server.conf.locations[i].wayPoint;
-		if (wayPoint[wayPoint.length() - 1] != '/')
-			wayPoint += "/";
-		if (wayPoint == path)
-			return (server.conf.locations[i].conf.max_body_size);
+		dest = path;
+		start = oldBlock.conf.locations[i].wayPoint.size();
+		size = dest.size() - start;
+		if (size <= (long)dest.size() && size >= 0)
+			dest.erase(start, size);
+		if (oldBlock.conf.locations[i].wayPoint[start - 1] != '/')
+			oldBlock.conf.locations[i].wayPoint += '/';
+		if (dest[dest.size() - 1] != '/')
+			dest += '/';
+		if (dest == oldBlock.conf.locations[i].wayPoint)
+		{
+			size = oldBlock.conf.locations[i].wayPoint.size();
+			if (newsize <= start)
+			{
+				newsize = size;
+				block = oldBlock.conf.locations[i];
+			}
+		}
 		i++;
 	}
-	return (server.conf.max_body_size);
+	//cout << "wayPoint: " << block.wayPoint << " max_body_size: " << block.conf.max_body_size << endl;
+	return (block.conf.max_body_size);
 }
 
 static int	strToHex(size_t& num, string str)
@@ -264,7 +280,7 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	if (words[2] != "HTTP/1.1" && words[2] != "HTTP/1.0")
 		return (obj["status"] = 400, 1);
 	obj["method"] = words[0];
-	obj["path"] = words[1];
+	obj["path"] = removeExtraS(words[1]);
 	obj["httpVersion"] = words[2];
 	obj["headers"] = json();
 	obj.at("headers").toJson()["headerSize"] = 0UL;
