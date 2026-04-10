@@ -1013,11 +1013,12 @@ void	Response::pathType(void)
 {
 	struct stat	s;
 	
+	path = removeExtraS(path);
 	findLocation(*this);
 	this->blue_print.conf.root += "/";
 	this->path.insert(0, this->blue_print.conf.root);
-	parsPath();
 	path = removeExtraS(path);
+	parsPath();
 	OldPath = removeExtraS(OldPath);
 	if (stat(this->path.c_str(), &s))
 		return ;
