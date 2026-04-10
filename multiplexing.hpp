@@ -162,6 +162,7 @@ class EventManager
 		map<string, json>	_sessions;
 };
 
-void	getIpPort(sockaddr_in &info, json &data);
+void		getIpPort(sockaddr_in &info, json &data);
+std::string	removeExtraS(std::string path);
 
 #endif
