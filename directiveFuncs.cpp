@@ -14,7 +14,7 @@ void	errorPageDirective(vector<string>& values, map<int, std::string>& errorPage
 	if (nameBlock != "server")
 		errorPage.clear();
 	checkSimilarity(nbr, errorPage);
-	errorPage[nbr] = values[1];
+	errorPage[nbr] = removeExtraS(values[1]);
 }
 
 void	directiveReturn(vector<string>& values, int& status, string& URL)

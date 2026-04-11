@@ -14,9 +14,11 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 		case ROOT:
 			if (values.size() !=  1)
 				throw runtime_error("Wrong values number");
-			conf.root = values[0];
+			conf.root = removeExtraS(values[0]);
 			break;
 		case INDEX:
+			for (size_t i = 0; i < values.size(); i++)
+				values[i] = removeExtraS(values[i]);
 			fillVector(conf.index, values, nameBlock);
 			break;
 		case METHOD:
@@ -33,7 +35,7 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 		case UPLOADDIR:
 			if (values.size() !=  1)
 				throw runtime_error("Wrong values number");
-			conf.uploadDir = values[0];
+			conf.uploadDir = removeExtraS(values[0]);
 			break;
 		case CGI:
 			if (values.size() !=  2)
@@ -129,14 +131,14 @@ static void	initialArrDirective(json& arr)
 	arr["client_header_buffer_size"] = 0;
 	arr["large_client_header_buffers"] = 0;
 	arr["cgi"] = -1;
-	arr["error_page"] = -1;
+	arr["error_page"] = -1; //!
 	arr["method"] = 0;
 	arr["showdir"] = 0;
 	arr["upload"] = 0;
-	arr["uploaddir"] = 0;
-	arr["root"] = 0;
+	arr["uploaddir"] = 0; //!
+	arr["root"] = 0; //!
 	arr["client_max_body_size"] = 0;
-	arr["index"] = 0;
+	arr["index"] = 0; //!
 	arr["logfile"] = 0;
 	arr["return"] = 0;
 	arr["delete_static_file"] = 0;

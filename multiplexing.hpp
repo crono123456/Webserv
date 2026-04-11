@@ -163,6 +163,5 @@ class EventManager
 };
 
 void		getIpPort(sockaddr_in &info, json &data);
-std::string	removeExtraS(std::string path);
 
 #endif

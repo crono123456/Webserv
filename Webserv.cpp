@@ -85,9 +85,10 @@ void	WebServer::parseConfigFile(string& configFile)
 	// 	while (i < len)
 	// 	{
 	// 		 cout << "-----------------------Way Point: " << servers[i].wayPoint << endl;
-	//		 cout << "method: " << (int)servers[i].conf.methods << endl;
+	//		 cout << "index: " << servers[i].conf.index[0] << endl;
 	//		 cout << "root: " << servers[i].conf.root << endl;
-	//		 cout << "upload: " << servers[i].conf.upload << endl;
+	//		 cout << "uploadDir: " << servers[i].conf.uploadDir << endl;
+	//		 cout << "error-page: " << servers[i].conf.errorPage[200] << endl;
 	// 		// size_t	j = 0;
 	// 		// while (j < servers[i].conf.index.size())
 	// 		// {

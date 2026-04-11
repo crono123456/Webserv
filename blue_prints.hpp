@@ -116,5 +116,6 @@ void	fillVector(vector<string>& arr, vector<string>& values, string &nameBlock);
 void	largeHeader(size_t &large_client_header_buffers, vector<string> &values);
 void	directiveReturn(vector<string>& values, int& status, string& URL);
 void	errorPageDirective(vector<string>& values, map<int, std::string>& errorPage, string& nameBlock);
+std::string	removeExtraS(std::string path);
 
 #endif
