@@ -52,30 +52,20 @@ Evariable::Evariable(Response &response)
 	std::stringstream	ss;
 	std::string			key;
 	size_t				size = response.blue_print.conf.root.size();
-	std::string keys[] = {
-		"GATEWAY_INTERFACE",
-		"SCRIPT_NAME",
-		"QUERY_STRING",
-		"PATH_INFO",
-		"SERVER_NAME",
-		"SERVER_SOFTWARE",
-		"REDIRECT_STATUS",
-		"REQUEST_METHOD",
-		"SERVER_PROTOCOL",
-		"SCRIPT_FILENAME"
-	};
-	mymap[keys[0]] = "CGI/1.1";
-	mymap[keys[1]] = response.cgiFile.substr(size, response.cgiFile.size() - size);
-	if (mymap[keys[1]][0] != '/')
-		mymap[keys[1]].insert(0, "/");
-	mymap[keys[2]] = response.Query_string;
-	mymap[keys[3]] = response.Path_info;
-	mymap[keys[4]] = "serverName";
-	mymap[keys[5]] = "MyServer/0.1";
-	mymap[keys[6]] = "200";
-	mymap[keys[7]] = response.request.at("method").toString();
-	mymap[keys[8]] = "HTTP/1.0";
-	mymap[keys[9]] = response.cgiFile;
+    mymap["GATEWAY_INTERFACE"] = "CGI/1.1";
+	mymap["SCRIPT_NAME"] = response.cgiFile.substr(size, response.cgiFile.size() - size);
+	if (mymap["SCRIPT_NAME"][0] != '/')
+		mymap["SCRIPT_NAME"].insert(0, "/");
+	mymap["QUERY_STRING"] = response.Query_string;
+	mymap["PATH_INFO"] = response.Path_info;
+	if (!mymap["PATH_INFO"][0])
+		mymap["PATH_INFO"] = response.path;
+	mymap["SERVER_NAME"] = "serverName";
+	mymap["SERVER_SOFTWARE"] = "MyServer/0.1";
+	mymap["REDIRECT_STATUS"] = "200";
+	mymap["REQUEST_METHOD"] = response.request.at("method").toString();
+	mymap["SERVER_PROTOCOL"] = "HTTP/1.0";
+	mymap["SCRIPT_FILENAME"] = response.cgiFile;
 	if (response.request.at("method").toString() == "POST")
 	{
 		ss << response.request.at("reqBody").toJson().at("max_size").toULong();

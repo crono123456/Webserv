@@ -1013,7 +1013,6 @@ void	Response::pathType(void)
 {
 	struct stat	s;
 	
-	path = removeExtraS(path);
 	findLocation(*this);
 	this->blue_print.conf.root += "/";
 	this->path.insert(0, this->blue_print.conf.root);
