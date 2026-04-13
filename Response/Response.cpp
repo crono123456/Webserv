@@ -1207,19 +1207,16 @@ void	Response::PostMethod(void)
 	}
 	else
 	{
-		size_t		pos = this->path.rfind('/');
-		std::string	str;
-		std::string	newpath = this->blue_print.conf.root + this->blue_print.conf.uploadDir;
-		str = this->path.substr(0, pos);
-		if (newpath != this->path)
+		if (this->blue_print.conf.uploadDir[this->blue_print.conf.uploadDir.size() - 1] != '/')
+			this->blue_print.conf.uploadDir += "/";
+		if (removeExtraS(this->blue_print.conf.root + this->blue_print.conf.uploadDir) != this->path)
 		{
 			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 			updateStatusCode(403);
 		}
 		else
 		{
-			srand(time(NULL));
-			this->path.append(generateRandom(10) + ".file");
+			this->path.append(this->request.at("ipClient").toString() + ".file");
 			PosteStaticFile();
 		}
 	}
@@ -1254,18 +1251,16 @@ void	Response::parsURL(void)
 
 void	Response::checkDiUpload(void)
 {
-	size_t		pos = this->path.rfind('/');
+	if (this->blue_print.conf.uploadDir[this->blue_print.conf.uploadDir.size() - 1] != '/')
+		this->blue_print.conf.uploadDir += "/";
 	std::string	str;
-	std::string	newpath = this->blue_print.conf.root + this->blue_print.conf.uploadDir;
+	std::string	newpath = removeExtraS(this->blue_print.conf.root + this->blue_print.conf.uploadDir);
 
-	if (pos != std::string::npos)
+	str = this->path.substr(0, newpath.size());
+	if (newpath != str)
 	{
-		str = this->path.substr(0, pos);
-		if (newpath != str)
-		{
-			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
-			updateStatusCode(403);
-		}
+		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
+		updateStatusCode(403);
 	}
 }
 
