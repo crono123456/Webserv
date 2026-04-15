@@ -743,8 +743,8 @@ void	Response::parsPath(void)
 
 void	Response::isPathSafe(void)
 {
-	if (this->request.at("path").toString().find("/../") == std::string::npos
-		&& this->request.at("path").toString().find("/..") == std::string::npos)
+	if (this->path.find("/../") == std::string::npos
+		&& this->path.find("/..") == std::string::npos)
 		return ;
 	updateStatusCode(403);
 }
@@ -1053,7 +1053,7 @@ std::string	getStatusText(Response &response)
 	myMap[400] = "Bad Request";
 	myMap[403] = "Forbidden";
 	myMap[404] = "Not Found";
-	myMap[405] = "Method Not Allowed"; 
+	myMap[405] = "Method Not Allowed";
 	myMap[500] = "Internal Server Error";
 	myMap[501] = "Not Implemented";
 	myMap[502] = "Bad Gateway";
