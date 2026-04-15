@@ -36,7 +36,7 @@ size_t	getClientMaxBodySize(Block block, string path)
 	return (block.conf.max_body_size);
 }
 
-static int	strToHex(size_t& num, string str)
+static int	HexToDec(size_t& num, string str)
 {
 	int		i;
 	int		len = str.length();
@@ -86,7 +86,7 @@ int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 	{
 		string	data;
 
-		if (!strToHex(hexNbr, buff.substr(start,  hexEnd)))
+		if (!HexToDec(hexNbr, buff.substr(start,  hexEnd)))
 			return (e.close(fd), obj["status"] = 400, 1);
 		size += hexNbr;
 		if (clientMaxBodySize < size)
@@ -142,7 +142,7 @@ int	parseBody_ContentLength(json& obj, EventManager::Event& e)
 	return 0;
 }
 
-int	checkLimitHeaders(size_t& size, WebServer& web)
+int	checkLimitHeaders(size_t size, WebServer& web)
 {
 	if (size > web.servers.back().conf.client_header_buffer_size 
 		&& size > web.servers.back().conf.large_client_header_buffers )
@@ -264,6 +264,30 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 	return 0;
 }
 
+void	translatePath(string& path)
+{
+	size_t	f = path.find('%');
+	size_t	a = path.find('+');
+	int		pos = 0;
+
+	while (a != string::npos)
+	{
+		path.replace(a, 1, 1, ' ');
+		a = path.find('+');
+	}
+
+	while (f != string::npos)
+	{
+		size_t nbr = 0;
+
+		if (HexToDec(nbr, path.substr(f + 1, 2)))
+			path.replace(f, 3, 1, nbr);
+		else
+			pos = f + 3;
+		f = path.find('%', pos);
+	}
+}
+
 int	parseRequestLine(json &obj, EventManager::Event& e)
 {
 	vector<string>	words;
@@ -271,7 +295,11 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	size_t			f = buff.find("\r\n");
 
 	if (f == string::npos)
+	{
+		if (checkLimitHeaders(buff.size(), e.getConfig()))
+			obj["status"] = 400;
 		return 0;
+	}
 	splitStr(buff.substr(0, f), words);
 	if (words.size() != 3)
 		return (obj["status"] = 400, 1);
@@ -280,6 +308,7 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	if (words[2] != "HTTP/1.1" && words[2] != "HTTP/1.0")
 		return (obj["status"] = 400, 1);
 	obj["method"] = words[0];
+	translatePath(words[1]);
 	obj["path"] = removeExtraS(words[1]);
 	obj["httpVersion"] = words[2];
 	obj["headers"] = json();
