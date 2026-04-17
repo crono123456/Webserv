@@ -105,6 +105,10 @@ class EventManager
 				void	unlink(const string& path);
 				void	wait(int *wait_data);
 				void	reset();
+				bool	isOk(size_t index);
+				void	shutDownPipes(size_t index);
+				void	setCGIEventCounter();
+				void	removeCGIEvent(size_t index);
 				void	log(logmode mode, int status, string method);
 		};
 		EventManager();
@@ -146,6 +150,10 @@ class EventManager
 		void	clean_fname(size_t index, const string &path);
 		void	clean_pid(size_t index, int *wait_data);
 		void	reset_data(size_t index);
+		bool	isOk(size_t index);
+		void	shutDownPipes(size_t index);
+		void	setCGIEventCounter(size_t index);
+		void	removeCGIEvent(size_t index);
 		void	log(size_t index, string message);
 	private:
 		size_t				_poll_fds;

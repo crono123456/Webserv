@@ -2,7 +2,7 @@
 
 void    ft_killprogram(Response &response)
 {
-    kill(response.pid, SIGKILL);
+    // kill(response.pid, SIGKILL);
 	response.event.wait(NULL);
 }
 
@@ -21,6 +21,8 @@ void	deleteBodyFile(Response &response, std::string name)
 		response.emptyLine = "\r\n";
 		response.request["Object"] = response.toJson();
 		response.event.remove();
+		response.event.removeCGIEvent(response.request.at("index").toULong());
+		response.event.shutDownPipes(response.request.at("index").toULong());
 		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
 		response.event.setPollEvent(POLLOUT);
 		throw std::runtime_error("403");
@@ -74,6 +76,8 @@ void	checkStatusCode(Response &response)
 		response.emptyLine = "\r\n";
 		response.request["Object"] = response.toJson();
 		response.event.remove();
+		response.event.removeCGIEvent(response.request.at("index").toULong());
+		response.event.shutDownPipes(response.request.at("index").toULong());
 		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
 		response.event.setPollEvent(POLLOUT);
 		throw std::runtime_error("500");
@@ -95,6 +99,8 @@ void	readingFromBufferFile(Response &response, char *buff, ssize_t &n)
 		closeFile(response, "cgiOutputFD");
 		response.request["Object"] = response.toJson();
 		response.event.remove();
+		response.event.removeCGIEvent(response.request.at("index").toULong());
+		response.event.shutDownPipes(response.request.at("index").toULong());
 		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
 		response.event.setPollEvent(POLLOUT);
 		throw std::runtime_error("500");
@@ -113,6 +119,8 @@ void	readingFromBufferFile(Response &response, char *buff, ssize_t &n)
 			ft_killprogram(response);
 			response.request["Object"] = response.toJson();
 			response.event.remove();
+			response.event.removeCGIEvent(response.request.at("index").toULong());
+			response.event.shutDownPipes(response.request.at("index").toULong());
 			response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
 			response.event.setPollEvent(POLLOUT);
 			throw std::runtime_error("502");
@@ -127,6 +135,8 @@ void	setAfterOuteput(Response &response)
 	closeFile(response, "cgiOutputFD");
 	response.request["Object"] = response.toJson();
 	response.event.remove();
+	response.event.removeCGIEvent(response.request.at("index").toULong());
+	response.event.shutDownPipes(response.request.at("index").toULong());
 	response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
 	response.event.setPollEvent(POLLOUT);
 }
@@ -150,6 +160,8 @@ void    ReadCgiOutput(Response &response)
 			ft_killprogram(response);
 			response.request["Object"] = response.toJson();
 			response.event.remove();
+			response.event.removeCGIEvent(response.request.at("index").toULong());
+			response.event.shutDownPipes(response.request.at("index").toULong());
 			response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
 			response.event.setPollEvent(POLLOUT);
 			throw std::runtime_error("500");
@@ -186,6 +198,8 @@ void	throwProgramError(Response &response)
 	ft_killprogram(response);
 	response.request["Object"] = response.toJson();
 	response.event.remove();
+	response.event.removeCGIEvent(response.request.at("index").toULong());
+	response.event.shutDownPipes(response.request.at("index").toULong());
 	response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
 	response.event.setPollEvent(POLLOUT);
 	throw std::runtime_error("500");
@@ -201,12 +215,14 @@ void	setAfterWritToCGI(Response &response)
 		closeFile(response, "requestBodyFD");
 		deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
 	}
+	cout << "hello" << endl;
 	response.request["Object"] = response.toJson();
 	response.event.remove();
-	response.request["fd"] = response.arryFilesO["first_arryFdIN"];
-	response.event.pop(response.arryFilesO["first_arryFdIN"]);
-	response.event.addEvent(PIPEOUT, response.request);
-	response.event.setPollEvent(0);
+	response.event.removeCGIEvent(response.request.at("index").toULong());
+	// response.request["fd"] = response.arryFilesO["first_arryFdIN"];
+	// response.event.pop(response.arryFilesO["first_arryFdIN"]);
+	// response.event.addEvent(PIPEOUT, response.request);
+	// response.event.setPollEvent(0);
 }
 
 void writToCGI(Response &response)
@@ -317,10 +333,18 @@ void    ft_executCgi(Response &response)
 		closeFile(response, "second_arryFdIN");
 		ft_free(response);
 	}
+	response.event.setCGIEventCounter();
+	response.event.setPollEvent(0);
 	response.request["Object"] = response.toJson();
 	response.request["index"] = response.event.getIndex();
 	response.request["fd"] = response.arryFilesO["second_arryFdOU"];
 	response.event.pop(response.arryFilesO["second_arryFdOU"]);
-	response.event.setPollEvent(0);
 	response.event.addEvent(PIPEIN, response.request);
+	response.bodySize = 0;
+	response.normalSize = 0;
+	response.emptyLine = "";
+	response.request["Object"] = response.toJson();
+	response.request["fd"] = response.arryFilesO["first_arryFdIN"];
+	response.event.pop(response.arryFilesO["first_arryFdIN"]);
+	response.event.addEvent(PIPEOUT, response.request);
 }

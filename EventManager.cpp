@@ -76,18 +76,18 @@ void	EventManager::startServer()
 {
 	// size_t	i = 0;
 	_running = true;
-	// std::cerr << "["; 
-	// for (size_t i = 0; i < 20; i++)
-	while (_running)
+	std::cerr << "["; 
+	// while (_running)
+	for (size_t i = 0; i < 20; i++)
 	{
-		// std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
+		std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
 		swapQueue();
 		check();
-		// std::cerr << toJson() << "," << std::flush;
+		std::cerr << toJson() << "," << std::flush;
 		runEvents();
 		// i++;
 	}
-	// std::cerr << "]" << std::endl;
+	std::cerr << "]" << std::endl;
 }
 
 void	EventManager::stop(){ _running = false; }
@@ -189,7 +189,9 @@ void	EventManager::removeFd(size_t index){
 	if (expired && data.find("index") != data.end())
 	{
 		unsigned long	&i = data.at("index").toULong();
+		bool			&ok = data.at("ok").toBool();
 		data.at("Object").toJson().at("status_code") = 500;
+		ok = false;
 		_fds[i].events = POLLOUT;
 		addToFreeQueue(Event(this, i, SENDRESPONSE, CLIENT, data));
 	}
@@ -330,4 +332,34 @@ void	EventManager::clean_fname(size_t index, const string &path)
 	vector<JsonValue>::iterator  pos = std::find(fds.begin(), fds.end(), JsonValue(path));
 	std::remove(pos->toString().c_str());
 	fds.erase(pos);
+}
+
+bool	EventManager::isOk(size_t index){
+	return (_metadata[index].at("ok").toBool());
+}
+
+void	EventManager::shutDownPipes(size_t index){
+	json	&mdata = _metadata[index];
+	bool	&ok = mdata.at("ok").toBool();
+
+	ok = false;
+}
+
+void	EventManager::setCGIEventCounter(size_t index){
+	json	&mdata = _metadata[index];
+
+	mdata["events"] = 2;
+	mdata["ok"] = true;
+}
+
+void	EventManager::removeCGIEvent(size_t index){
+	json	&mdata = _metadata[index];
+	long	&counter = mdata.at("events").toLong();
+
+	counter--;
+	if (!counter)
+	{
+		mdata.erase("events");
+		mdata.erase("ok");
+	}
 }

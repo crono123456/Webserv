@@ -277,7 +277,7 @@ void	EventManager::Event::addFd(json &input){
 	input.erase("fd");
 	mt["expired"] = false;
 	if (!input.empty())
-	mt["data"] = input;
+		mt["data"] = input;
 	mt["files"] = vector<JsonValue>();
 	mt["dir"] = -1;
 	mt["processes"] = -1;
@@ -316,6 +316,23 @@ void	EventManager::Event::acceptClient(json &input){
 	_manager->createEvent(CLIENT, data);
 	requeue();
 	//std::cout << "<[END]>\n";
+}
+
+bool	EventManager::Event::isOk(size_t index){
+	return (_manager->isOk(index));
+}
+
+void	EventManager::Event::shutDownPipes(size_t index){
+	_manager->shutDownPipes(index);
+}
+
+void	EventManager::Event::setCGIEventCounter(){
+	setPollEvent(0);
+	_manager->setCGIEventCounter(_index);
+}
+
+void	EventManager::Event::removeCGIEvent(size_t index){
+	_manager->removeCGIEvent(index);
 }
 
 // void	EventManager::Event::sendResponse(json &input){

@@ -1422,8 +1422,10 @@ void	EventManager::Event::pipeWrite(json &input)
 		if (input.at("reqBody").toJson().find("max_size") == input.at("reqBody").toJson().end())
 			input.at("reqBody").toJson()["max_size"] = 0UL;
 		Response	response(input, this->getSessions(), *this);
+		if (!response.event.isOk(response.request.at("index").toULong()))
+			return (response.event.remove(), response.event.removeCGIEvent(response.request.at("index").toULong()));
 		if (pevent & (POLLERR | POLLHUP))
-			return (setAfterWritToCGI(response));
+			return (/*setAfterWritToCGI(response)*/remove(), removeCGIEvent(response.request.at("index").toULong()));
 		if (!(pevent & POLLOUT))
 			return (postpone());
 		writToCGI(response);
@@ -1434,12 +1436,9 @@ void	EventManager::Event::pipeWrite(json &input)
 
 void	EventManager::Event::pipeRead(json &input)
 {
+	cout << "read" << endl;
 	int	pevent = getRevent();
 
-	if (pevent & (POLLERR))
-		return (mark(), remove());
-	if (!(pevent & (POLLIN | POLLHUP)))
-		return (postpone());
 	if (input.empty())
 		input = getData();
 	if (input.find("headers") == input.end())
@@ -1447,6 +1446,12 @@ void	EventManager::Event::pipeRead(json &input)
 	if (input.at("headers").toJson().find("content-length") == input.at("headers").toJson().end())
 		input.at("headers").toJson()["content-length"] = "0";
 	Response	response(input, this->getSessions(), *this);
+	if (!response.event.isOk(response.request.at("index").toULong()))
+			return (response.event.remove(), response.event.removeCGIEvent(response.request.at("index").toULong()));
+	if (pevent & (POLLERR))
+		return (mark(), remove());
+	if (!(pevent & (POLLIN | POLLHUP)))
+		return (postpone());
 	try
 	{
 		ReadCgiOutput(response);
