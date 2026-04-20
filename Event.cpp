@@ -54,7 +54,7 @@ string	EventManager::Event::getEventTypeString() const{
 }
 
 string	EventManager::Event::getEventString() const{
-	string	events[] = {"ADDFD", "ACCEPTCLIENT", "READREQUEST", "SENDRESPONSE", "PIPEWRITE","PIPEREAD","REMOVEFD"};
+	string	events[] = {"ADDFD", "ACCEPTCLIENT", "READREQUEST", "SENDRESPONSE", "PIPEREAD", "PIPEWRITE","REMOVEFD"};
 	return (events[_event]);
 }
 

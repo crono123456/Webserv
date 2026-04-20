@@ -516,14 +516,19 @@ void    Response::removeCgiHeaders(void)
 				i++;
 			}
 			if (check == 2)
+			{
 				break ;
+			}
 			check = ft_checkCgiHeaders(str);
 			if (!check)
+			{
 				break ;
+			}
 			check = tackeCgivalue(str, *this, checkBodySize);
 			if (check)
 			{
 				buffer.erase(oend, end - oend + 2);
+				// std::cerr << end - oend + 2 << std::endl;
 				end = oend - 2;
 			}
 			else
@@ -537,10 +542,13 @@ void    Response::removeCgiHeaders(void)
 				if (!checkBodySize)
 					bodySize -= 2;
 				if (!contentType[0])
+				{
 					break ;
+				}
+				removeHeaders = 0;
 				return ;
 			}
-		}	
+		}
 	}
 	buffer.clear();
 	removeHeaders = false;
@@ -557,10 +565,13 @@ void	Response::SendBffer(void)
 	unsigned long	size = buffer.size();
 	long			newSize;
 
+	// std::cerr << buffer.size() << std::endl;
 	if (removeHeaders)
 		removeCgiHeaders();
+	// std::cerr << buffer.size() << std::endl;
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
+	// std::cerr << "2-->" << buffer.size() << std::endl;
 	newSize = this->buffer.size();
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
@@ -606,6 +617,7 @@ void	Response::readStaticFile(std::string FileName)
 			updateStatusCode(500);
 	}
 	n = read(this->arryFilesO["StaticFileFD"], buff, BUFFER_SIZE);
+	// std::cerr << this->bodySize << std::endl;
 	this->buffer.append(buff, n);
 	SendBffer();
 	if (this->bytesSent < this->bodySize)
@@ -615,6 +627,8 @@ void	Response::readStaticFile(std::string FileName)
 	}
 	else
 	{
+		std::cerr << this->bytesSent << std::endl;
+		std::cerr << this->bodySize << std::endl;
 		if (icanRead || icanReadListing)
 			DeleteStaticFile(FileName);
 		if (this->request.at("connected").toBool())
@@ -1375,7 +1389,9 @@ std::string	Response::generateHttpHeaders()
 		headers += "Connection: keep-alive\r\n";
 	else
 		headers += "Connection: close\r\n";
-	return (headers + emptyLine);
+	headers += emptyLine;
+	bodySize += headers.size();
+	return (headers);
 }
 
 void	Response::treatExFilAndDer(void)
@@ -1436,7 +1452,6 @@ void	EventManager::Event::pipeWrite(json &input)
 
 void	EventManager::Event::pipeRead(json &input)
 {
-	cout << "read" << endl;
 	int	pevent = getRevent();
 
 	if (input.empty())
@@ -1518,6 +1533,8 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 			updateStatusCode(status_code);
 		if (icanRead)
 		{
+			// if (request.at("method").toString() == "POST")
+			// 	exit(0);
 			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
 			readStaticFile(this->path);
 			return ;

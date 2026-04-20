@@ -215,7 +215,6 @@ void	setAfterWritToCGI(Response &response)
 		closeFile(response, "requestBodyFD");
 		deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
 	}
-	cout << "hello" << endl;
 	response.request["Object"] = response.toJson();
 	response.event.remove();
 	response.event.removeCGIEvent(response.request.at("index").toULong());

@@ -76,18 +76,18 @@ void	EventManager::startServer()
 {
 	// size_t	i = 0;
 	_running = true;
-	std::cerr << "["; 
-	// while (_running)
-	for (size_t i = 0; i < 20; i++)
+	// std::cerr << "["; 
+	// for (size_t i = 0; i < 20; i++)
+	while (_running)
 	{
-		std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
+		// std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
 		swapQueue();
 		check();
-		std::cerr << toJson() << "," << std::flush;
+		// std::cerr << toJson() << "," << std::flush;
 		runEvents();
 		// i++;
 	}
-	std::cerr << "]" << std::endl;
+	// std::cerr << "]" << std::endl;
 }
 
 void	EventManager::stop(){ _running = false; }
@@ -340,6 +340,8 @@ bool	EventManager::isOk(size_t index){
 
 void	EventManager::shutDownPipes(size_t index){
 	json	&mdata = _metadata[index];
+	if (mdata.find("ok") == mdata.end())
+		return ;
 	bool	&ok = mdata.at("ok").toBool();
 
 	ok = false;

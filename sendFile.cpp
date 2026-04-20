@@ -6,6 +6,7 @@
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <fcntl.h>
+#include <iostream>
 
 #define BUF_SIZE 4096
 
@@ -60,7 +61,7 @@ int main(int ac, char **av)
     snprintf(header, sizeof(header),
         "POST %s HTTP/1.1\r\n"
         "Host: %s:%d\r\n"
-        "Content-Type: application/octet-stream\r\n"
+        // "Content-Type: application/octet-stream\r\n"
         "Content-Length: %ld\r\n"
         "Connection: close\r\n"
         "\r\n",
