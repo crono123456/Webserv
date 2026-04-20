@@ -142,14 +142,6 @@ int	parseBody_ContentLength(json& obj, EventManager::Event& e)
 	return 0;
 }
 
-int	checkLimitHeaders(size_t size, WebServer& web)
-{
-	if (size > web.servers.back().conf.client_header_buffer_size 
-		&& size > web.servers.back().conf.large_client_header_buffers )
-		return 0;
-	return 1;
-}
-
 size_t	getServerIndex(json& headers, WebServer& web)
 {
 	size_t	i;
@@ -168,12 +160,12 @@ size_t	getServerIndex(json& headers, WebServer& web)
 	return (web.servers.size() - 1);
 }
 
-int	getKeyValue(json& headers, json& obj, size_t& end, string& line, WebServer& web)
+int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
 {
 	string	key;
 	string	value;
 	size_t	dPoint = line.find(':');
-	size_t&	headerSize = headers["headerSize"].toULong();
+	long&	num_headers = headers["num_headers"].toLong();
 
 	if (dPoint == string::npos)
 		return 0;
@@ -182,19 +174,20 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line, WebServer& 
 		return (obj["status"] = 400, 0);
 	value = line.substr(dPoint + 1, end - dPoint + 1);
 	skipWhiteSpaces(value);
-	headerSize += key.length() + value.length();
 	//^	check limits of header
-	if (!checkLimitHeaders(headerSize, web) || value.find('\r') != string::npos || value.find('\n') != string::npos || value.find('\0') != string::npos)
+	if (key.length() + value.length() > MAXLINE || num_headers > MAXHEADERS
+		|| value.find('\r') != string::npos || value.find('\n') != string::npos || value.find('\0') != string::npos)
 		return (obj["status"] = 400, 0);
 	strtoLower(key);
 	if (headers.find(key) != headers.end())
 	{
-		if (key == "content-length")
+		if (key == "content-length" || key == "host" || key == "transfer-encoding")
 			return (obj["status"] = 400, 0);
 		headers.at(key).toString() += ", " + value;
 	}
 	else
 		headers[key] = value;
+	num_headers++;
 	return 1;
 }
 
@@ -212,7 +205,7 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 		line = buff.substr(start, end - start);
 		if (line.empty()) //@ Complete Headers
 		{
-			headers.erase("headerSize");
+			headers.erase("num_headers");
 			buff.erase(0, start + 2);
 			//^	If Connection exist
 			if (headers.find("connection") != headers.end() && headers.at("connection").toString() == "keep-alive")
@@ -249,7 +242,7 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 			obj["parse"] = 2;
 			return parseBody_ContentLength(obj, e);
 		}
-		if (!getKeyValue(headers, obj, end, line, web))
+		if (!getKeyValue(headers, obj, end, line))
 		{
 			if (obj.at("status").toLong() == 400)
 				return 1;
@@ -296,7 +289,7 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 
 	if (f == string::npos)
 	{
-		if (checkLimitHeaders(buff.size(), e.getConfig()))
+		if (buff.size() > MAXLINE)
 			obj["status"] = 400;
 		return 0;
 	}
@@ -312,7 +305,8 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	obj["path"] = removeExtraS(words[1]);
 	obj["httpVersion"] = words[2];
 	obj["headers"] = json();
-	obj.at("headers").toJson()["headerSize"] = 0UL;
+	//obj.at("headers").toJson()["headerSize"] = 0UL;
+	obj.at("headers").toJson()["num_headers"] = 1L;
 	obj["parse"] = 1;
 	buff.erase(0, f + 2);
 	return parseHeaders(obj, e);

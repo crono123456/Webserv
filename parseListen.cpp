@@ -39,7 +39,7 @@ void	partIP(string str, vector<int>& IP, vector<int>& PORT, int p)
 
 	splitWithSep(str, listen, ":");
 	if (p && listen.size() != 2)
-		throw runtime_error("must be IP and PORT");
+		throw runtime_error("must be IP and/or PORT");
 	i = 0;
 	while (listen[0][i])
 	{

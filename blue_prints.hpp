@@ -25,13 +25,11 @@ typedef enum __method__{
 typedef enum __directive__{
 	AUTH,
 	CGI,
-	CLIENT_HEADER_BUFFER_SIZE,
 	CMBODYSIZE,
 	DELETE_STATIC,
 	ERRORPAGE,
 	INDEX,
 	KEY_WORD,
-	LARGE_CLIENT_HEADER_BUFFER,
 	LISTEN,
 	LOGFILE,
 	METHOD,
@@ -69,8 +67,6 @@ class Config
 		map<int, string>	errorPage;
 		int					logFile;
 		string				toDelete_session;
-		size_t				client_header_buffer_size;
-		size_t				large_client_header_buffers;
 		vector<Block>		locations;
 		static int			shouldReturn;
 		void	parseListen(string str);
@@ -113,7 +109,6 @@ void	convertToBytes(string str, size_t& size);
 void	checkPermission(vector<string>& values, bool& var);
 void	methodsDirective(vector<string> &values, char& methods);
 void	fillVector(vector<string>& arr, vector<string>& values, string &nameBlock);
-void	largeHeader(size_t &large_client_header_buffers, vector<string> &values);
 void	directiveReturn(vector<string>& values, int& status, string& URL);
 void	errorPageDirective(vector<string>& values, map<int, std::string>& errorPage, string& nameBlock);
 std::string	removeExtraS(std::string path);

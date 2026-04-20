@@ -44,7 +44,7 @@ static void	checkBlocks(string configFile, vector<Block>& servers)
 			if (!serverBlock.conf.IP.size())
 			{
 				serverBlock.conf.IP.push_back(0);
-				serverBlock.conf.PORT.push_back(htons(80));
+				serverBlock.conf.PORT.push_back(htons(8000));
 			}
 			servers.push_back(serverBlock);
 			n = 1;

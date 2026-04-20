@@ -81,14 +81,6 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 				throw runtime_error("Wrong values number");
 			conf.toDelete_session = values[0];
 			break;
-		case CLIENT_HEADER_BUFFER_SIZE:
-			if (values.size() != 1)
-				throw runtime_error("Wrong values number");
-			convertToBytes(values[0], conf.client_header_buffer_size);
-			break;
-		case LARGE_CLIENT_HEADER_BUFFER:
-			largeHeader(conf.large_client_header_buffers, values);
-			break;
 	}
 }
 
@@ -99,7 +91,7 @@ static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 
 	if (conf.shouldReturn)
 		throw runtime_error("There should be nothing after return");
-	if (nameBlock != "server" && (name == "listen" || name == "large_client_header_buffers" || name == "client_header_buffer_size"))
+	if (nameBlock != "server" && name == "listen")
 		throw runtime_error("Invalid directive in " + nameBlock + " block");
 	if (conf.arr.find(name) == conf.arr.end())
 		throw runtime_error("Invalid directive in " + nameBlock + " block");
@@ -128,8 +120,6 @@ static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 static void	initialArrDirective(json& arr)
 {
 	arr["listen"] = -1;
-	arr["client_header_buffer_size"] = 0;
-	arr["large_client_header_buffers"] = 0;
 	arr["cgi"] = -1;
 	arr["error_page"] = -1; //!
 	arr["method"] = 0;
@@ -215,8 +205,6 @@ Config::Config()
 	status = 200;
 	logFile = -1;
 	toDelete_session = "delete.d";
-	client_header_buffer_size = 1024;
-	large_client_header_buffers = 32768;
 }
 
 Config::~Config()
