@@ -562,7 +562,7 @@ void    Response::removeCgiHeaders(void)
 
 void	Response::SendBffer(void)
 {
-	unsigned long	size = buffer.size();
+	// unsigned long	size = buffer.size();
 	long			newSize;
 
 	// std::cerr << buffer.size() << std::endl;
@@ -576,7 +576,7 @@ void	Response::SendBffer(void)
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
-		bytesSent += size;
+		bytesSent += n;
 		if (n < newSize)
 		{
 			buffer.erase(0, n);
@@ -617,7 +617,8 @@ void	Response::readStaticFile(std::string FileName)
 			updateStatusCode(500);
 	}
 	n = read(this->arryFilesO["StaticFileFD"], buff, BUFFER_SIZE);
-	// std::cerr << this->bodySize << std::endl;
+	std::cerr << "1------------>" << this->bodySize << std::endl;
+	std::cerr << "2------------>" << this->bytesSent << std::endl;
 	this->buffer.append(buff, n);
 	SendBffer();
 	if (this->bytesSent < this->bodySize)
@@ -627,8 +628,8 @@ void	Response::readStaticFile(std::string FileName)
 	}
 	else
 	{
-		std::cerr << this->bytesSent << std::endl;
-		std::cerr << this->bodySize << std::endl;
+		// std::cerr << this->bytesSent << std::endl;
+		// std::cerr << this->bodySize << std::endl;
 		if (icanRead || icanReadListing)
 			DeleteStaticFile(FileName);
 		if (this->request.at("connected").toBool())
