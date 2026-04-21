@@ -314,7 +314,7 @@ void	Response::listDer(void)
 		if (!this->myDirectory)
 			updateStatusCode(500);
 		this->BufferListingDName = "/tmp/" + this->request.at("ipClient").toString() + ".buff";
-		this->arryFilesO["StaticFileFD"] = open(this->BufferListingDName.c_str(), O_RDWR | O_CREAT, 0644);
+		this->arryFilesO["StaticFileFD"] = open(this->BufferListingDName.c_str(), O_RDWR | O_CREAT | O_TRUNC, 0644);
 		if (this->arryFilesO["StaticFileFD"] < 0)
 		{
 			event.closedir();
@@ -1524,8 +1524,6 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 			updateStatusCode(status_code);
 		if (icanRead)
 		{
-			// if (request.at("method").toString() == "POST")
-			// 	exit(0);
 			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
 			readStaticFile(this->path);
 			return ;

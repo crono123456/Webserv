@@ -151,7 +151,7 @@ void    ReadCgiOutput(Response &response)
 	if (response.arryFilesO["cgiOutputFD"] < 0)
 	{
 		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
-		response.arryFilesO["cgiOutputFD"] = response.event.create(str, O_RDWR | O_CREAT, 0644);
+		response.arryFilesO["cgiOutputFD"] = response.event.create(str, O_RDWR | O_CREAT | O_TRUNC, 0644);
 		if (response.arryFilesO["cgiOutputFD"] < 0)
 		{
 			response.icanRead = false;
