@@ -528,7 +528,6 @@ void    Response::removeCgiHeaders(void)
 			if (check)
 			{
 				buffer.erase(oend, end - oend + 2);
-				// std::cerr << end - oend + 2 << std::endl;
 				end = oend - 2;
 			}
 			else
@@ -562,16 +561,12 @@ void    Response::removeCgiHeaders(void)
 
 void	Response::SendBffer(void)
 {
-	// unsigned long	size = buffer.size();
 	long			newSize;
 
-	// std::cerr << buffer.size() << std::endl;
 	if (removeHeaders)
 		removeCgiHeaders();
-	// std::cerr << buffer.size() << std::endl;
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
-	// std::cerr << "2-->" << buffer.size() << std::endl;
 	newSize = this->buffer.size();
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
@@ -617,8 +612,6 @@ void	Response::readStaticFile(std::string FileName)
 			updateStatusCode(500);
 	}
 	n = read(this->arryFilesO["StaticFileFD"], buff, BUFFER_SIZE);
-	std::cerr << "1------------>" << this->bodySize << std::endl;
-	std::cerr << "2------------>" << this->bytesSent << std::endl;
 	this->buffer.append(buff, n);
 	SendBffer();
 	if (this->bytesSent < this->bodySize)
@@ -628,8 +621,6 @@ void	Response::readStaticFile(std::string FileName)
 	}
 	else
 	{
-		// std::cerr << this->bytesSent << std::endl;
-		// std::cerr << this->bodySize << std::endl;
 		if (icanRead || icanReadListing)
 			DeleteStaticFile(FileName);
 		if (this->request.at("connected").toBool())
@@ -1266,11 +1257,10 @@ void	Response::parsURL(void)
 
 void	Response::checkDiUpload(void)
 {
-	if (this->blue_print.conf.uploadDir[this->blue_print.conf.uploadDir.size() - 1] != '/')
+	if (this->blue_print.conf.uploadDir[0] && this->blue_print.conf.uploadDir[this->blue_print.conf.uploadDir.size() - 1] != '/')
 		this->blue_print.conf.uploadDir += "/";
 	std::string	str;
 	std::string	newpath = removeExtraS(this->blue_print.conf.root + this->blue_print.conf.uploadDir);
-
 	str = this->path.substr(0, newpath.size());
 	if (newpath != str)
 	{
