@@ -568,6 +568,8 @@ void	Response::SendBffer(void)
 	if (!bytesSent)
 		buffer.insert(0, generateHttpHeaders());
 	newSize = this->buffer.size();
+	if (this->request.at("path").toString() == "/post_body")
+		std::cerr << buffer << std::endl;
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
 	{
@@ -1213,7 +1215,7 @@ void	Response::PostMethod(void)
 	}
 	else
 	{
-		if (this->blue_print.conf.uploadDir[this->blue_print.conf.uploadDir.size() - 1] != '/')
+		if (this->blue_print.conf.uploadDir[0] && this->blue_print.conf.uploadDir[this->blue_print.conf.uploadDir.size() - 1] != '/')
 			this->blue_print.conf.uploadDir += "/";
 		if (removeExtraS(this->blue_print.conf.root + this->blue_print.conf.uploadDir) != this->path)
 		{
