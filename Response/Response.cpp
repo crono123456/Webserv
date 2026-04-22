@@ -111,7 +111,7 @@ void	Response::closeFile(std::string name)
 	std::find(filesToClose.begin(), filesToClose.end(), name);
 
 	if (this->arryFilesO[name] >= 0)
-		close(this->arryFilesO[name]);
+		event.close(this->arryFilesO[name]);
 	this->arryFilesO[name] = -1;
 	if (it != filesToClose.end())
 		filesToClose.erase(it);
@@ -129,7 +129,7 @@ void	Response::trackedFiles(void)
 		if (it != this->arryFilesO.end())
 		{
 			if (it->second >= 0)
-				close(it->second);
+				event.close(it->second);
 			it->second = -1;
 		}
 		i++;
@@ -313,12 +313,11 @@ void	Response::listDer(void)
 		this->myDirectory = event.opendir(this->path);
 		if (!this->myDirectory)
 			updateStatusCode(500);
-		this->BufferListingDName = "/tmp/" + generateRandom(10) +this->request.at("ipClient").toString() + ".buff";
-		this->arryFilesO["StaticFileFD"] = open(this->BufferListingDName.c_str(), O_RDWR | O_CREAT | O_TRUNC, 0644);
+		this->BufferListingDName = TMP + generateRandom(10) + this->request.at("ipClient").toString() + ".buff";
+		this->arryFilesO["StaticFileFD"] = event.create(this->BufferListingDName.c_str(), O_RDWR | O_CREAT | O_TRUNC, 0644);
 		if (this->arryFilesO["StaticFileFD"] < 0)
 		{
 			event.closedir();
-			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 			updateStatusCode(500);
 		}
 		this->filesToCloseJ["StaticFileFD"];
@@ -588,8 +587,8 @@ void	Response::SendBffer(void)
 
 void	Response::readStaticFile(std::string FileName)
 {
-	char			buff[BUFFER_SIZE];
-	ssize_t			n;
+	char	buff[BUFFER_SIZE];
+	ssize_t	n;
 	
 	if (buffer[0] || !this->bodySize)
 		SendBffer();
@@ -609,7 +608,7 @@ void	Response::readStaticFile(std::string FileName)
 	}
 	if (this->arryFilesO["StaticFileFD"] < 0)
 	{
-		this->arryFilesO["StaticFileFD"] = open(FileName.c_str(), O_RDONLY);
+		this->arryFilesO["StaticFileFD"] = event.open(FileName.c_str(), O_RDONLY, 0644);
 		this->filesToCloseJ["StaticFileFD"];
 		if (this->arryFilesO["StaticFileFD"] < 0)
 			updateStatusCode(500);
@@ -647,7 +646,7 @@ int	Response::readStaticFileForSession(std::string FileName)
 	{
 		stat(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), &ss);
 		bodySize = ss.st_size;
-		this->arryFilesO[FileName.c_str()] = open(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), O_RDONLY);
+		this->arryFilesO[FileName.c_str()] = event.create(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), O_RDONLY, 0644);
 		this->filesToCloseJ[FileName];
 		if (this->arryFilesO[FileName.c_str()] < 0)
 			updateStatusCode(500);
@@ -854,12 +853,12 @@ int	Response::searchInMap(void)
 	return (0);
 }
 
-std::string	Response::generateRandom(int num)
+std::string	generateRandom(int num)
 {
 	int			i = 0;
 	std::string	newstr;
 	const std::string	printable =
-		"!\"#$%&'()*+,-./"
+		"!\"#$%&'()*+,-."
 		"0123456789"
 		":<=>?@"
 		"ABCDEFGHIJK\"LMNOPQRSTUVWXYZ"
@@ -1301,14 +1300,14 @@ void	Response::PosteStaticFile(void)
 	}
 	if (this->arryFilesO["StaticFileFDP"] < 0)
 	{
-		this->arryFilesO["StaticFileFDP"] = open(this->path.c_str(), O_RDWR | O_CREAT, 0644);
+		this->arryFilesO["StaticFileFDP"] = event.create(this->path.c_str(), O_RDWR | O_CREAT, 0644);
 		if (this->arryFilesO["StaticFileFDP"] < 0)
 		{
 			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 			updateStatusCode(500);
 		}
 		this->filesToCloseJ["StaticFileFDP"];
-		this->arryFilesO["requestBodyFD"] = open(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), O_RDONLY);
+		this->arryFilesO["requestBodyFD"] = event.create(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), O_RDONLY, 0644);
 		if (this->arryFilesO["requestBodyFD"] < 0)
 		{
 			closeFile("StaticFileFDP");

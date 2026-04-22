@@ -236,7 +236,7 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 				return (obj["status"] = 400, 1);
 			obj["reqBody"] = json();
 			obj.at("reqBody").toJson()["size"] = 0UL;
-			obj.at("reqBody").toJson()["nameFile"] = "/tmp/" + obj.at("ipClient").toString() + ".body";
+			obj.at("reqBody").toJson()["nameFile"] = TMP + generateRandom(10) + obj.at("ipClient").toString() + ".body";
 			obj.at("reqBody").toJson()["fd"] = -1;
 			//^	Parse body with Transfer-Encoding
 			if (headers.find("transfer-encoding") != headers.end() && headers.at("transfer-encoding").toString() == "chunked")
@@ -355,7 +355,7 @@ void	EventManager::Event::readRequest(json &obj){
 	obj.erase("parse");
 	obj.erase("reqMssg");
 	obj.erase("clientMaxBodySize");
-	//cout << obj << endl;
+	// cerr << obj << endl;
 		//std::cout << "--------------------------------------------" << std::endl;
 		//std::cout << obj << std::endl;
 	setPollEvent(POLLOUT);

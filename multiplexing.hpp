@@ -14,10 +14,11 @@
 
 
 #define MAXPOLLFD 900
-#define MAXTIME 60
+#define MAXTIME 30
 #define MAXBUFF 8000
 #define MAXLINE 102400	//!	100KB
 #define	MAXHEADERS 1000
+#define TMP "/goinfre/"
 
 enum	logmode{
 	NEWCONNECTION,
@@ -173,5 +174,6 @@ class EventManager
 };
 
 void		getIpPort(sockaddr_in &info, json &data);
+std::string	generateRandom(int num);
 
 #endif

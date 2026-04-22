@@ -62,7 +62,6 @@ class Response
 		std::string	getContentType(void);
 		std::string	getContentLength(void);
 		std::string	ft_checkNewurl(std::string url, std::string newPath);
-        std::string	generateRandom(int num);
         int			findeErrorPage(void);
 		int			searchInMap(void);
         int			checkfile(void);

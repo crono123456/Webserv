@@ -2,7 +2,6 @@
 
 void    ft_killprogram(Response &response)
 {
-    // kill(response.pid, SIGKILL);
 	response.event.wait(NULL);
 }
 
@@ -53,7 +52,7 @@ void	trackedFiles(Response &response)
 		if (it != response.arryFilesO.end())
 		{
 			if (it->second >= 0)
-				close(it->second);
+				response.event.close(it->second);
 			it->second = -1;
 		}
 		i++;
@@ -218,10 +217,6 @@ void	setAfterWritToCGI(Response &response)
 	response.request["Object"] = response.toJson();
 	response.event.remove();
 	response.event.removeCGIEvent(response.request.at("index").toULong());
-	// response.request["fd"] = response.arryFilesO["first_arryFdIN"];
-	// response.event.pop(response.arryFilesO["first_arryFdIN"]);
-	// response.event.addEvent(PIPEOUT, response.request);
-	// response.event.setPollEvent(0);
 }
 
 void writToCGI(Response &response)
@@ -306,7 +301,7 @@ void    ft_executCgi(Response &response)
 	initPipe(response);
 	response.pid = response.event.fork();
 	if (response.request.find("reqBody") == response.request.end())
-		response.request["reqBody"] = json(std::pair<std::string, JsonValue>("nameFile", JsonValue("/tmp/" + response.event.getData().at("ip").toString() + ".body")));
+		response.request["reqBody"] = json(std::pair<std::string, JsonValue>("nameFile", JsonValue(TMP + response.event.getData().at("ip").toString() + ".body")));
 	if (response.pid < 0)
 	{
 		response.icanRead = false;

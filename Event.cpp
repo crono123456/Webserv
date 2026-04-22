@@ -302,7 +302,9 @@ void	EventManager::Event::acceptClient(json &input){
 	json		data;
 	if (pevent & (POLLERR | POLLHUP))
 		return (remove());
-	if (!(pevent & POLLIN) || _manager->isfree() == FULL)
+	if (_manager->isfree() == FULL)
+		return (cout << "full" << endl, requeue());
+	if (!(pevent & POLLIN))
 		return (requeue());
 	//std::cout << "<[START]>\n";
 	len = sizeof(addr);

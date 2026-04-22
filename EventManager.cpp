@@ -56,7 +56,7 @@ json	createSocket(int ip, int port){
 	sockdata.sin_port = port;
 	if (bind(sock, (sockaddr *)&sockdata, sizeof(sockdata)) == -1)
 		(void)close(sock), throw runtime_error(string("bind: ") + strerror(errno));
-	if (listen(sock, 10) == -1)
+	if (listen(sock, 200) == -1)
 		(void)close(sock), throw runtime_error(string("listen: ") + strerror(errno));
 	data["fd"] = sock;
 	getIpPort(sockdata, data);
@@ -189,9 +189,12 @@ void	EventManager::removeFd(size_t index){
 	if (expired && data.find("index") != data.end())
 	{
 		unsigned long	&i = data.at("index").toULong();
-		bool			&ok = data.at("ok").toBool();
+		if (data.find("ok") != data.end())
+		{
+			bool			&ok = data.at("ok").toBool();
+			ok = false;
+		}
 		data.at("Object").toJson().at("status_code") = 500;
-		ok = false;
 		_fds[i].events = POLLOUT;
 		addToFreeQueue(Event(this, i, SENDRESPONSE, CLIENT, data));
 	}
