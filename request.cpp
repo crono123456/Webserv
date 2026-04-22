@@ -99,7 +99,7 @@ int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 		}
 		size += hexNbr;
 		if (clientMaxBodySize < size)
-			return (obj["status"] = 400, 1);
+			return (obj["status"] = 413, 1);
 		start = hexEnd + 2;
 		data = buff.substr(start, dataEnd - start);
 		if (data.length() < hexNbr || (!hexNbr && data.length()))
@@ -252,7 +252,7 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 			// if (web.servers[obj.at("serverIndex").toULong()].conf.max_body_size < obj.at("reqBody").toJson()["max_size"].toULong())
 			// 	return (obj["status"] = 400, 1);
 			if (obj.at("clientMaxBodySize").toULong() < obj.at("reqBody").toJson()["max_size"].toULong())
-				return (obj["status"] = 400, 1);
+				return (obj["status"] = 413, 1);
 			obj["parse"] = 2;
 			return parseBody_ContentLength(obj, e);
 		}
