@@ -313,7 +313,7 @@ void	Response::listDer(void)
 		this->myDirectory = event.opendir(this->path);
 		if (!this->myDirectory)
 			updateStatusCode(500);
-		this->BufferListingDName = "/tmp/" + this->request.at("ipClient").toString() + ".buff";
+		this->BufferListingDName = "/tmp/" + generateRandom(10) +this->request.at("ipClient").toString() + ".buff";
 		this->arryFilesO["StaticFileFD"] = open(this->BufferListingDName.c_str(), O_RDWR | O_CREAT | O_TRUNC, 0644);
 		if (this->arryFilesO["StaticFileFD"] < 0)
 		{
@@ -568,7 +568,6 @@ void	Response::SendBffer(void)
 	if (!bytesSent)
 	{
 		std::string str = generateHttpHeaders();
-		//std::cerr << str << std::endl;
 		buffer.insert(0, str);
 	}
 	newSize = this->buffer.size();
@@ -1062,6 +1061,7 @@ std::string	getStatusText(Response &response)
 	myMap[400] = "Bad Request";
 	myMap[403] = "Forbidden";
 	myMap[404] = "Not Found";
+	myMap[413] = "Content Too Large";
 	myMap[405] = "Method Not Allowed";
 	myMap[500] = "Internal Server Error";
 	myMap[501] = "Not Implemented";
@@ -1226,9 +1226,6 @@ void	Response::PostMethod(void)
 		else
 		{
 			this->path.append(this->request.at("ipClient").toString() + ".file");
-			struct stat ss;
-			if (!stat(path.c_str(), &ss))
-				updateStatusCode(403);
 			PosteStaticFile();
 		}
 	}
