@@ -564,9 +564,12 @@ void	Response::SendBffer(void)
 	long			newSize;
 
 	if (removeHeaders)
-		removeCgiHeaders();
+	removeCgiHeaders();
 	if (!bytesSent)
-		buffer.insert(0, generateHttpHeaders());
+	{
+		std::string str = generateHttpHeaders();
+		buffer.insert(0, str);
+	}
 	newSize = this->buffer.size();
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
 	if (n >= 0)
@@ -730,7 +733,7 @@ void	Response::parsPath(void)
     while (index <= this->path.size() && !size)
     {
 		if (stat(str.c_str(), &s))
-			return ;
+			return (findExtensions(this->path));
         if (!S_ISDIR(s.st_mode))
             break ;
 		if (str.size() == this->path.size())
@@ -742,7 +745,6 @@ void	Response::parsPath(void)
     }
 	if (index != std::string::npos)
 		searchForAnyQuary(size, str.size());
-	
 	findExtensions(str);
 }
 
@@ -1247,6 +1249,7 @@ void	Response::parsURL(void)
 		updateStatusCode(405);
 	if (blue_print.conf.cgi.find(extension) != blue_print.conf.cgi.end())
 	{
+		this->type = ISFILE;
 		if (this->type == ISFILE && this->extension[0] != '\0' && this->blue_print.conf.cgi.empty()
 			&& !this->blue_print.conf.cgi[this->extension].c_str()[0])
 			updateStatusCode(501);

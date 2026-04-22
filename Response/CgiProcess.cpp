@@ -229,14 +229,16 @@ void writToCGI(Response &response)
 	char		buff[BUFFER_SIZE];
 	std::string	str;
 	ssize_t		n;
+	struct stat ss;
 
 	if (response.arryFilesO["requestBodyFD"] < 0)
 	{
+		stat(response.request.at("reqBody").toJson().at("nameFile").toString().c_str(), &ss);
 		response.arryFilesO["requestBodyFD"] = response.event.create(response.request.at("reqBody").toJson().at("nameFile").toString(), O_RDONLY | O_CREAT, 0644);
 		if (response.arryFilesO["requestBodyFD"] < 0)
 			throwProgramError(response);
 		response.filesToCloseJ["requestBodyFD"];
-		response.normalSize = response.request.at("reqBody").toJson().at("max_size").toULong();
+		response.normalSize = ss.st_size;
 	}
 	n = read(response.arryFilesO["requestBodyFD"], buff, BUFFER_SIZE);
 	if (n < 0)
@@ -298,6 +300,9 @@ void	ft_free(Response &response)
 
 void    ft_executCgi(Response &response)
 {
+	size_t		pos = response.path.rfind('/');
+	std::string	dir = response.path.substr(0, pos);
+
 	initPipe(response);
 	response.pid = response.event.fork();
 	if (response.request.find("reqBody") == response.request.end())
@@ -311,7 +316,7 @@ void    ft_executCgi(Response &response)
 	}
 	if (!response.pid)
 	{
-		chdir(response.path.c_str());
+		chdir(dir.c_str());
 		if (dup2(response.arryFilesO["first_arryFdOU"], 1) < 0)
 		{
 			trackedFiles(response);
