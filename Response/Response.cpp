@@ -568,6 +568,7 @@ void	Response::SendBffer(void)
 	if (!bytesSent)
 	{
 		std::string str = generateHttpHeaders();
+		//std::cerr << str << std::endl;
 		buffer.insert(0, str);
 	}
 	newSize = this->buffer.size();
@@ -1225,6 +1226,9 @@ void	Response::PostMethod(void)
 		else
 		{
 			this->path.append(this->request.at("ipClient").toString() + ".file");
+			struct stat ss;
+			if (!stat(path.c_str(), &ss))
+				updateStatusCode(403);
 			PosteStaticFile();
 		}
 	}

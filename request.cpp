@@ -49,7 +49,11 @@ static int	HexToDec(size_t& num, string str)
 	while (str[++i])
 	{
 		if (!isdigit(str[i]) && (str[i] < 'A' || str[i] > 'F'))
+		{
+			//cout << "what is: " << (int)str[i++] << endl;
+			//cout << "what is: " << (int)str[i] << endl;
 			return 0;
+		}
 	}
 	i = 0;
 	while (str[i])
@@ -72,7 +76,7 @@ int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 	size_t		hexEnd = buff.find("\r\n");
 	size_t		dataEnd;
 	size_t		start = 0;
-	size_t		hexNbr = 0;
+	
 
 	if (fd == -1)
 	{
@@ -84,17 +88,27 @@ int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 		dataEnd = buff.find("\r\n", hexEnd + 2);
 	while (hexEnd != string::npos && dataEnd != string::npos)
 	{
+		size_t		hexNbr = 0;
 		string	data;
-
-		if (!HexToDec(hexNbr, buff.substr(start,  hexEnd)))
+		//cout << "start : " << start << " hexEnd " << hexEnd - start << endl;
+		//cout << "str: [" << buff.substr(start,  hexEnd - start) << "]" << endl;
+		if (!HexToDec(hexNbr, buff.substr(start,  hexEnd - start)))
+		{
+			//std::cout << "*****hihihihihihih" << std::endl;
 			return (e.close(fd), obj["status"] = 400, 1);
+		}
 		size += hexNbr;
 		if (clientMaxBodySize < size)
 			return (obj["status"] = 400, 1);
 		start = hexEnd + 2;
 		data = buff.substr(start, dataEnd - start);
 		if (data.length() < hexNbr || (!hexNbr && data.length()))
+		{
+			//cout << "data.length: " << data.length() << endl;
+			//cout << "hex: " << hexNbr << endl;
+			//std::cout << "hihihihihihih" << std::endl;
 			return (e.close(fd), obj["status"] = 400, 1);
+		}
 		if (data.empty()) //@ Complete Body
 		{
 			e.close(fd);
@@ -341,7 +355,9 @@ void	EventManager::Event::readRequest(json &obj){
 	obj.erase("parse");
 	obj.erase("reqMssg");
 	obj.erase("clientMaxBodySize");
-	//cerr << obj << endl;
+	//cout << obj << endl;
+		//std::cout << "--------------------------------------------" << std::endl;
+		//std::cout << obj << std::endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }
