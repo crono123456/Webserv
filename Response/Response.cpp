@@ -254,6 +254,24 @@ void	Response::generateFirstPartFromListingD(void)
 		"        </tr>\n");
 }
 
+std::string	generateHref(std::string fileName)
+{
+	size_t	i = 0;
+
+	while (i < fileName.size())
+	{
+		if (fileName[i] == '\"')
+		{
+			fileName.erase(i, 1);
+            fileName.insert(i, "&quot;");
+			i += 6;
+		}
+		else
+			i++;
+	}
+	return (fileName);
+}
+
 void	Response::generateSecondPartFromListingD(void)
 {
 	size_t			i = 0;
@@ -267,7 +285,7 @@ void	Response::generateSecondPartFromListingD(void)
 			"            <td style=\"padding:6px 10px;\">\n"
 			"                  <a href=\"");
 		this->buffer.append(
-			ft_checkNewurl(this->request.at("path").toString(), smydir->d_name));
+			ft_checkNewurl(this->request.at("path").toString(), generateHref(smydir->d_name)));
 		this->buffer.append(
 			"\" style=\"text-decoration:none;color:#0066cc;\">");
 		this->buffer.append(smydir->d_name);
@@ -295,7 +313,7 @@ void	Response::generateSecondPartFromListingD(void)
 	this->buffer.clear();
 }
 
-void	Response::listDer(void)
+void	Response::listDir(void)
 {
 	if (!this->myDirectory && !icanReadListing)
 	{
@@ -558,7 +576,7 @@ void    Response::removeCgiHeaders(void)
 	updateStatusCode(502);
 }
 
-void	Response::SendBffer(void)
+void	Response::SendBuffer(void)
 {
 	long			newSize;
 
@@ -591,7 +609,7 @@ void	Response::readStaticFile(std::string FileName)
 	ssize_t	n;
 	
 	if (buffer[0] || !this->bodySize)
-		SendBffer();
+		SendBuffer();
 	if (this->bytesSent == this->bodySize)
 	{
 		closeFile("StaticFileFD");
@@ -615,7 +633,7 @@ void	Response::readStaticFile(std::string FileName)
 	}
 	n = read(this->arryFilesO["StaticFileFD"], buff, BUFFER_SIZE);
 	this->buffer.append(buff, n);
-	SendBffer();
+	SendBuffer();
 	if (this->bytesSent < this->bodySize)
 	{
 		request["Object"] = toJson();
@@ -992,7 +1010,7 @@ void	Response::getContentFile(void)
 	{
 		if (this->path[this->path.size() - 1] != '/')
 			this->path += "/";
-		listDer();
+		listDir();
 		return ;
 	}
 }
@@ -1167,7 +1185,7 @@ void	Response::Delete(void)
 			if (!this->blue_print.conf.deleteStatic)
 				updateStatusCode(403);
 			DeleteStaticFile(this->path);
-			SendBffer();
+			SendBuffer();
 			if (this->request.at("connected").toBool())
 			{
 				event.setPollEvent(POLLIN);
@@ -1366,7 +1384,7 @@ void	Response::PosteStaticFile(void)
 		this->location = this->path.erase(0, blue_print.conf.root.size());
 		this->path = this->request.at("reqBody").toJson().at("nameFile").toString();
 		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
-		SendBffer();
+		SendBuffer();
 		if (this->request.at("connected").toBool())
 		{
 			event.setPollEvent(POLLIN);
@@ -1527,7 +1545,7 @@ void	Response::treatException(const std::exception &e)
 		this->bodySize = this->buffer.size();
 	else
 		this->bodySize = 0;
-	SendBffer();
+	SendBuffer();
 	if (env && this->status_code != 501)
 		free();
 	if ((this->status_code == 302 || this->status_code == 301)
