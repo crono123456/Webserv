@@ -1179,6 +1179,39 @@ void	Response::Delete(void)
 	}
 }
 
+std::string determinExtension(std::string contentType)
+{
+	std::map<std::string, std::string> mimeTypes;
+
+	mimeTypes["text/html"] = ".html";
+	mimeTypes["text/html"] = ".htm";
+	mimeTypes["text/css"] = ".css";
+	mimeTypes["text/plain"] = ".txt";
+	mimeTypes["text/csv"] = ".csv";
+	mimeTypes["application/xml"] = ".xml";
+	mimeTypes["application/javascript"] = ".js";
+	mimeTypes["image/png"] = ".png";
+	mimeTypes["image/jpeg"] = ".jpg";
+	mimeTypes["image/jpeg"] = ".jpeg";
+	mimeTypes["image/gif"] = ".gif";
+	mimeTypes["image/bmp"] = ".bmp";
+	mimeTypes["image/svg+xml"] = ".svg";
+	mimeTypes["image/x-icon"] = ".ico";
+	mimeTypes["video/mp4"] = ".mp4";
+	mimeTypes["image/webp"] = ".webp";
+	mimeTypes["application/pdf"] = ".pdf";
+	mimeTypes["application/msword"] = ".doc";
+	mimeTypes["application/vnd.openxmlformats-officedocument.wordprocessingml.document"] = ".docx";
+	mimeTypes["application/vnd.ms-excel"] = ".xls"  ;
+	mimeTypes["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"] = ".xlsx";
+	mimeTypes["application/vnd.ms-powerpoint"] = ".ppt"  ;
+	mimeTypes["application/vnd.openxmlformats-officedocument.presentationml.presentation"] = ".pptx";
+
+	if (mimeTypes.find(contentType) != mimeTypes.end())
+		return (mimeTypes[contentType]);
+	return (".txt");
+}
+
 void	Response::PostMethod(void)
 {
 	if (this->type == ISFILE)
@@ -1226,7 +1259,10 @@ void	Response::PostMethod(void)
 		}
 		else
 		{
-			this->path.append(this->request.at("ipClient").toString() + ".file");
+			if (request.at("headers").toJson().find("content-type") != request.at("headers").toJson().end())
+				path.append("file[" + generateRandom(10) + request.at("ipClient").toString() + "]" + determinExtension(request.at("headers").toJson().at("content-type").toString()));
+			else
+				path.append("file[" + generateRandom(10) + request.at("ipClient").toString() + "]" + determinExtension(""));
 			PosteStaticFile();
 		}
 	}
@@ -1274,6 +1310,7 @@ void	Response::checkDiUpload(void)
 	}
 }
 
+
 void	Response::PosteStaticFile(void)
 {
 	ssize_t		num;
@@ -1302,7 +1339,7 @@ void	Response::PosteStaticFile(void)
 	}
 	if (this->arryFilesO["StaticFileFDP"] < 0)
 	{
-		this->arryFilesO["StaticFileFDP"] = event.create(this->path.c_str(), O_RDWR | O_CREAT, 0644);
+		this->arryFilesO["StaticFileFDP"] = event.open(this->path.c_str(), O_RDWR | O_CREAT, 0644);
 		if (this->arryFilesO["StaticFileFDP"] < 0)
 		{
 			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
@@ -1326,7 +1363,7 @@ void	Response::PosteStaticFile(void)
 		trackedFiles();
 		this->bodySize = 0;
 		this->status_code = 201;
-		this->location = this->path;
+		this->location = this->path.erase(0, blue_print.conf.root.size());
 		this->path = this->request.at("reqBody").toJson().at("nameFile").toString();
 		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 		SendBffer();
