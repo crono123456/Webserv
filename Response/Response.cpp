@@ -563,7 +563,7 @@ void	Response::SendBffer(void)
 	long			newSize;
 
 	if (removeHeaders)
-	removeCgiHeaders();
+		removeCgiHeaders();
 	if (!bytesSent)
 	{
 		std::string str = generateHttpHeaders();
