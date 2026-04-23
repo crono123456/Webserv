@@ -1312,6 +1312,10 @@ void	Response::parsURL(void)
 		if (this->type == ISFILE && this->extension[0] != '\0' && !this->blue_print.conf.cgi.empty())
 			Evariable	test(*this);
 	}
+	else if (extension[0] && type == ISFILE && (Path_info[0] || Query_string[0]))
+	{
+		updateStatusCode(404);
+	}
 }
 
 void	Response::checkDiUpload(void)
