@@ -1024,8 +1024,10 @@ void	Response::pathType(void)
 	this->blue_print.conf.root += "/";
 	this->path.insert(0, this->blue_print.conf.root);
 	path = removeExtraS(path);
-	parsPath();
 	OldPath = removeExtraS(OldPath);
+	if (request.find("Object") != this->request.end())
+		return ;
+	parsPath();
 	if (stat(this->path.c_str(), &s))
 		return ;
 	if (S_ISDIR(s.st_mode))
