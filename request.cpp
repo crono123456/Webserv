@@ -34,8 +34,8 @@ size_t	getClientMaxBodySize(Block block, string path, json& obj)
 		i++;
 	}
 	obj["locationIndex"] = j;
-	cout << "index of location: " << j << "\n";
-	cout << "name block: " << block.wayPoint << "\n";
+	// cout << "index of location: " << j << "\n";
+	// cout << "name block: " << block.wayPoint << "\n";
 	return (block.conf.max_body_size);
 }
 
@@ -341,7 +341,7 @@ void	EventManager::Event::readRequest(json &obj){
 	obj.erase("parse");
 	obj.erase("reqMssg");
 	obj.erase("clientMaxBodySize");
-	cout << obj << endl;
+	// cout << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }

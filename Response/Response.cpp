@@ -51,7 +51,6 @@ json	Response::toJson(void)
 	Data["normalSize"] = normalSize;
 	Data["icanRead"] = icanRead;
 	Data["statusText"] = statusText;
-	Data["locationIndex"] = locationIndex;
 	Data["Cookie"] = Cookie;
 	Data["location"] = location;
 	Data["filesToCloseJ"] = filesToCloseJ;
@@ -92,7 +91,6 @@ void	Response::toValue(json &Data)
 	contentType = Data.at("contentType").toString();
 	bodySize = Data.at("bodySize").toULong();
 	normalSize = Data.at("normalSize").toULong();
-	locationIndex = Data.at("locationIndex").toULong();
 	icanRead = Data.at("icanRead").toBool();
 	statusText = Data.at("statusText").toString();
 	Cookie = Data.at("Cookie").toString();
@@ -421,7 +419,6 @@ void	Response::setResponseMembers(void)
 	this->pid = 0;
 	this->bodySize = 0;
 	this->normalSize = 0;
-	this->locationIndex = 0;
 	this->bytesSent = 0;
 	this->icanRead = false;
 	this->emptyLine = "\r\n";
@@ -779,37 +776,14 @@ void	Response::isPathSafe(void)
 
 void	findLocation(Response &response)
 {
-	std::string	dest;
-	size_t		i = 0;
-	long		size = 0;
-	size_t		start = 0;
-	size_t		newsize = 0;
-	Block		oldBlock = response.blue_print;
+	long	size = 0;
 
-	while (i < oldBlock.conf.locations.size())
-	{
-		dest = response.path;
-		start = oldBlock.conf.locations[i].wayPoint.size();
-		size = dest.size() - start;
-		if (size <= (long)dest.size() && size >= 0)
-			dest.erase(start, size);
-		if (oldBlock.conf.locations[i].wayPoint[start - 1] != '/')
-			oldBlock.conf.locations[i].wayPoint += '/';
-		if (dest[dest.size() - 1] != '/')
-			dest += '/';
-		if (dest == oldBlock.conf.locations[i].wayPoint)
-		{
-			size = oldBlock.conf.locations[i].wayPoint.size();
-			if (newsize <= start)
-			{
-				newsize = size;
-				response.blue_print = oldBlock.conf.locations[i];
-			}
-		}
-		i++;
-	}
-	response.OldPath = response.path.substr(0, newsize);
-	response.path.erase(0, newsize);
+	response.blue_print = response.blue_print.conf.locations[response.request.at("locationIndex").toULong()];
+	size = response.blue_print.wayPoint.size();
+	if (response.blue_print.wayPoint == "/")
+		response.path.insert(0, "/");
+	response.OldPath = response.path.substr(0, size);
+	response.path.erase(0, size);
 }
 
 std::string	Response::findCookie(std::string cookies)
@@ -1041,13 +1015,12 @@ void	Response::pathType(void)
 {
 	struct stat	s;
 	
+	if (request.find("Object") != this->request.end())
+		return ;
 	findLocation(*this);
-	this->blue_print.conf.root += "/";
 	this->path.insert(0, this->blue_print.conf.root);
 	path = removeExtraS(path);
 	OldPath = removeExtraS(OldPath);
-	if (request.find("Object") != this->request.end())
-		return ;
 	parsPath();
 	if (stat(this->path.c_str(), &s))
 		return ;

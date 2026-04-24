@@ -31,7 +31,6 @@ class Response
 		DIR							*myDirectory;
 		int							status_code;
 		int							type;
-		size_t						locationIndex;
 		int							pid;
 		bool						haveHeaderFormat;
 		bool						removeHeaders;
