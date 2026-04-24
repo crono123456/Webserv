@@ -266,6 +266,12 @@ std::string	generateHref(std::string fileName)
             fileName.insert(i, "&quot;");
 			i += 6;
 		}
+		else if (fileName[i] == '	')
+		{
+			fileName.erase(i, 1);
+			fileName.insert(i, "%09");
+			i += 3;
+		}
 		else
 			i++;
 	}
