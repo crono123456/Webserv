@@ -14,11 +14,17 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 		case ROOT:
 			if (values.size() !=  1)
 				throw runtime_error("Wrong values number");
+			if (values[0][0] != '/')
+				throw runtime_error("No / prefix");
 			conf.root = removeExtraS(values[0]);
 			break;
 		case INDEX:
 			for (size_t i = 0; i < values.size(); i++)
+			{
+				if (values[i][0] != '/')
+					throw runtime_error("No / prefix");
 				values[i] = removeExtraS(values[i]);
+			}
 			fillVector(conf.index, values, nameBlock);
 			break;
 		case METHOD:
@@ -35,6 +41,8 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 		case UPLOADDIR:
 			if (values.size() !=  1)
 				throw runtime_error("Wrong values number");
+			if (values[0][0] != '/')
+				throw runtime_error("No / prefix");
 			conf.uploadDir = removeExtraS(values[0]);
 			break;
 		case CGI:

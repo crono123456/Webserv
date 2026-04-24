@@ -14,6 +14,8 @@ void	errorPageDirective(vector<string>& values, map<int, std::string>& errorPage
 	if (nameBlock != "server")
 		errorPage.clear();
 	checkSimilarity(nbr, errorPage);
+	if (values[1][0] != '/')
+		throw runtime_error("No / prefix");
 	errorPage[nbr] = removeExtraS(values[1]);
 }
 

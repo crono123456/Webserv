@@ -1,10 +1,10 @@
 #include "multiplexing.hpp"
 
-size_t	getClientMaxBodySize(Block block, string path)
+size_t	getClientMaxBodySize(Block block, string path, json& obj)
 {
-	//cout << "=============================================\n";
 	std::string	dest;
 	size_t		i = 0;
+	size_t		j = -1;
 	long		size = 0;
 	size_t		start = 0;
 	size_t		newsize = 0;
@@ -28,11 +28,14 @@ size_t	getClientMaxBodySize(Block block, string path)
 			{
 				newsize = size;
 				block = oldBlock.conf.locations[i];
+				j = i;
 			}
 		}
 		i++;
 	}
-	//cout << "wayPoint: " << block.wayPoint << " max_body_size: " << block.conf.max_body_size << endl;
+	obj["locationIndex"] = j;
+	cout << "index of location: " << j << "\n";
+	cout << "name block: " << block.wayPoint << "\n";
 	return (block.conf.max_body_size);
 }
 
@@ -49,11 +52,7 @@ static int	HexToDec(size_t& num, string str)
 	while (str[++i])
 	{
 		if (!isdigit(str[i]) && (str[i] < 'A' || str[i] > 'F'))
-		{
-			//cout << "what is: " << (int)str[i++] << endl;
-			//cout << "what is: " << (int)str[i] << endl;
 			return 0;
-		}
 	}
 	i = 0;
 	while (str[i])
@@ -90,25 +89,15 @@ int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 	{
 		size_t		hexNbr = 0;
 		string	data;
-		//cout << "start : " << start << " hexEnd " << hexEnd - start << endl;
-		//cout << "str: [" << buff.substr(start,  hexEnd - start) << "]" << endl;
 		if (!HexToDec(hexNbr, buff.substr(start,  hexEnd - start)))
-		{
-			//std::cout << "*****hihihihihihih" << std::endl;
 			return (e.close(fd), obj["status"] = 400, 1);
-		}
 		size += hexNbr;
 		if (clientMaxBodySize < size)
 			return (obj["status"] = 413, 1);
 		start = hexEnd + 2;
 		data = buff.substr(start, dataEnd - start);
 		if (data.length() < hexNbr || (!hexNbr && data.length()))
-		{
-			//cout << "data.length: " << data.length() << endl;
-			//cout << "hex: " << hexNbr << endl;
-			//std::cout << "hihihihihihih" << std::endl;
 			return (e.close(fd), obj["status"] = 400, 1);
-		}
 		if (data.empty()) //@ Complete Body
 		{
 			e.close(fd);
@@ -227,7 +216,7 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 			//# Get index of servers when found Host
 			obj["serverIndex"] = getServerIndex(headers, web);
 			//# Get Client Max Body Size
-			obj["clientMaxBodySize"] = getClientMaxBodySize(web.servers[obj.at("serverIndex").toULong()], obj.at("path").toString());
+			obj["clientMaxBodySize"] = getClientMaxBodySize(web.servers[obj.at("serverIndex").toULong()], obj.at("path").toString(), obj);
 			if (obj.at("method").toString() == "GET" || obj.at("method").toString() == "DELETE")
 				return 1;
 			//^	If Content-Length and Transfer-Encoding not found in headers
@@ -249,8 +238,6 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 				return (obj["status"] = 400, 1);
 			obj.at("reqBody").toJson()["max_size"] = std::strtoul(headers.at("content-length").toString().c_str(), NULL, 10);
 			//#	Check if Content-Length greater than client_max_body_size
-			// if (web.servers[obj.at("serverIndex").toULong()].conf.max_body_size < obj.at("reqBody").toJson()["max_size"].toULong())
-			// 	return (obj["status"] = 400, 1);
 			if (obj.at("clientMaxBodySize").toULong() < obj.at("reqBody").toJson()["max_size"].toULong())
 				return (obj["status"] = 413, 1);
 			obj["parse"] = 2;
@@ -302,11 +289,9 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	size_t			f = buff.find("\r\n");
 
 	if (f == string::npos)
-	{
-		if (buff.size() > MAXLINE)
-			obj["status"] = 400;
 		return 0;
-	}
+	if (buff.substr(0, f).size() > MAXLINE)
+		return (obj["status"] = 400, 1);
 	splitStr(buff.substr(0, f), words);
 	if (words.size() != 3)
 		return (obj["status"] = 400, 1);
@@ -315,11 +300,12 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	if (words[2] != "HTTP/1.1" && words[2] != "HTTP/1.0")
 		return (obj["status"] = 400, 1);
 	obj["method"] = words[0];
+	if (words[1][0] != '/')
+		return (obj["status"] = 400, 1);
 	translatePath(words[1]);
 	obj["path"] = removeExtraS(words[1]);
 	obj["httpVersion"] = words[2];
 	obj["headers"] = json();
-	//obj.at("headers").toJson()["headerSize"] = 0UL;
 	obj.at("headers").toJson()["num_headers"] = 1L;
 	obj["parse"] = 1;
 	buff.erase(0, f + 2);
@@ -355,9 +341,7 @@ void	EventManager::Event::readRequest(json &obj){
 	obj.erase("parse");
 	obj.erase("reqMssg");
 	obj.erase("clientMaxBodySize");
-	// cerr << obj << endl;
-		//std::cout << "--------------------------------------------" << std::endl;
-		//std::cout << obj << std::endl;
+	cout << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }
