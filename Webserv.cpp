@@ -61,19 +61,7 @@ WebServer::WebServer() {}
 
 void	WebServer::parseConfigFile(string& configFile)
 {
-	//string	parseMssg[] = {
-	//	"\033[96m================ PARSING STATUS ================\033[0m\n",
-	//	"\033[96m------------------------------------------------\033[0m\n",
-	//	"\033[1;32m                 RESULT: SUCCESS              \033[0m\n",
-	//	"\033[96m================================================\033[0m\n\n\n",
-	//};
-	//cout << parseMssg[0];
 	checkBlocks(configFile, servers);
-	//cout << parseMssg[1];
-	//cout << parseMssg[2];
-	//cout << parseMssg[3];
-
-
 	//#------DEBUG---------------------------------
 
 	// {

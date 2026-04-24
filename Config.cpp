@@ -63,13 +63,6 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 		case ERRORPAGE:
 			errorPageDirective(values, conf.errorPage, nameBlock);
 			break;
-		case LOGFILE:
-			if (values.size() !=  1)
-				throw runtime_error("Wrong values number");
-			conf.logFile = open(values[0].c_str(), O_CREAT|O_WRONLY, 0644);
-			//if (conf.logFile < 0)
-			//	throw runtime_error(values[0] + ": not found");
-			break;
 		case RETURN:
 			directiveReturn(values, conf.status, conf.URL);
 			break;
@@ -118,7 +111,6 @@ static void	checkNames(Config& conf, string& name, int& num, string& nameBlock)
 				num = i;
 			else
 				throw runtime_error(name + ": SPAM");
-			//cout << "Directive Name: " << name << "\t| index is: " << num << endl;
 			return ;
 		}
 		i++;
@@ -137,7 +129,6 @@ static void	initialArrDirective(json& arr)
 	arr["root"] = 0; //!
 	arr["client_max_body_size"] = 0;
 	arr["index"] = 0; //!
-	arr["logfile"] = 0;
 	arr["return"] = 0;
 	arr["delete_static_file"] = 0;
 	arr["auth"] = 0;
@@ -197,10 +188,6 @@ void	Config::fillDirective(size_t start, size_t end, string& configFile, string 
 		applyDirective(num, *this, values, nameBlock);
 		start += f - start;
 	}
-	//#--Valid Block------------------------------------
-	//nameBlock[0] = toupper(nameBlock[0]);
-	//cout << "\033[1m" <<  nameBlock <<  "\033[0;32m [OK]\n\033[0m";
-	//usleep(300000);	//?	comment this if u don't want it
 }
 
 Config::Config()
@@ -211,12 +198,7 @@ Config::Config()
 	upload = false;
 	deleteStatic = false;
 	status = 200;
-	logFile = -1;
 	toDelete_session = "delete.d";
 }
 
-Config::~Config()
-{
-	if (logFile != -1)
-		close(logFile);
-}
+Config::~Config() {}

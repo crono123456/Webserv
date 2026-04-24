@@ -31,7 +31,6 @@ typedef enum __directive__{
 	INDEX,
 	KEY_WORD,
 	LISTEN,
-	LOGFILE,
 	METHOD,
 	RETURN,
 	ROOT,
@@ -65,7 +64,6 @@ class Config
 		int					status;
 		string				URL;
 		map<int, string>	errorPage;
-		int					logFile;
 		string				toDelete_session;
 		vector<Block>		locations;
 		static int			shouldReturn;
@@ -103,7 +101,7 @@ bool	strIsDigit(string& str);
 bool	strIsSpace(string& str);
 void	strToUpper(string& str);
 void	strtoLower(string& str);
-//void	checkSimilarity(vector<Block>& blocks, string& wayPoint, string& nameBlock);
+string	removeExtraS(std::string path);
 //#------------Directive Functions------------------------------
 void	convertToBytes(string str, size_t& size);
 void	checkPermission(vector<string>& values, bool& var);
@@ -111,6 +109,5 @@ void	methodsDirective(vector<string> &values, char& methods);
 void	fillVector(vector<string>& arr, vector<string>& values, string &nameBlock);
 void	directiveReturn(vector<string>& values, int& status, string& URL);
 void	errorPageDirective(vector<string>& values, map<int, std::string>& errorPage, string& nameBlock);
-std::string	removeExtraS(std::string path);
 
 #endif

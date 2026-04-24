@@ -4,7 +4,7 @@ size_t	getClientMaxBodySize(Block block, string path, json& obj)
 {
 	std::string	dest;
 	size_t		i = 0;
-	size_t		j = -1;
+	long		j = -1;
 	long		size = 0;
 	size_t		start = 0;
 	size_t		newsize = 0;
@@ -34,8 +34,6 @@ size_t	getClientMaxBodySize(Block block, string path, json& obj)
 		i++;
 	}
 	obj["locationIndex"] = j;
-	// cout << "index of location: " << j << "\n";
-	// cout << "name block: " << block.wayPoint << "\n";
 	return (block.conf.max_body_size);
 }
 
