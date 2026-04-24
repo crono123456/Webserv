@@ -81,7 +81,7 @@ class Response
         void		readStaticFile(std::string FileName);
 		void		free(void);
         void		getContentFile(void);
-		void		listDer(void);
+		void		listDir(void);
 		void		Delete(void);
 		void		DeleteStaticFile(std::string fileName);
 		void		PostMethod(void);
@@ -89,7 +89,7 @@ class Response
 		void		splitInfo(void);
 		void		closeFile(std::string name);
 		void		trackedFiles(void);
-		void		SendBffer(void);
+		void		SendBuffer(void);
 		void		updateStatusCode(int statusCode);
 		void		searchForAnyQuary(size_t size, size_t index);
 		void		toValue(json &Data);
