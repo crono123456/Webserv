@@ -783,8 +783,11 @@ void	Response::isPathSafe(void)
 void	findLocation(Response &response)
 {
 	long	size = 0;
+	long	index = response.request.at("locationIndex").toLong();
 
-	response.blue_print = response.blue_print.conf.locations[response.request.at("locationIndex").toULong()];
+	if (index < 0)
+		return ;
+	response.blue_print = response.blue_print.conf.locations[index];
 	size = response.blue_print.wayPoint.size();
 	if (response.blue_print.wayPoint == "/")
 		response.path.insert(0, "/");
