@@ -51,6 +51,7 @@ json	Response::toJson(void)
 	Data["normalSize"] = normalSize;
 	Data["icanRead"] = icanRead;
 	Data["statusText"] = statusText;
+	Data["locationIndex"] = locationIndex;
 	Data["Cookie"] = Cookie;
 	Data["location"] = location;
 	Data["filesToCloseJ"] = filesToCloseJ;
@@ -91,6 +92,7 @@ void	Response::toValue(json &Data)
 	contentType = Data.at("contentType").toString();
 	bodySize = Data.at("bodySize").toULong();
 	normalSize = Data.at("normalSize").toULong();
+	locationIndex = Data.at("locationIndex").toULong();
 	icanRead = Data.at("icanRead").toBool();
 	statusText = Data.at("statusText").toString();
 	Cookie = Data.at("Cookie").toString();
@@ -419,6 +421,7 @@ void	Response::setResponseMembers(void)
 	this->pid = 0;
 	this->bodySize = 0;
 	this->normalSize = 0;
+	this->locationIndex = 0;
 	this->bytesSent = 0;
 	this->icanRead = false;
 	this->emptyLine = "\r\n";
@@ -1312,7 +1315,7 @@ void	Response::parsURL(void)
 		if (this->type == ISFILE && this->extension[0] != '\0' && !this->blue_print.conf.cgi.empty())
 			Evariable	test(*this);
 	}
-	else if (extension[0] && type == ISFILE && (Path_info[0] || Query_string[0]))
+	else if (type == ISFILE && (Path_info[0] || Query_string[0]))
 	{
 		updateStatusCode(404);
 	}
