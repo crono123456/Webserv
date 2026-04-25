@@ -256,28 +256,40 @@ void	Response::generateFirstPartFromListingD(void)
 		"        </tr>\n");
 }
 
+std::string DecToHex(char c)
+{
+    const char *hex = "0123456789ABCDEF";
+    std::string res;
+
+    res += '%';
+    res += hex[c / 16];
+    res += hex[c % 16];
+
+    return (res);
+}
+
 std::string	generateHref(std::string fileName)
 {
-	size_t	i = 0;
+	size_t				i = 0;
+	std::string			str;
+	std::string			result;
+	std::vector<char>	vector(3);
 
+	vector[0] = '.';
+	vector[1] = '-';
+	vector[2] = '_';
 	while (i < fileName.size())
 	{
-		if (fileName[i] == '\"')
+		if (!std::isalpha(fileName[i]) && !std::isdigit(fileName[i])
+			&& std::find(vector.begin(), vector.end(), fileName[i]) == vector.end())
 		{
-			fileName.erase(i, 1);
-            fileName.insert(i, "&quot;");
-			i += 6;
-		}
-		else if (fileName[i] == '	')
-		{
-			fileName.erase(i, 1);
-			fileName.insert(i, "%09");
-			i += 3;
+			result += DecToHex(fileName[i]);
 		}
 		else
-			i++;
+			result += fileName[i];
+		i++;
 	}
-	return (fileName);
+	return (result);
 }
 
 void	Response::generateSecondPartFromListingD(void)
@@ -1578,7 +1590,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		setResponseMembers();
 		fillOtherHeaders();
 		if (checkStatusCode(status_code))
-			updateStatusCode(status_code);
+		updateStatusCode(status_code);
 		if (icanRead)
 		{
 			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
