@@ -678,6 +678,13 @@ int	Response::readStaticFileForSession(std::string FileName)
 			updateStatusCode(500);
 	}
 	n = read(this->arryFilesO[FileName.c_str()], buff, BUFFER_SIZE);
+	if (n < 0)
+	{
+		if (sessions.find(Cookie) != sessions.end())
+			sessions.erase(Cookie);
+		closeFile(FileName);
+		updateStatusCode(500);
+	}
 	this->buffer.append(buff, n);
 	this->bytesSent += n;
 	splitInfo();
@@ -886,7 +893,6 @@ void	Response::splitInfo()
 	std::string			key;
 	std::string			str;
 	std::stringstream	ss(buffer);
-	std::string			requestCookie = this->request.at("headers").toJson().at("cookie").toString();
 
 	while (std::getline(ss, str, '&'))
 	{
@@ -897,15 +903,13 @@ void	Response::splitInfo()
 			std::vector<std::string>::iterator it = std::find(this->blue_print.conf.keyWord.begin(), this->blue_print.conf.keyWord.end(), key);
 			if (it == this->blue_print.conf.keyWord.end())
 				return ;
-			sessions[requestCookie][key] = str.substr(pos + 1, str.size() - (pos + 1));
+			sessions[Cookie][key] = str.substr(pos + 1, str.size() - (pos + 1));
 		}
 	}
 }
 
 int	Response::fillinfo(void)
 {
-	if (readStaticFileForSession("StaticFileFD"))
-		return (1);
 	std::string	olCookie = Cookie;
 	if (olCookie[0])
 		olCookie += '\x1E';
@@ -918,6 +922,8 @@ int	Response::fillinfo(void)
 	unsigned long				timeout = time(NULL);
 	this->sessions[this->Cookie]["Session_timeout"] = timeout + SESSION_TIMEOUT;
 	std::map<std::string, json>::iterator	it = this->sessions.begin();
+	if (readStaticFileForSession("StaticFileFD"))
+		return (1);
 	while (it != this->sessions.end())
 	{
 		if (it->second["Session_timeout"].toULong() <= timeout)
