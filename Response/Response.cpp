@@ -199,6 +199,8 @@ void	Response::checkForIndexFiles(void)
 		path = this->path;
 		i++;
 	}
+	if (i && !this->blue_print.conf.showDir)
+		updateStatusCode(404);
 }
 
 void	Response::generateFirstPartFromListingD(void)
@@ -332,7 +334,7 @@ void	Response::listDir(void)
 			return ;
 		}
 		if (!this->blue_print.conf.showDir)
-			updateStatusCode(404);
+			updateStatusCode(403);
 		request["connected"] = false;
 		this->myDirectory = event.opendir(this->path);
 		if (!this->myDirectory)
