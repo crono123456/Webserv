@@ -1585,8 +1585,10 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		{
 			if (this->request.at("method").toString() == "POST")
 				PosteStaticFile();
-			else
+			else if (this->request.at("method").toString() ==  "GET" || this->request.at("method").toString() == "DELETE")
 				updateStatusCode(404);
+			else
+				updateStatusCode(405);
 		}
 		else
 			treatExFilAndDer();
