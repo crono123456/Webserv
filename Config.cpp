@@ -75,6 +75,8 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			fillVector(conf.auth, values, nameBlock);
 			break;
 		case KEY_WORD:
+			if (values.size() > 2)
+				throw runtime_error("must be less than three values");
 			fillVector(conf.keyWord, values, nameBlock);
 			break;
 		case TODELETE_SESSION:
@@ -192,6 +194,7 @@ void	Config::fillDirective(size_t start, size_t end, string& configFile, string 
 
 Config::Config()
 {
+	root = ".";
 	methods = 1;
 	max_body_size = 1048576;
 	showDir = false;

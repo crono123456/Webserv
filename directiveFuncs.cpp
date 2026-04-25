@@ -31,7 +31,9 @@ void	directiveReturn(vector<string>& values, int& status, string& URL)
 	if (values[0].size() > 3 || nbr < 100 || nbr >= 600)
 		throw runtime_error("must be between 100 and 599");
 	status = nbr;
-	URL = values[1];
+	if (values[1][0] != '/')
+		throw runtime_error("No / prefix");
+	URL = removeExtraS(values[1]);
 	Config::shouldReturn = 1;
 }
 

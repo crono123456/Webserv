@@ -165,6 +165,7 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
 {
 	string	key;
 	string	value;
+	string	httpV = obj.at("httpVersion").toString();
 	size_t	dPoint = line.find(':');
 	long&	num_headers = headers["num_headers"].toLong();
 
@@ -180,6 +181,8 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
 		|| value.find('\r') != string::npos || value.find('\n') != string::npos || value.find('\0') != string::npos)
 		return (obj["status"] = 400, 0);
 	strtoLower(key);
+	if ((key == "host" || key == "transfer-encoding") && httpV == "HTTP/1.0")
+		return (obj["status"] = 400, 0);
 	if (headers.find(key) != headers.end())
 	{
 		if (key == "content-length" || key == "host" || key == "transfer-encoding")
@@ -267,15 +270,13 @@ void	translatePath(string& path)
 		path.replace(a, 1, 1, ' ');
 		a = path.find('+');
 	}
-
 	while (f != string::npos)
 	{
 		size_t nbr = 0;
 
-		if (HexToDec(nbr, path.substr(f + 1, 2)))
+		if (HexToDec(nbr, path.substr(f + 1, 2)) && f + 1 < path.length())
 			path.replace(f, 3, 1, nbr);
-		else
-			pos = f + 3;
+		pos = f + 1;
 		f = path.find('%', pos);
 	}
 }
@@ -301,6 +302,7 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	if (words[1][0] != '/')
 		return (obj["status"] = 400, 1);
 	translatePath(words[1]);
+	// cerr << "==> path: " << words[1] << endl;
 	obj["path"] = removeExtraS(words[1]);
 	obj["httpVersion"] = words[2];
 	obj["headers"] = json();
