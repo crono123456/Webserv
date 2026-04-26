@@ -621,6 +621,8 @@ void	Response::SendBuffer(void)
 		else
 			buffer.clear();
 	}
+	else
+		updateStatusCode(500);
 }
 
 void	Response::readStaticFile(std::string FileName)
