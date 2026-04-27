@@ -2,7 +2,7 @@
 
 size_t	getClientMaxBodySize(Block block, string path, json& obj)
 {
-	std::string	dest;
+	string		dest;
 	size_t		i = 0;
 	long		j = -1;
 	long		size = 0;
@@ -302,7 +302,6 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	if (words[1][0] != '/')
 		return (obj["status"] = 400, 1);
 	translatePath(words[1]);
-	// cerr << "==> path: " << words[1] << endl;
 	obj["path"] = removeExtraS(words[1]);
 	obj["httpVersion"] = words[2];
 	obj["headers"] = json();
