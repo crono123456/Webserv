@@ -293,6 +293,12 @@ void	ft_free(Response &response)
 	response.env = NULL;
 }
 
+void	failure(Response &response)
+{
+	trackedFiles(response);
+	std::exit(1);
+}
+
 void    ft_executCgi(Response &response)
 {
 	size_t		pos = response.path.rfind('/');
@@ -311,17 +317,12 @@ void    ft_executCgi(Response &response)
 	}
 	if (!response.pid)
 	{
-		chdir(dir.c_str());
+		if (chdir(dir.c_str()))
+			failure(response);
 		if (dup2(response.arryFilesO["first_arryFdOU"], 1) < 0)
-		{
-			trackedFiles(response);
-			std::exit(1);
-		}
+			failure(response);
 		if (dup2(response.arryFilesO["second_arryFdIN"], 0) < 0)
-		{
-			trackedFiles(response);
-			std::exit(1);
-		}
+			failure(response);
 		trackedFiles(response);
 		execve(response.blue_print.conf.cgi[response.extension].c_str(), response.arv, response.env);
 		std::exit(1);

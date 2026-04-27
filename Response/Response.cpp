@@ -1350,7 +1350,7 @@ void	Response::PosteStaticFile(void)
 	{
 		if (requestCookie[0])
 		{
-			Cookie.erase();
+			Cookie.clear();
 			this->sessions.erase(requestCookie);
 		}
 		this->location = this->blue_print.conf.auth[0];
