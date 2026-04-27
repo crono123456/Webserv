@@ -5,10 +5,16 @@ void    killprogram(Response &response)
 	response.event.wait(NULL);
 }
 
-void	removeTrakingFile(Response &response, std::string name)
+void	closeFile(Response &response, std::string name)
 {
+	std::vector<std::string>			filesToClose = response.filesToCloseJ.getKeys();
+	std::vector<std::string>::iterator	it = std::find(filesToClose.begin(), filesToClose.end(), name);
+
+	if (response.arryFilesO[name] >= 0)
+		response.event.close(response.arryFilesO[name]);
 	response.arryFilesO[name] = -1;
-	response.filesToCloseJ.erase(name);
+	if (it != filesToClose.end())
+		filesToClose.erase(it);
 }
 
 void	deleteBodyFile(Response &response, std::string name)
@@ -28,16 +34,28 @@ void	deleteBodyFile(Response &response, std::string name)
 	}
 }
 
-void	closeFile(Response &response, std::string name)
+void	throwProgramError(Response &response)
 {
-	std::vector<std::string>			filesToClose = response.filesToCloseJ.getKeys();
-	std::vector<std::string>::iterator	it = std::find(filesToClose.begin(), filesToClose.end(), name);
+	response.bodySize = 0;
+	response.icanRead = false;
+	response.emptyLine = "\r\n";
+	response.status_code = 500;
+	closeFile(response, "requestBodyFD");
+	deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
+	killprogram(response);
+	response.request["Object"] = response.toJson();
+	response.event.remove();
+	response.event.removeCGIEvent(response.request.at("index").toULong());
+	response.event.shutDownPipes(response.request.at("index").toULong());
+	response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
+	response.event.setPollEvent(POLLOUT);
+	throw std::runtime_error("500");
+}
 
-	if (response.arryFilesO[name] >= 0)
-		response.event.close(response.arryFilesO[name]);
+void	removeTrakingFile(Response &response, std::string name)
+{
 	response.arryFilesO[name] = -1;
-	if (it != filesToClose.end())
-		filesToClose.erase(it);
+	response.filesToCloseJ.erase(name);
 }
 
 void	trackedFiles(Response &response)
@@ -201,24 +219,6 @@ void	writeToCgi(Response &response, std::string buffer)
 	if (n < 0)
 		throwProgramError(response);
 	response.bodySize += n;
-}
-
-void	throwProgramError(Response &response)
-{
-	response.bodySize = 0;
-	response.icanRead = false;
-	response.emptyLine = "\r\n";
-	response.status_code = 500;
-	closeFile(response, "requestBodyFD");
-	deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
-	killprogram(response);
-	response.request["Object"] = response.toJson();
-	response.event.remove();
-	response.event.removeCGIEvent(response.request.at("index").toULong());
-	response.event.shutDownPipes(response.request.at("index").toULong());
-	response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
-	response.event.setPollEvent(POLLOUT);
-	throw std::runtime_error("500");
 }
 
 void	setAfterWritToCGI(Response &response)
