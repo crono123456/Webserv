@@ -324,12 +324,20 @@ void	Response::generateSecondPartFromListingD(void)
 			"    </table>\n"
 			"</body>\n"
 			"</html>\n");
-		write(this->arryFilesO["StaticFileFD"], this->buffer.c_str(), this->buffer.size());
+		if (write(this->arryFilesO["StaticFileFD"], this->buffer.c_str(), this->buffer.size()) < 0)
+		{
+			trackedFiles();
+			updateStatusCode(500);
+		}
 		this->buffer.clear();
 		this->icanReadListing = true;
 		return ;
 	}
-	write(this->arryFilesO["StaticFileFD"], this->buffer.c_str(), this->buffer.size());
+	if (write(this->arryFilesO["StaticFileFD"], this->buffer.c_str(), this->buffer.size()) < 0)
+	{
+		trackedFiles();
+		updateStatusCode(500);
+	}
 	this->buffer.clear();
 }
 
@@ -407,6 +415,7 @@ std::string Response::generateHttpErrorPage(std::string statusCode)
 {
     std::string			html;
 
+	buffer.clear();
 	if (findeErrorPage())
 		return ("");
 	this->extension = ".html";
@@ -622,7 +631,10 @@ void	Response::SendBuffer(void)
 			buffer.clear();
 	}
 	else
+	{
+		trackedFiles();
 		updateStatusCode(500);
+	}
 }
 
 void	Response::readStaticFile(std::string FileName)
@@ -654,6 +666,11 @@ void	Response::readStaticFile(std::string FileName)
 			updateStatusCode(500);
 	}
 	n = read(this->arryFilesO["StaticFileFD"], buff, BUFFER_SIZE);
+	if (n < 0)
+	{
+		trackedFiles();
+		updateStatusCode(500);
+	}
 	this->buffer.append(buff, n);
 	SendBuffer();
 	if (this->bytesSent < this->bodySize)
@@ -696,7 +713,7 @@ int	Response::readStaticFileForSession(std::string FileName)
 	{
 		if (sessions.find(Cookie) != sessions.end())
 			sessions.erase(Cookie);
-		closeFile(FileName);
+		trackedFiles();
 		updateStatusCode(500);
 	}
 	this->buffer.append(buff, n);
@@ -1384,8 +1401,19 @@ void	Response::PosteStaticFile(void)
 		this->filesToCloseJ["requestBodyFD"];
 	}
 	num = read(this->arryFilesO["requestBodyFD"], buff, BUFFER_SIZE);
+	if (num < 0)
+	{
+		trackedFiles();
+		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
+		updateStatusCode(500);
+	}
 	this->bodySize += num;
-	write(this->arryFilesO["StaticFileFDP"], buff, num);
+	if (write(this->arryFilesO["StaticFileFDP"], buff, num) < 0)
+	{
+		trackedFiles();
+		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
+		updateStatusCode(500);
+	}
 	if (this->bodySize == this->request.at("reqBody").toJson().at("max_size").toULong() || !num)
 	{
 		trackedFiles();

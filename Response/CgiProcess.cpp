@@ -63,6 +63,21 @@ void	trackedFiles(Response &response)
 void	writeToBuffer(Response &response, std::string buff)
 {
 	ssize_t	n = write(response.arryFilesO["cgiOutputFD"], buff.c_str(), buff.size());
+	if (n < 0)
+	{
+		response.icanRead = false;
+		response.emptyLine = "\r\n";
+		response.status_code = 500;
+		killprogram(response);
+		closeFile(response, "cgiOutputFD");
+		response.request["Object"] = response.toJson();
+		response.event.remove();
+		response.event.removeCGIEvent(response.request.at("index").toULong());
+		response.event.shutDownPipes(response.request.at("index").toULong());
+		response.event.createLinkEvent(response.request.at("index").toULong(), response.request);
+		response.event.setPollEvent(POLLOUT);
+		throw std::runtime_error("500");
+	}
 	response.removeHeaders = true;
 	response.bodySize += n;
 }
@@ -183,6 +198,8 @@ void    ReadCgiOutput(Response &response)
 void	writeToCgi(Response &response, std::string buffer)
 {
 	ssize_t	n = write(response.arryFilesO["second_arryFdOU"], buffer.c_str(), buffer.size());
+	if (n < 0)
+		throwProgramError(response);
 	response.bodySize += n;
 }
 
