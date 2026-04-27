@@ -5,7 +5,7 @@
 
 class	Response;
 
-void    ft_executCgi(Response &respo);
+void    executCgi(Response &respo);
 void    ReadCgiOutput(Response &response);
 void 	writToCGI(Response &response);
 void	setAfterWritToCGI(Response &response);

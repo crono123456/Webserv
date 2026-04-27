@@ -1,6 +1,6 @@
 #include "Evariable.hpp"
 
-char	*ft_strcopy(std::string str)
+char	*strcopy(std::string str)
 {
 	size_t	i = 0;
 
@@ -14,7 +14,7 @@ char	*ft_strcopy(std::string str)
 	return (dest);
 }
 
-void	Evariable::ft_setenv(void)
+void	Evariable::setenv(void)
 {
 	std::map<std::string, std::string>::iterator	it = mymap.begin();
 	std::string										str;
@@ -22,7 +22,7 @@ void	Evariable::ft_setenv(void)
 	while (it != mymap.end())
 	{
 		str = it->first + "=" + it->second;
-		env[i] = ft_strcopy(str);
+		env[i] = strcopy(str);
 		i++;
 		it++;
 	}
@@ -52,6 +52,7 @@ Evariable::Evariable(Response &response)
 	std::stringstream	ss;
 	std::string			key;
 	// size_t				size = response.blue_print.conf.root.size();
+
     mymap["GATEWAY_INTERFACE"] = "CGI/1.1";
 	// mymap["SCRIPT_NAME"] = response.cgiFile.substr(size, response.cgiFile.size() - size);
 	// if (mymap["SCRIPT_NAME"][0] != '/')
@@ -83,7 +84,7 @@ Evariable::Evariable(Response &response)
 	}
 	env = new char*[mymap.size() + 1];
 	i = 0;
-	ft_setenv();
+	setenv();
 	response.env = env;
 }
 

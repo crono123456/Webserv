@@ -1,6 +1,6 @@
 #include "CgiProcess.hpp"
 
-void    ft_killprogram(Response &response)
+void    killprogram(Response &response)
 {
 	response.event.wait(NULL);
 }
@@ -94,7 +94,7 @@ void	readingFromBufferFile(Response &response, char *buff, ssize_t &n)
 		response.icanRead = false;
 		response.emptyLine = "\r\n";
 		response.status_code = 500;
-		ft_killprogram(response);
+		killprogram(response);
 		closeFile(response, "cgiOutputFD");
 		response.request["Object"] = response.toJson();
 		response.event.remove();
@@ -115,7 +115,7 @@ void	readingFromBufferFile(Response &response, char *buff, ssize_t &n)
 			response.icanRead = false;
 			response.emptyLine = "\r\n";
 			response.removeHeaders = false;
-			ft_killprogram(response);
+			killprogram(response);
 			response.request["Object"] = response.toJson();
 			response.event.remove();
 			response.event.removeCGIEvent(response.request.at("index").toULong());
@@ -156,7 +156,7 @@ void    ReadCgiOutput(Response &response)
 			response.icanRead = false;
 			response.emptyLine = "\r\n";
 			response.status_code = 500;
-			ft_killprogram(response);
+			killprogram(response);
 			response.request["Object"] = response.toJson();
 			response.event.remove();
 			response.event.removeCGIEvent(response.request.at("index").toULong());
@@ -194,7 +194,7 @@ void	throwProgramError(Response &response)
 	response.status_code = 500;
 	closeFile(response, "requestBodyFD");
 	deleteBodyFile(response, response.request.at("reqBody").toJson().at("nameFile").toString());
-	ft_killprogram(response);
+	killprogram(response);
 	response.request["Object"] = response.toJson();
 	response.event.remove();
 	response.event.removeCGIEvent(response.request.at("index").toULong());
@@ -279,7 +279,7 @@ void	initPipe(Response &response)
 	initFileTracking(response, "second_arryFdOU", second_arryFd[1]);
 }
 
-void	ft_free(Response &response)
+void	free(Response &response)
 {
 	size_t	i = 0;
 
@@ -299,7 +299,7 @@ void	failure(Response &response)
 	std::exit(1);
 }
 
-void    ft_executCgi(Response &response)
+void    executCgi(Response &response)
 {
 	size_t		pos = response.path.rfind('/');
 	std::string	dir = response.path.substr(0, pos);
@@ -331,7 +331,7 @@ void    ft_executCgi(Response &response)
 	{
 		closeFile(response, "first_arryFdOU");
 		closeFile(response, "second_arryFdIN");
-		ft_free(response);
+		free(response);
 	}
 	response.event.setCGIEventCounter();
 	response.event.setPollEvent(0);

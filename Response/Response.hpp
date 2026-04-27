@@ -61,7 +61,7 @@ class Response
 		std::string	generateHttpErrorPage(std::string statusCode);
 		std::string	getContentType(void);
 		std::string	getContentLength(void);
-		std::string	ft_checkNewurl(std::string url, std::string newPath);
+		std::string	checkNewurl(std::string url, std::string newPath);
         int			findeErrorPage(void);
 		int			searchInMap(void);
         int			checkfile(void);

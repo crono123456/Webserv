@@ -9,7 +9,7 @@ void	Response::updateStatusCode(int statusCode)
 	throw std::runtime_error(ss.str());
 }
 
-int	ft_checkCgiHeaders(std::string &str)
+int	checkCgiHeaders(std::string &str)
 {
 	size_t	i = 0;
 	while (str[i] && i == ' ')
@@ -151,7 +151,7 @@ void	Response::free(void)
 	this->env = NULL;
 }
 
-std::string	Response::ft_checkNewurl(std::string url, std::string newPath)
+std::string	Response::checkNewurl(std::string url, std::string newPath)
 {
 	size_t	size = url.rfind('/');
 	
@@ -305,7 +305,7 @@ void	Response::generateSecondPartFromListingD(void)
 			"            <td style=\"padding:6px 10px;\">\n"
 			"                  <a href=\"");
 		this->buffer.append(
-			ft_checkNewurl(this->request.at("path").toString(), generateHref(smydir->d_name)));
+			checkNewurl(this->request.at("path").toString(), generateHref(smydir->d_name)));
 		this->buffer.append(
 			"\" style=\"text-decoration:none;color:#0066cc;\">");
 		this->buffer.append(smydir->d_name);
@@ -556,7 +556,7 @@ void    Response::removeCgiHeaders(void)
 			{
 				break ;
 			}
-			check = ft_checkCgiHeaders(str);
+			check = checkCgiHeaders(str);
 			if (!check)
 			{
 				break ;
@@ -812,6 +812,8 @@ void	findLocation(Response &response)
 		return ;
 	response.blue_print = response.blue_print.conf.locations[index];
 	size = response.blue_print.wayPoint.size();
+	if (response.request.find("Object") != response.request.end())
+		return ;
 	if (response.blue_print.wayPoint == "/")
 		response.path.insert(0, "/");
 	response.OldPath = response.path.substr(0, size);
@@ -1011,7 +1013,7 @@ void	Response::getContentFile(void)
 			};
 			this->arv = arv;
 			this->bodySize = 0;
-			ft_executCgi(*this);
+			executCgi(*this);
 		}
 	}
 	else
@@ -1046,9 +1048,9 @@ void	Response::pathType(void)
 {
 	struct stat	s;
 	
+	findLocation(*this);
 	if (request.find("Object") != this->request.end())
 		return ;
-	findLocation(*this);
 	this->path.insert(0, this->blue_print.conf.root);
 	path = removeExtraS(path);
 	OldPath = removeExtraS(OldPath);
@@ -1185,7 +1187,7 @@ void	Response::Delete(void)
 			};
 			this->arv = arv;
 			this->bodySize = 0;
-			ft_executCgi(*this);
+			executCgi(*this);
 		}
 		else if (!env || this->extension[0] == '\0')
 		{
@@ -1265,7 +1267,7 @@ void	Response::PostMethod(void)
 			};
 			this->arv = arv;
 			this->bodySize = 0;
-			ft_executCgi(*this);
+			executCgi(*this);
 		}
 		else
 		{
@@ -1310,19 +1312,16 @@ void	Response::parsURL(void)
 	}
 	if (!(this->blue_print.conf.methods & this->request.at("request_methodL").toLong()))
 		updateStatusCode(405);
-	if (blue_print.conf.cgi.find(extension) != blue_print.conf.cgi.end())
+	if (!this->blue_print.conf.cgi.empty() && this->extension[0] != '\0'
+		&& blue_print.conf.cgi.find(extension) != blue_print.conf.cgi.end())
 	{
-		this->type = ISFILE;
-		if (this->type == ISFILE && this->extension[0] != '\0' && this->blue_print.conf.cgi.empty()
-			&& !this->blue_print.conf.cgi[this->extension].c_str()[0])
-			updateStatusCode(501);
-		if (this->type == ISFILE && this->extension[0] != '\0' && !this->blue_print.conf.cgi.empty())
+		if (!type)
+			this->type = ISFILE;
+		if (this->type == ISFILE)
 			Evariable	test(*this);
 	}
 	else if (type == ISFILE && (Path_info[0] || Query_string[0]))
-	{
 		updateStatusCode(404);
-	}
 }
 
 void	Response::checkDiUpload(void)
@@ -1545,7 +1544,8 @@ void	Response::fillOtherHeaders(void)
 		this->request.at("headers").toJson()["cookie"] = "";
 	if (this->request.at("status").toLong() != 200)
 		updateStatusCode(this->request.at("status").toLong());
-	this->path = this->request.at("path").toString();
+	if (this->request.find("Object") == this->request.end())
+		this->path = this->request.at("path").toString();
 }
 
 void	Response::treatException(const std::exception &e)
@@ -1592,7 +1592,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		setResponseMembers();
 		fillOtherHeaders();
 		if (checkStatusCode(status_code))
-		updateStatusCode(status_code);
+			updateStatusCode(status_code);
 		if (icanRead)
 		{
 			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";

@@ -13,7 +13,7 @@ class Evariable
     public:
         Evariable(Response &response);
         ~Evariable(void);
-		void	ft_setenv(void);
+		void	setenv(void);
 		char	**getenv(void);
 };
 
