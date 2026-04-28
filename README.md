@@ -6,16 +6,121 @@
 ██║ █╗ ██║█████╗  ██████╔╝███████╗█████╗  ██████╔╝██║   ██║
 ██║███╗██║██╔══╝  ██╔══██╗╚════██║██╔══╝  ██╔══██╗╚██╗ ██╔╝
 ╚███╔███╔╝███████╗██████╔╝███████║███████╗██║  ██║ ╚████╔╝ 
- ╚══╝╚══╝ ╚══════╝╚═════╝ ╚══════╝╚══════╝╚═╝  ╚═╝  ╚═══╝   
+ ╚══╝╚══╝ ╚══════╝╚═════╝ ╚══════╝╚══════╝╚═╝  ╚═╝  ╚═══╝
 ```
->  Description
+---
+# Table of Content:
+1. Description
+2. Instructions
+   - Build
+   - Run
+   - Config file
+3. Resources
+   - Documentation
+   - AI use
+4. Features
+   - Configuration
+   - Methods
+     - GET
+     - POST
+     - DELETE
 
->  Instructions
-
->  Resources
-
+---
 # Description:
-Webserv is a non-blocking single threaded HTTP server that receive requests from clients and proccess them then send them back depending on custom configuration
-# Instructions:
+Webserv is a non-blocking, single-threaded HTTP server that handles client requests and returns appropriate responses based on a customizable configuration. It is designed to efficiently manage multiple connections using I/O multiplexing.
 
+The goal of this project is to provide a deeper understanding of low-level networking concepts, including `sockets`, `TCP/IP`, `HTTP`, and `server architecture`.
+
+---
+# Instructions:
+### Build:
+You can build webserv using the make command just like this:
+```bash
+make
+```
+>[!NOTE]
+> Note: If needed, update the `NAME` variable in the Makefile to match your desired path for temporary files on your system.
+### Run:
+To run the server you can use this command:
+```bash
+./webserv [filename].conf
+```
+
+### Config file:
+Below is a basic example of a configuration file. Each directive will be explained in detail in the configuration section.
+
+```
+server{
+    methods GET
+    listen 127.0.0.1:5500
+    root /[path]
+    showdir [on/off]
+    location /post_body{
+        methods POST
+        root /[other path]
+        upload on
+        uploaddir /[path]
+    }
+}
+```
+---
 # Resources:
+### Documentation:
+* The Linux Programming Interface (Michael Kerrisk).
+* RFC 1945 - Hypertext Transfer Protocol -- HTTP/1.0: https://datatracker.ietf.org/doc/html/rfc1945
+* RFC 2616 - Hypertext Transfer Protocol -- HTTP/1.1: https://datatracker.ietf.org/doc/html/rfc2616
+* RFC 3875 - The Common Gateway Interface (CGI) Version 1.1: https://datatracker.ietf.org/doc/html/rfc3875
+* Linux man pages.
+
+### AI use
+* Improving the clarity and structure of the `README`.
+* Searching and identifying relevant documentation and learning resources.
+
+---
+# Features:
+### Configuration:
+### Methods:
+When a request is sent to the server, it is handled differently depending on the HTTP method specified in the request line:
+```http
+Method Path HTTP/version\r\n
+```
+The server supports the following methods: `GET`, `POST`, and `DELETE`.
+#### GET:
+The `GET` method is used to retrieve data from the server. It is the most common request type and is typically used to fetch static files such as HTML pages, images, or other resources.
+
+If the requested file does not exist or is not accessible, the server returns an appropriate error response.
+
+If the requested path is a directory, the server may return a directory listing depending on whether `showdir` is enabled.
+
+Example:
+```http
+GET / HTTP/1.0
+```
+#### POST:
+The `POST` method is used to send data to the server. It requires either a `Content-Length` header or `Transfer-Encoding` header, along with a request body.
+
+In our implementation, `POST` is used to upload data that will be saved in the directory specified by `uploaddir`. If a filename is provided in the request path (e.g., `/upload/cat.png`), it is used directly. Otherwise, a random filename is generated, and the file extension is determined from the `Content-Type` header.
+
+Examples:
+```http
+POST /upload/cat.png HTTP/1.0
+content-length: [image size]
+
+[image payload]
+```
+```http
+POST /upload/cat.png HTTP/1.0
+transfer-encoding: chunked
+
+[image payload chunked]
+```
+#### DELETE
+
+The `DELETE` method is used to request the removal of a file from the server. It targets a specific resource identified by the request path.
+
+If the file exists and permissions allow it, the server deletes it and returns an appropriate response. Otherwise, an error response is returned.
+
+Example:
+```http
+DELETE /file.txt HTTP/1.0
+```
