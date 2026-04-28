@@ -1658,7 +1658,12 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 			if (this->request.at("method").toString() == "POST")
 				PosteStaticFile();
 			else if (this->request.at("method").toString() ==  "GET" || this->request.at("method").toString() == "DELETE")
+			{
+				std::cerr << "----------------------------->1}" << 404 << std::endl;
+				if (this->request.find("Object") != this->request.end())
+					std::cerr << "----------------------------->}" << "true" << std::endl;
 				updateStatusCode(404);
+			}
 			else
 				updateStatusCode(405);
 		}
