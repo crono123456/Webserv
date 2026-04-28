@@ -621,9 +621,7 @@ int	Response::SendBuffer(void)
 		buffer.insert(0, str);
 	}
 	newSize = this->buffer.size();
-	// std::cerr << "befoor send " << sendStatus << std::endl;
-	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
-	// std::cerr << "after send" << std::endl;
+	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT | MSG_NOSIGNAL);
 	if (n <= 0 && !bytesSent)
 		buffer.erase(0, str.size());
 	if (n >= 0)
@@ -640,7 +638,6 @@ int	Response::SendBuffer(void)
 	}
 	else
 	{
-		// std::cerr << "*****************" <<std::endl;
 		trackedFiles();
 		status_code = 500;
 		sendStatus = false;
@@ -1602,7 +1599,6 @@ void	Response::treatException(const std::exception &e)
 		this->bodySize = this->buffer.size();
 	else
 		this->bodySize = 0;
-	// std::cerr << "----------------------------->}" << e.what() << "|" << sendStatus << std::endl;
 	if (sendStatus)
 		SendBuffer();
 	if (env && this->status_code != 501)
@@ -1614,10 +1610,7 @@ void	Response::treatException(const std::exception &e)
 		event.nextEvent(READREQUEST, json());
 	}
 	else
-	{
-		// std::cerr << "hihihihi" << std::endl;
 		event.remove();
-	}
 }
 
 int	checkStatusCode(int statusCode)
@@ -1642,11 +1635,8 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	{
 		setResponseMembers();
 		fillOtherHeaders();
-		// std::cerr << status_code << std::endl;
 		if (checkStatusCode(status_code))
 			updateStatusCode(status_code);
-		// if (this->request.find("Object") != this->request.end())
-			// std::cerr << "----------------------------->[" << request.at("Object").toJson().at("type").toLong() << "]" << std::endl;
 		if (icanRead)
 		{
 			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
@@ -1660,12 +1650,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 			if (this->request.at("method").toString() == "POST")
 				PosteStaticFile();
 			else if (this->request.at("method").toString() ==  "GET" || this->request.at("method").toString() == "DELETE")
-			{
-				// std::cerr << "----------------------------->1}" << 404 << std::endl;
-				// if (this->request.find("Object") != this->request.end())
-					// std::cerr << "----------------------------->}" << "true" << std::endl;
 				updateStatusCode(404);
-			}
 			else
 				updateStatusCode(405);
 		}
