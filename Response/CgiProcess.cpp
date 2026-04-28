@@ -21,6 +21,7 @@ void	deleteBodyFile(Response &response, std::string name)
 {
 	if (std::remove(name.c_str()))
 	{
+		response.removeHeaders = false;
 		response.status_code = 403;
 		response.icanRead = false;
 		response.emptyLine = "\r\n";
@@ -36,6 +37,7 @@ void	deleteBodyFile(Response &response, std::string name)
 
 void	throwProgramError(Response &response)
 {
+	response.removeHeaders = false;
 	response.bodySize = 0;
 	response.icanRead = false;
 	response.emptyLine = "\r\n";
@@ -86,6 +88,7 @@ void	writeToBuffer(Response &response, std::string buff)
 		response.icanRead = false;
 		response.emptyLine = "\r\n";
 		response.status_code = 500;
+		response.removeHeaders = false;
 		killprogram(response);
 		closeFile(response, "cgiOutputFD");
 		response.request["Object"] = response.toJson();
@@ -105,6 +108,7 @@ void	checkStatusCode(Response &response)
 	if (response.status_code == 500)
 	{
 		response.icanRead = false;
+		response.removeHeaders = false;
 		response.emptyLine = "\r\n";
 		response.request["Object"] = response.toJson();
 		response.event.remove();
@@ -126,6 +130,7 @@ void	readingFromBufferFile(Response &response, char *buff, ssize_t &n)
 	{
 		response.icanRead = false;
 		response.emptyLine = "\r\n";
+		response.removeHeaders = false;
 		response.status_code = 500;
 		killprogram(response);
 		closeFile(response, "cgiOutputFD");
@@ -189,6 +194,7 @@ void    ReadCgiOutput(Response &response)
 			response.icanRead = false;
 			response.emptyLine = "\r\n";
 			response.status_code = 500;
+			response.removeHeaders = false;
 			killprogram(response);
 			response.request["Object"] = response.toJson();
 			response.event.remove();
@@ -213,7 +219,7 @@ void    ReadCgiOutput(Response &response)
 	response.event.requeue();
 }
 
-void	writeToCgi(Response &response, std::string buffer)
+void	writeTo(Response &response, std::string buffer)
 {
 	ssize_t	n = write(response.arryFilesO["second_arryFdOU"], buffer.c_str(), buffer.size());
 	if (n < 0)
@@ -256,7 +262,7 @@ void writToCGI(Response &response)
 	if (n < 0)
 		throwProgramError(response);
 	str.append(buff, n);
-	writeToCgi(response, str);
+	writeTo(response, str);
 	if (response.bodySize == response.request.at("reqBody").toJson().at("max_size").toULong())
 	{
 		setAfterWritToCGI(response);
@@ -279,6 +285,7 @@ void	initPipe(Response &response)
 
 	if (response.event.pipe(first_arryFd) < 0)
 	{
+		response.removeHeaders = false;
 		response.icanRead = false;
 		response.emptyLine = "\r\n";
 		throw std::runtime_error("500");
@@ -289,6 +296,7 @@ void	initPipe(Response &response)
 	{
 		response.icanRead = false;
 		response.emptyLine = "\r\n";
+		response.removeHeaders = false;
 		trackedFiles(response);
 		throw std::runtime_error("500");
 	}
@@ -329,6 +337,7 @@ void    executCgi(Response &response)
 	{
 		response.icanRead = false;
 		response.emptyLine = "\r\n";
+		response.removeHeaders = false;
 		trackedFiles(response);
 		throw std::runtime_error("500");
 	}

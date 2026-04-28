@@ -415,7 +415,7 @@ std::string Response::generateHttpErrorPage(std::string statusCode)
 {
     std::string			html;
 
-	buffer.clear();
+	// buffer.clear();
 	if (findeErrorPage())
 		return ("");
 	this->extension = ".html";
