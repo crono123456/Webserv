@@ -33,6 +33,7 @@ class Response
 		int							type;
 		int							pid;
 		bool						haveHeaderFormat;
+		bool						sendStatus;
 		bool						removeHeaders;
 		bool						icanRead;
 		bool						icanReadListing;
