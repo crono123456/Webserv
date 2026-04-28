@@ -89,7 +89,7 @@ class Response
 		void		splitInfo(void);
 		void		closeFile(std::string name);
 		void		trackedFiles(void);
-		void		SendBuffer(void);
+		int			SendBuffer(void);
 		void		updateStatusCode(int statusCode);
 		void		searchForAnyQuary(size_t size, size_t index);
 		void		toValue(json &Data);

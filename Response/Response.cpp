@@ -605,19 +605,24 @@ void    Response::removeCgiHeaders(void)
 	updateStatusCode(502);
 }
 
-void	Response::SendBuffer(void)
+int	Response::SendBuffer(void)
 {
 	long			newSize;
+	std::string 	str;
 
 	if (removeHeaders)
 		removeCgiHeaders();
 	if (!bytesSent)
 	{
-		std::string str = generateHttpHeaders();
+		str = generateHttpHeaders();
 		buffer.insert(0, str);
 	}
 	newSize = this->buffer.size();
+	std::cerr << "befoor send" << std::endl;
 	ssize_t n = send(this->event.getFd(), this->buffer.c_str(), newSize, MSG_DONTWAIT);
+	std::cerr << "after send" << std::endl;
+	if (n <= 0 && !bytesSent)
+		buffer.erase(0, str.size());
 	if (n >= 0)
 	{
 		bytesSent += n;
@@ -632,9 +637,14 @@ void	Response::SendBuffer(void)
 	}
 	else
 	{
+		std::cerr << "*****************" <<std::endl;
 		trackedFiles();
-		updateStatusCode(500);
+		status_code = 500;
+		request["Object"] = toJson();
+		event.requeue();
+		return (0);
 	}
+	return (1);
 }
 
 void	Response::readStaticFile(std::string FileName)
@@ -643,7 +653,10 @@ void	Response::readStaticFile(std::string FileName)
 	ssize_t	n;
 	
 	if (buffer[0] || !this->bodySize)
-		SendBuffer();
+	{
+		if (!SendBuffer())
+			return ;
+	}
 	if (this->bytesSent == this->bodySize)
 	{
 		closeFile("StaticFileFD");
@@ -672,7 +685,8 @@ void	Response::readStaticFile(std::string FileName)
 		updateStatusCode(500);
 	}
 	this->buffer.append(buff, n);
-	SendBuffer();
+	if (!SendBuffer())
+		return ;
 	if (this->bytesSent < this->bodySize)
 	{
 		request["Object"] = toJson();
@@ -1211,7 +1225,8 @@ void	Response::Delete(void)
 			if (!this->blue_print.conf.deleteStatic)
 				updateStatusCode(403);
 			DeleteStaticFile(this->path);
-			SendBuffer();
+			if (!SendBuffer())
+				return ;
 			if (this->request.at("connected").toBool())
 			{
 				event.setPollEvent(POLLIN);
@@ -1422,7 +1437,8 @@ void	Response::PosteStaticFile(void)
 		this->location = this->path.erase(0, blue_print.conf.root.size());
 		this->path = this->request.at("reqBody").toJson().at("nameFile").toString();
 		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
-		SendBuffer();
+		if (!SendBuffer())
+			return ;
 		if (this->request.at("connected").toBool())
 		{
 			event.setPollEvent(POLLIN);
@@ -1578,15 +1594,20 @@ void	Response::fillOtherHeaders(void)
 
 void	Response::treatException(const std::exception &e)
 {
+	int	returnValue;
+
 	if (this->status_code != 302 && this->status_code != 301)
 		this->buffer = generateHttpErrorPage(e.what());
 	if (this->buffer[0])
 		this->bodySize = this->buffer.size();
 	else
 		this->bodySize = 0;
-	SendBuffer();
+	std::cerr << "----------------------------->}" << e.what() << std::endl;
+	returnValue = SendBuffer();
 	if (env && this->status_code != 501)
 		free();
+	if (!returnValue)
+		return ;
 	if ((this->status_code == 302 || this->status_code == 301)
 		&& (this->request.at("connected").toBool()))
 	{
@@ -1619,8 +1640,11 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	{
 		setResponseMembers();
 		fillOtherHeaders();
+		std::cerr << status_code << std::endl;
 		if (checkStatusCode(status_code))
 			updateStatusCode(status_code);
+		if (this->request.find("Object") != this->request.end())
+			std::cerr << "----------------------------->[" << request.at("Object").toJson().at("type").toLong() << "]" << std::endl;
 		if (icanRead)
 		{
 			this->path = this->request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
