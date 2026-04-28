@@ -1,21 +1,5 @@
 #include "blue_prints.hpp"
 
-//void	checkSimilarity(vector<Block>& blocks, string& wayPoint, string& nameBlock)
-//{
-//	size_t	i = 0;
-
-//	if (nameBlock == "host" && blocks.size() < 2)
-//		return ;
-//	else if (nameBlock == "location" && blocks.size() <= 1)
-//		return ;
-//	while (i < blocks.size() - 1)
-//	{
-//		if (wayPoint == blocks[i].wayPoint)
-//			throw runtime_error("There are similarities");
-//		i++;
-//	}
-//}
-
 void	checkSimilarity(vector<int> v1, vector<int> v2)
 {
 	size_t	j;

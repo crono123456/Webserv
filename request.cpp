@@ -259,7 +259,7 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 	return 0;
 }
 
-void	translatePath(string& path)
+void	percentEncoding(string& path)
 {
 	size_t	f = path.find('%');
 	size_t	a = path.find('+');
@@ -284,24 +284,27 @@ void	translatePath(string& path)
 int	parseRequestLine(json &obj, EventManager::Event& e)
 {
 	vector<string>	words;
+	string			reqLine;
 	string& 		buff = obj.at("reqMssg").toString();
 	size_t			f = buff.find("\r\n");
 
 	if (f == string::npos)
 		return 0;
-	if (buff.substr(0, f).size() > MAXLINE)
+	reqLine = buff.substr(0, f);
+	if (reqLine.size() > MAXLINE)
 		return (obj["status"] = 400, 1);
-	splitStr(buff.substr(0, f), words);
-	if (words.size() != 3)
+	splitStr(reqLine, words);
+	if (words.size() != 3 || !isupper(reqLine[0]) || !isdigit(reqLine[reqLine.length() - 1])
+		|| reqLine.find('\r') != string::npos || reqLine.find('\n') != string::npos)
 		return (obj["status"] = 400, 1);
 	if (words[0] != "DELETE" && words[0] != "POST" && words[0] != "GET")
 		return (obj["status"] = 405, 1);
 	if (words[2] != "HTTP/1.1" && words[2] != "HTTP/1.0")
 		return (obj["status"] = 400, 1);
 	obj["method"] = words[0];
+	percentEncoding(words[1]);
 	if (words[1][0] != '/')
 		return (obj["status"] = 400, 1);
-	translatePath(words[1]);
 	obj["path"] = removeExtraS(words[1]);
 	obj["httpVersion"] = words[2];
 	obj["headers"] = json();

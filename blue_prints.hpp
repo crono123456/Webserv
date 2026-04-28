@@ -6,15 +6,12 @@
 #include <unistd.h>
 #include <stdlib.h>
 #include <fcntl.h>
-#include <bitset>	//! optionally
 #include "Json.hpp"
 
 using std::cout;
 using std::endl;
 using std::cerr;
 using std::runtime_error;
-
-#define LOG(x) cout << "<" << x << ">\n"	//!	For Debug
 
 typedef enum __method__{
 	GET = 1,
