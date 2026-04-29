@@ -142,3 +142,28 @@ Example:
 ```http
 DELETE /file.txt HTTP/1.0
 ```
+### Testing Cookies & Sessions managements
+
+#### Session Management
+
+To test `session` management, you must first configure the `auth` directive in your configuration file.
+
+`auth` takes absolute paths to protected resources:
+The first path is the login page (used to collect user information and create a `session`).
+The other paths are protected pages. If a user does not have a valid `session`, they will be redirected to the login page.
+
+You must also define the `keyword` directive:
+
+    This specifies which request parameters are used to create the `session`.
+    If not set, all parameters except `password` are used by default.
+
+To manually delete a session, use the `toDelete_session` directive:
+
+    This directive takes an absolute path.
+    Accessing this path will delete the current session.
+
+Sessions are automatically deleted after a defined timeout.
+
+#### Cookies
+
+To test `cookies`, you can send a request containing a `Cookie` header. The server should respond by returning the `cookie` along with a `Max-Age` attribute, which tells the browser when to delete it, or you can create a `session` on the server. This will generate a `Cookie` containing a `session` ID that the client sends with subsequent requests.

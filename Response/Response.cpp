@@ -933,10 +933,12 @@ std::string	generateRandom(int num)
 
 void	Response::splitInfo()
 {
-	size_t				pos;
-	std::string			key;
-	std::string			str;
-	std::stringstream	ss(buffer);
+	size_t								pos;
+	size_t								size = this->blue_print.conf.keyWord.size();
+	std::string							key;
+	std::string							str;
+	std::stringstream					ss(buffer);
+	std::vector<std::string>::iterator it;
 
 	while (std::getline(ss, str, '&'))
 	{
@@ -944,10 +946,11 @@ void	Response::splitInfo()
 		if (pos != std::string::npos)
 		{
 			key = str.substr(0, pos);
-			std::vector<std::string>::iterator it = std::find(this->blue_print.conf.keyWord.begin(), this->blue_print.conf.keyWord.end(), key);
-			if (it == this->blue_print.conf.keyWord.end())
-				return ;
-			sessions[Cookie][key] = str.substr(pos + 1, str.size() - (pos + 1));
+			it = std::find(this->blue_print.conf.keyWord.begin(), this->blue_print.conf.keyWord.end(), key);
+			if (it != this->blue_print.conf.keyWord.end())
+				sessions[Cookie][key] = str.substr(pos + 1, str.size() - (pos + 1));
+			else if (!size && key != "password")
+				sessions[Cookie][key] = str.substr(pos + 1, str.size() - (pos + 1));
 		}
 	}
 }
