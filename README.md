@@ -79,27 +79,24 @@ server{
 ---
 # Features:
 ### Configuration:
-##### Server Block:
-specifies how the server handles requests for a specific domain name. If domain name not specifed it will use the default server.
-##### Location Block:
-specifies how the server handles requests for a URL.
-##### Directives:
-are instructions that tells server what to do, there are many of directives but we used the importants are:
-* listen
-* cgi
-* error_page
-* method
-* showdir
-* upload
-* uploaddir
-* root
-* client_max_body_size
-* index
-* return
-* delete_static_file
-* auth
-* keyword
-* toDelete_session
+- Server Block: specifies how the server handles requests for a specific domain name. If domain name not specifed it will use the default server.
+- Location Block: specifies how the server handles requests for a URL.
+- Directives: are instructions that tells server what to do, there are many of directives but we used the importants are:
+  - listen
+  - cgi
+  - error_page
+  - method
+  - showdir
+  - upload
+  - uploaddir
+  - root
+  - client_max_body_size
+  - index
+  - return
+  - delete_static_file
+  - auth
+  - keyword
+  - toDelete_session
 ### Methods:
 When a request is sent to the server, it is handled differently depending on the HTTP method specified in the request line:
 ```http
