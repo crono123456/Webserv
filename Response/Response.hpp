@@ -68,6 +68,7 @@ class Response
         int			checkfile(void);
         int			findQuary(std::string real, std::string &newstr);
 		int			fillinfo(void);
+        int			checkForIndexFiles(void);
 		int			readStaticFileForSession(std::string FileName);
 		void	    removeCgiHeaders(void);
 		void	    eventRequeue(void);
@@ -89,7 +90,6 @@ class Response
 		void		Delete(void);
 		void		DeleteStaticFile(std::string fileName);
 		void		PostMethod(void);
-        void		checkForIndexFiles();
 		void		splitInfo(void);
 		void		closeFile(std::string name);
 		void		trackedFiles(void);

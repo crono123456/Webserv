@@ -361,7 +361,7 @@ std::string	Response::checkNewurl(std::string url, std::string newPath)
 	return (url + newPath);
 }
 
-void	Response::checkForIndexFiles(void)
+int	Response::checkForIndexFiles(void)
 {
 	std::string	path = this->path;
 	size_t		i = 0;
@@ -375,13 +375,14 @@ void	Response::checkForIndexFiles(void)
 			this->path = path;
 			this->bodySize = s.st_size;
 			findExtensions(this->path);
-			return ;
+			return (1);
 		}
 		path = this->path;
 		i++;
 	}
 	if (i && !this->blue_print.conf.showDir)
 		updateStatusCode(404);
+	return (0);
 }
 
 void	Response::generateFirstPartFromListingD(void)
@@ -490,8 +491,7 @@ void	Response::listDir(void)
 {
 	if (!this->myDirectory && !icanReadListing)
 	{
-		checkForIndexFiles();
-		if (this->path[this->path.size() - 1] != '/')
+		if (checkForIndexFiles())
 		{
 			this->type = ISFILE;
 			this->blue_print.conf.cgi.clear();
@@ -500,7 +500,6 @@ void	Response::listDir(void)
 		}
 		if (!this->blue_print.conf.showDir)
 			updateStatusCode(403);
-		request["connected"] = false;
 		this->myDirectory = event.opendir(this->path);
 		if (!this->myDirectory)
 			updateStatusCode(500);
@@ -1089,7 +1088,7 @@ void	Response::getContentFile(void)
 		checkfile();
 		if (!env || this->extension[0] == '\0')
 			readStaticFile(this->path);
-		else if (this->extension[0] != '\0' && env)
+		else
 		{
 			char	*arv[] =
 			{
@@ -1227,7 +1226,7 @@ void	Response::Delete(void)
 			this->bodySize = 0;
 			executCgi(*this);
 		}
-		else if (!env || this->extension[0] == '\0')
+		else
 		{
 			if (!this->blue_print.conf.deleteStatic)
 				updateStatusCode(403);
@@ -1260,6 +1259,7 @@ void	Response::postInDir(void)
 			path.append("file[" + generateRandom(10) + request.at("ipClient").toString() + "]" + determinExtension(request.at("headers").toJson().at("content-type").toString()));
 		else
 			path.append("file[" + generateRandom(10) + request.at("ipClient").toString() + "]" + determinExtension(""));
+		type = 0;
 		PosteStaticFile();
 	}
 }
@@ -1319,8 +1319,7 @@ void	Response::parsURL(void)
 		ss << this->blue_print.conf.status;
 		throw std::runtime_error(ss.str());
 	}
-	if (!(this->blue_print.conf.methods & this->request.at("request_methodL").toLong()))
-		updateStatusCode(405);
+
 	if (!this->blue_print.conf.cgi.empty() && this->extension[0] != '\0'
 		&& blue_print.conf.cgi.find(extension) != blue_print.conf.cgi.end())
 	{
@@ -1622,11 +1621,11 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 		}
 		this->blue_print = event.getHost(request.at("serverIndex").toULong());
 		parsURL();
-		if (!this->type || (this->arryFilesO["StaticFileFDP"] != -1 && this->request.at("method").toString() == "POST"))
+		if (!this->type)
 		{
 			if (this->request.at("method").toString() == "POST")
 				PosteStaticFile();
-			else if (this->request.at("method").toString() ==  "GET" || this->request.at("method").toString() == "DELETE")
+			else if (this->request.at("method").toString() == "GET" || this->request.at("method").toString() == "DELETE")
 				updateStatusCode(404);
 			else
 				updateStatusCode(405);
