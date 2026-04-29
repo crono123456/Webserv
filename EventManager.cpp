@@ -45,7 +45,7 @@ int	createSocket(int ip, int port, json &data){
 	sockaddr_in	sockdata;
 	int			opt = 1;
 
-	sock = socket(AF_INET, SOCK_STREAM, 0);
+	sock = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);
 	if (sock == -1)
 		return (-1);
 	if (setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)

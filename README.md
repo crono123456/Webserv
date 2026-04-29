@@ -10,47 +10,29 @@
 ```
 ---
 # Table of Content:
-1. Description
-2. Instructions
-   - Build
-   - Run
-   - Config file
-3. Resources
-   - Documentation
-   - AI use
+1. [Description](#Description)
+2. [Instructions](#Instructions)
+   - [Build](#Build)
+   - [Run](#Run)
+   - [Config file](#Config-file)
+3. [Resources](#Resources)
+   - [Documentation](#Documentation)
+   - [AI use](#AI-use)
 
-4. Decision chart
-5. Features
-   - Configuration
-     - server
-     - location
-     - listen
-     - cgi
-     - error_page
-     - method
-     - showdir
-     - upload
-     - uploaddir
-     - root
-     - client_max_body_size
-     - index
-     - return
-     - delete_static_file
-     - auth
-     - keyword
-     - toDelete_session
+4. [Decision chart](#Decision-chart)
+5. [Features](#Features)
+   - [Configuration](#Configuration)
+   - [Methods](#Methods)
+     - [GET](#GET)
+     - [POST](#POST)
+     - [DELETE](#DELETE)
 
-   - Methods
-     - GET
-     - POST
-     - DELETE
-
-   - Connection management
-   - Virtual Host
-   - Dynamic routing
-   - CGI (Common Gateway Interface)
-   - Session Management
-   - Cookies
+   - [Connection management](#Connection-management)
+   - [Virtual Host](#Virtual-Host)
+   - [Dynamic routing](#Dynamic-routing)
+   - [Common Gateway Interface](#Common-Gateway-Interface)
+   - [Session Management](#Session-Management)
+   - [Cookies](#Cookies)
 
 
 ---

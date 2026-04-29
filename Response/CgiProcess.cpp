@@ -349,6 +349,7 @@ void    executCgi(Response &response)
 			failure(response);
 		if (dup2(response.arryFilesO["second_arryFdIN"], 0) < 0)
 			failure(response);
+		close(2);
 		trackedFiles(response);
 		execve(response.blue_print.conf.cgi[response.extension].c_str(), response.arv, response.env);
 		std::exit(1);

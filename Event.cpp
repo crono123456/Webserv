@@ -168,8 +168,21 @@ DIR	*EventManager::Event::opendir(const string &dirname){
 int		EventManager::Event::pipe(int fd[2]){
 	size_t	index = _index;
 	int result = ::pipe(fd);
+	int flags;
 	if (result == -1)
 		return (result);
+	flags = fcntl(fd[0], F_GETFL);
+	if (flags == -1)
+		return (close(fd[0]), close(fd[1]), flags);
+	flags = fcntl(fd[0], F_SETFL, flags | O_NONBLOCK);
+	if (flags == -1)
+		return (close(fd[0]), close(fd[1]), flags);
+	flags = fcntl(fd[1], F_GETFL);
+	if (flags == -1)
+		return (close(fd[0]), close(fd[1]), flags);
+	flags = fcntl(fd[1], F_SETFL, flags | O_NONBLOCK);
+	if (flags == -1)
+		return (close(fd[0]), close(fd[1]), flags);
 	if (_input.find("index") != _input.end())
 		index = _input.at("index").toULong();
 	_manager->add_fd(index, fd[0]);
