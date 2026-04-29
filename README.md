@@ -142,11 +142,20 @@ Example:
 ```http
 DELETE /file.txt HTTP/1.0
 ```
-### Testing Cookies & Sessions managements
 
-#### Session Management
+---
 
-To test `session` management, you must first configure the `auth` directive in your configuration file.
+### Session Management
+
+`session management` allows web servers to track user state across stateless HTTP requests, maintaining authentication and user-specific data.
+
+These are the functionalities we provide:
+
+* Authentication-based access control using the `auth` directive
+* Automatic redirection to the login page for unauthenticated users
+* Configurable session creation using the `keyword` directive, based on request parameters
+* Manual session deletion via the `toDelete_session` directive
+* Automatic session expiration after a timeout
 
 `auth` takes absolute paths to protected resources:
 The first path is the login page (used to collect user information and create a `session`).
@@ -154,16 +163,27 @@ The other paths are protected pages. If a user does not have a valid `session`, 
 
 You must also define the `keyword` directive:
 
-    This specifies which request parameters are used to create the `session`.
-    If not set, all parameters except `password` are used by default.
+* This specifies which request parameters are used to create the `session`.
+* If not set, all parameters except `password` are used by default.
 
 To manually delete a session, use the `toDelete_session` directive:
 
-    This directive takes an absolute path.
-    Accessing this path will delete the current session.
+* This directive takes an absolute path.
 
-Sessions are automatically deleted after a defined timeout.
+* Accessing this path will delete the current session.
 
-#### Cookies
+* Sessions are automatically deleted after a defined timeout.
 
-To test `cookies`, you can send a request containing a `Cookie` header. The server should respond by returning the `cookie` along with a `Max-Age` attribute, which tells the browser when to delete it, or you can create a `session` on the server. This will generate a `Cookie` containing a `session` ID that the client sends with subsequent requests.
+---
+
+### Cookies
+
+`Cookies` allow the server to store data on the client side that is resent with subsequent requests. 
+
+The following functionalities are provided:
+
+* Support for HTTP Cookie headers in client requests
+* Automatic generation of cookies when creating a session
+* Storage of a session ID inside cookies for client identification
+* Inclusion of a Max-Age attribute to control cookie lifetime
+* Automatic reuse of cookies by the client in subsequent requests to maintain session state
