@@ -1109,28 +1109,29 @@ void	Response::getContentFile(void)
 	}
 }
 
-void	Response::pathType(void)
+int	Response::pathType(void)
 {
 	struct stat	s;
 	
 	findLocation(*this);
 	if (request.find("Object") != this->request.end())
-		return ;
+		return (0);
 	this->path.insert(0, this->blue_print.conf.root);
 	path = removeExtraS(path);
 	OldPath = removeExtraS(OldPath);
 	parsPath();
 	if (stat(this->path.c_str(), &s))
-		return ;
+		return (1);
 	if (S_ISDIR(s.st_mode))
 	{
 		this->type = ISDIRE;
 		if (this->path[this->path.size() - 1] != '/')
 			this->path += "/";
-		return ;
+		return (1);
 	}
 	this->type = ISFILE;
 	this->bodySize = s.st_size;
+	return (1);
 }
 
 std::string	Response::getContentLength(void)
@@ -1309,7 +1310,8 @@ void	Response::parsURL(void)
 	std::stringstream	ss;
 
 	isPathSafe();
-	pathType();
+	if (!pathType())
+		return ;
 	if (this->blue_print.conf.URL[0] && this->blue_print.conf.URL != this->path)
 	{
 		if (this->blue_print.conf.status != 301 && this->blue_print.conf.status != 302)
@@ -1319,7 +1321,6 @@ void	Response::parsURL(void)
 		ss << this->blue_print.conf.status;
 		throw std::runtime_error(ss.str());
 	}
-
 	if (!this->blue_print.conf.cgi.empty() && this->extension[0] != '\0'
 		&& blue_print.conf.cgi.find(extension) != blue_print.conf.cgi.end())
 	{
@@ -1334,10 +1335,12 @@ void	Response::parsURL(void)
 
 void	Response::checkDiUpload(void)
 {
+	std::string	str;
+	std::string	newpath;
+
 	if (this->blue_print.conf.uploadDir[0] && this->blue_print.conf.uploadDir[this->blue_print.conf.uploadDir.size() - 1] != '/')
 		this->blue_print.conf.uploadDir += "/";
-	std::string	str;
-	std::string	newpath = removeExtraS(this->blue_print.conf.root + this->blue_print.conf.uploadDir);
+	newpath = removeExtraS(this->blue_print.conf.root + this->blue_print.conf.uploadDir);
 	str = this->path.substr(0, newpath.size());
 	if (newpath != str)
 	{
@@ -1348,7 +1351,7 @@ void	Response::checkDiUpload(void)
 
 void	Response::verifyStaticFile(void)
 {
-		std::string	requestCookie = findCookie(this->request.at("headers").toJson().at("cookie").toString());
+	std::string	requestCookie = findCookie(this->request.at("headers").toJson().at("cookie").toString());
 
 	if (path == this->blue_print.conf.toDelete_session)
 	{

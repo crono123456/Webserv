@@ -78,7 +78,7 @@ class Response
 		void		postInDir(void);
         void		parsURL(void);
         void		isPathSafe(void);
-        void		pathType(void);
+        int			pathType(void);
         void		parsPath(void);
         void		findExtensions(std::string str);
 		void		treatExFilAndDer(void);
