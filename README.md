@@ -24,6 +24,13 @@
      - GET
      - POST
      - DELETE
+   - Connection management
+   - Virtual Host
+   - Dynamic routing
+   - CGI (Common Gateway Interface)
+   - Session Management
+   - Cookies
+
 
 ---
 # Description:
@@ -97,6 +104,9 @@ server{
   - auth
   - keyword
   - toDelete_session
+
+---
+
 ### Methods:
 When a request is sent to the server, it is handled differently depending on the HTTP method specified in the request line:
 ```http
@@ -132,7 +142,7 @@ transfer-encoding: chunked
 
 [image payload chunked]
 ```
-#### DELETE
+#### DELETE:
 
 The `DELETE` method is used to request the removal of a file from the server. It targets a specific resource identified by the request path.
 
@@ -144,7 +154,46 @@ DELETE /file.txt HTTP/1.0
 ```
 
 ---
+### Connection management:
+If the `Connection` header is present in the request, the server keeps the connection open instead of closing it immediately.
 
+```http
+Connection: keep-alive
+```
+If the client does not send any further requests for a certain period of time, the connection will be closed due to inactivity (timeout).
+>[!NOTE]
+>If an error occurs while processing a request, the connection is closed after sending the response, regardless of the `Connection` header. 
+
+---
+### Virtual Host:
+The server supports virtual hosts, which are essentially minimal configuration defined through the `host` block.
+
+The correct host is determined using the `Host` header. If none is specified, or if it does not match any configured host, the default server configuration is used.
+
+```
+Host: example.com
+```
+
+---
+
+### Dynamic routing:
+Dynamic routing allows the server to apply different configurations based on the request path.
+
+If a request path matches a defined prefix in a `location` block, the corresponding configuration is used.
+
+---
+
+### CGI (Common Gateway Interface)
+
+CGI is a standardized protocol that enables web servers to execute external scripts or programs.
+
+When a request path matches a configured extension, the server uses the `cgi` directive to execute the corresponding script.
+
+If the CGI script fails during execution, the server returns a **`500 Internal Server Error`**.
+
+If the server cannot properly communicate with the CGI process or receives an invalid response, it returns a **`502 Bad Gateway`**.
+
+---
 ### Session Management
 
 `session management` allows web servers to track user state across stateless HTTP requests, maintaining authentication and user-specific data.
