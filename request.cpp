@@ -330,11 +330,11 @@ void	EventManager::Event::readRequest(json &obj){
 		obj["ipClient"] = getData().at("ip").toString();
 		obj["reqMssg"] = "";
 		obj["connected"] = false;
-		obj["method"] = ""; //!
+		obj["method"] = "";
 		obj["status"] = 200;
 		obj["parse"] = 0;
 	}
-	numBytes = recv(getFd(), buff, 8000, 0);
+	numBytes = recv(getFd(), buff, 8000, MSG_DONTWAIT);
 	if (numBytes <= 0)
 		return (remove());
 	obj.at("reqMssg").toString().append(buff, numBytes);
@@ -343,7 +343,6 @@ void	EventManager::Event::readRequest(json &obj){
 	obj.erase("parse");
 	obj.erase("reqMssg");
 	obj.erase("clientMaxBodySize");
-	// cout << obj << endl;
 	setPollEvent(POLLOUT);
 	nextEvent(SENDRESPONSE, obj);
 }
