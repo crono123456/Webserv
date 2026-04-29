@@ -19,7 +19,7 @@ void	closeFile(Response &response, std::string name)
 
 void	deleteBodyFile(Response &response, std::string name)
 {
-	if (std::remove(name.c_str()))
+	if (response.event.unlink(name))
 	{
 		response.removeHeaders = false;
 		response.status_code = 403;

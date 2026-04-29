@@ -1193,7 +1193,7 @@ std::string	Response::getContentType(void)
 
 void	Response::DeleteStaticFile(std::string fileName)
 {
-	if (std::remove(fileName.c_str()))
+	if (event.unlink(fileName))
 		updateStatusCode(403);
 	if (!this->status_code)
 		this->status_code = 204;
