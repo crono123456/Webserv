@@ -18,12 +18,34 @@
 3. Resources
    - Documentation
    - AI use
-4. Features
+
+4. Decision chart
+5. Features
    - Configuration
+     - server
+     - host
+     - location
+     - listen
+     - cgi
+     - error_page
+     - method
+     - showdir
+     - upload
+     - uploaddir
+     - root
+     - client_max_body_size
+     - index
+     - return
+     - delete_static_file
+     - auth
+     - keyword
+     - toDelete_session
+
    - Methods
      - GET
      - POST
      - DELETE
+
    - Connection management
    - Virtual Host
    - Dynamic routing
@@ -46,7 +68,7 @@ You can build webserv using the make command just like this:
 make
 ```
 >[!NOTE]
-> Note: If needed, update the `NAME` variable in the Makefile to match your desired path for temporary files on your system.
+> Note: If needed, update the `TMP` variable in the Makefile to match your desired path for temporary files on your system.
 ### Run:
 To run the server you can use this command:
 ```bash
@@ -58,12 +80,12 @@ Below is a basic example of a configuration file. Each directive will be explain
 
 ```
 server{
-    methods GET
+    method GET
     listen 127.0.0.1:5500
     root /[path]
     showdir [on/off]
     location /post_body{
-        methods POST
+        method POST
         root /[other path]
         upload on
         uploaddir /[path]
@@ -82,6 +104,14 @@ server{
 ### AI use
 * Improving the clarity and structure of the `README`.
 * Searching and identifying relevant documentation and learning resources.
+
+---
+
+# Decision chart:
+The following diagram illustrates the request handling flow of the server, modeled as a state machine. It shows how each client connection progresses through different stages such as reading, parsing, processing, and responding.
+
+
+[[View Decision Chart]](https://www.tldraw.com/f/UWqGh3walWACJnLdpEqaC?d=v-4913.-4149.12677.6689.page)
 
 ---
 # Features:
@@ -104,6 +134,170 @@ server{
   - auth
   - keyword
   - toDelete_session
+
+
+#### server
+```
+Syntax: server {...}
+Default: ___
+Context: ___
+```
+
+[info]
+
+#### host
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### location
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### listen
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### cgi
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### error_page
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### method
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### showdir
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### upload
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### uploaddir
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### root
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### client_max_body_size
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### index
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### return
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### delete_static_file
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### auth
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### keyword
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
+#### toDelete_session
+```
+Syntax: server {...}
+Default: ___
+Context: server
+```
+
+[info]
+
 
 ---
 
