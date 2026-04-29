@@ -98,7 +98,23 @@ The following diagram illustrates the request handling flow of the server, model
 # Features:
 ### Configuration:
 - Server Block: specifies how the server handles requests for a specific domain name. If domain name not specifed it will use the default server.
+    ```
+    Syntax: server { ... }
+    Default: ___
+    Context: ___
+    ```
 - Location Block: specifies how the server handles requests for a URL.
+    ```
+    Syntax: location path { ... }
+    Default: ___
+    Context: server, host
+    ```
+- Host Block: The server supports virtual hosts, which are essentially minimal configuration defined through the `host` block. The correct host is determined using the `Host` header. If none is specified, or if it does not match any configured host, the default server configuration is used.
+    ```
+    Syntax: host domain_name { ... }
+    Default: ___
+    Context: server
+    ```
 - Directives: are instructions that tells server what to do, there are many of directives but we used the importants are:
   - listen: defines the IP address and port number for binding socket.
     ```
