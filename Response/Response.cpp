@@ -417,7 +417,7 @@ std::string Response::generateHttpErrorPage(std::string statusCode)
 {
     std::string			html;
 
-	// buffer.clear();
+	buffer.clear();
 	if (findeErrorPage())
 		return ("");
 	this->extension = ".html";
@@ -590,9 +590,7 @@ void    Response::removeCgiHeaders(void)
 				if (!checkBodySize)
 					bodySize -= 2;
 				if (!contentType[0])
-				{
 					break ;
-				}
 				removeHeaders = 0;
 				return ;
 			}
@@ -673,9 +671,9 @@ void	Response::readStaticFile(std::string FileName)
 	if (this->arryFilesO["StaticFileFD"] < 0)
 	{
 		this->arryFilesO["StaticFileFD"] = event.open(FileName.c_str(), O_RDONLY, 0644);
-		this->filesToCloseJ["StaticFileFD"];
 		if (this->arryFilesO["StaticFileFD"] < 0)
 			updateStatusCode(500);
+		this->filesToCloseJ["StaticFileFD"];
 	}
 	n = read(this->arryFilesO["StaticFileFD"], buff, BUFFER_SIZE);
 	if (n < 0)
@@ -717,9 +715,9 @@ int	Response::readStaticFileForSession(std::string FileName)
 		stat(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), &ss);
 		bodySize = ss.st_size;
 		this->arryFilesO[FileName.c_str()] = event.create(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), O_RDONLY, 0644);
-		this->filesToCloseJ[FileName];
 		if (this->arryFilesO[FileName.c_str()] < 0)
 			updateStatusCode(500);
+		this->filesToCloseJ[FileName];
 	}
 	n = read(this->arryFilesO[FileName.c_str()], buff, BUFFER_SIZE);
 	if (n < 0)
@@ -1149,7 +1147,7 @@ std::string	Response::getContentType(void)
 {
 	std::map<std::string, std::string> mimeTypes;
 
-	if (this->bodySize && this->contentType[0] == '\0')
+	if ((this->type == ISFILE || bodySize) && this->contentType[0] == '\0')
 	{
 		mimeTypes[".html"] = "text/html";
 		mimeTypes[".htm"]  = "text/html";
@@ -1176,8 +1174,6 @@ std::string	Response::getContentType(void)
 		mimeTypes[".pptx"] = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 		if (mimeTypes.find(this->extension) != mimeTypes.end())
 			return ("Content-Type: " + mimeTypes[this->extension] + "\r\n");
-		if (icanRead)
-			return ("");
 		return ("Content-Type: application/octet-stream\r\n");
 	}
 	return ("Content-Type: "+ this->contentType + "\r\n");
@@ -1398,7 +1394,7 @@ void	Response::PosteStaticFile(void)
 	}
 	if (this->arryFilesO["StaticFileFDP"] < 0)
 	{
-		this->arryFilesO["StaticFileFDP"] = event.open(this->path.c_str(), O_RDWR | O_CREAT, 0644);
+		this->arryFilesO["StaticFileFDP"] = event.open(this->path.c_str(), O_RDWR | O_CREAT | O_TRUNC, 0644);
 		if (this->arryFilesO["StaticFileFDP"] < 0)
 		{
 			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
@@ -1545,7 +1541,7 @@ void	EventManager::Event::pipeWrite(json &input)
 		if (!response.event.isOk(response.request.at("index").toULong()))
 			return (response.event.remove(), response.event.removeCGIEvent(response.request.at("index").toULong()));
 		if (pevent & (POLLERR | POLLHUP))
-			return (/*setAfterWritToCGI(response)*/remove(), removeCGIEvent(response.request.at("index").toULong()));
+			return (remove(), removeCGIEvent(response.request.at("index").toULong()));
 		if (!(pevent & POLLOUT))
 			return (postpone());
 		writToCGI(response);
