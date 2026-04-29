@@ -195,6 +195,7 @@ void	EventManager::removeFd(size_t index){
 			ok = false;
 		}
 		data.at("Object").toJson().at("status_code") = 500;
+		data.at("Object").toJson().at("emptyLine") = "\r\n";
 		_fds[i].events = POLLOUT;
 		addToFreeQueue(Event(this, i, SENDRESPONSE, CLIENT, data));
 	}

@@ -14,11 +14,13 @@
 
 
 #define MAXPOLLFD 900
-#define MAXTIME 30
+#define MAXTIME 5
 #define MAXBUFF 8000
 #define MAXLINE 102400	//!	100KB
 #define	MAXHEADERS 1000
-#define TMP "/goinfre/"
+#ifndef TMP
+# define TMP "/tmp/"
+#endif
 
 enum	logmode{
 	NEWCONNECTION,
