@@ -211,7 +211,7 @@ The following diagram illustrates the request handling flow of the server, model
 ### Methods:
 When a request is sent to the server, it is handled differently depending on the HTTP method specified in the request line:
 ```http
-Method Path HTTP/version\r\n
+Method Path HTTP/version
 ```
 The server supports the following methods: `GET`, `POST`, and `DELETE`.
 #### GET:
@@ -284,7 +284,7 @@ If a request path matches a defined prefix in a `location` block, the correspond
 
 ---
 
-### CGI (Common Gateway Interface)
+### Common Gateway Interface
 
 CGI is a standardized protocol that enables web servers to execute external scripts or programs.
 
