@@ -19,6 +19,7 @@ SRC = \
 	./Response/Response.cpp	\
 	./Response/Evariable.cpp \
 	./Response/CgiProcess.cpp \
+	./Response/utils.cpp
 
 HDR = multiplexing.hpp
 
