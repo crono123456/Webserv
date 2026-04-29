@@ -75,8 +75,6 @@ static void	applyDirective(int& num, Config& conf, vector<string> values, string
 			fillVector(conf.auth, values, nameBlock);
 			break;
 		case KEY_WORD:
-			if (values.size() > 2)
-				throw runtime_error("must be less than three values");
 			fillVector(conf.keyWord, values, nameBlock);
 			break;
 		case TODELETE_SESSION:
@@ -123,14 +121,14 @@ static void	initialArrDirective(json& arr)
 {
 	arr["listen"] = -1;
 	arr["cgi"] = -1;
-	arr["error_page"] = -1; //!
+	arr["error_page"] = -1;
 	arr["method"] = 0;
 	arr["showdir"] = 0;
 	arr["upload"] = 0;
-	arr["uploaddir"] = 0; //!
-	arr["root"] = 0; //!
+	arr["uploaddir"] = 0;
+	arr["root"] = 0;
 	arr["client_max_body_size"] = 0;
-	arr["index"] = 0; //!
+	arr["index"] = 0;
 	arr["return"] = 0;
 	arr["delete_static_file"] = 0;
 	arr["auth"] = 0;
@@ -158,12 +156,10 @@ void	Config::fillDirective(size_t start, size_t end, string& configFile, string 
 			break;
 		f = configFile.find('\n', start);
 		directive = configFile.substr(start, f - start);
-		//LOG(directive); //!
 		splitStr(directive, values);
 		name = values[0];
 		if ((name == "location" && nameBlock == name) || (name == "host" && nameBlock != "server"))
 			throw runtime_error("Can not be " + name + " inside " + nameBlock);
-		//@--Location Block-----------------------------@
 		else if (name == "location")
 		{
 			Block	locationBlock;
@@ -173,7 +169,6 @@ void	Config::fillDirective(size_t start, size_t end, string& configFile, string 
 			locations.push_back(locationBlock);
 			continue;
 		}
-		//*--Host Block---------------------------------*
 		else if (name == "host")
 		{
 			Block	hostBlock;

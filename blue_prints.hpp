@@ -90,7 +90,6 @@ void	checkSimilarity(vector<Block>& blocks, string& wayPoint);
 void	checkSimilarity(vector<string> &values);
 void	checkSimilarity(int& key, map<int, string>& m);
 void	checkSimilarity(string& key, map<string, string>& m);
-//#------------Helper Functions------------------------------
 void	skipWhiteSpaces(string& str);
 void	splitWithSep(string str, vector<string>& values, string seperator);
 void	splitStr(string str, vector<string>& values);
@@ -99,7 +98,6 @@ bool	strIsSpace(string& str);
 void	strToUpper(string& str);
 void	strtoLower(string& str);
 string	removeExtraS(std::string path);
-//#------------Directive Functions------------------------------
 void	convertToBytes(string str, size_t& size);
 void	checkPermission(vector<string>& values, bool& var);
 void	methodsDirective(vector<string> &values, char& methods);

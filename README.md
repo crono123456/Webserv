@@ -23,7 +23,6 @@
 5. Features
    - Configuration
      - server
-     - host
      - location
      - listen
      - cgi
@@ -119,186 +118,96 @@ The following diagram illustrates the request handling flow of the server, model
 - Server Block: specifies how the server handles requests for a specific domain name. If domain name not specifed it will use the default server.
 - Location Block: specifies how the server handles requests for a URL.
 - Directives: are instructions that tells server what to do, there are many of directives but we used the importants are:
-  - listen
-  - cgi
-  - error_page
-  - method
-  - showdir
-  - upload
-  - uploaddir
-  - root
-  - client_max_body_size
-  - index
-  - return
-  - delete_static_file
-  - auth
-  - keyword
-  - toDelete_session
-
-
-#### server
-```
-Syntax: server {...}
-Default: ___
-Context: ___
-```
-
-[info]
-
-#### host
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### location
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### listen
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### cgi
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### error_page
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### method
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### showdir
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### upload
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### uploaddir
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### root
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### client_max_body_size
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### index
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### return
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### delete_static_file
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### auth
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### keyword
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-#### toDelete_session
-```
-Syntax: server {...}
-Default: ___
-Context: server
-```
-
-[info]
-
-
+  - listen: defines the IP address and port number for binding socket.
+    ```
+    Syntax: listen IP:Port | IP | Port
+    Default: 8000
+    Context: server
+    ```
+  - cgi: defines to execute external programs.
+    ```
+    Syntax: cgi extention executable
+    Default: ___
+    Context: server, location
+    ```
+  - error_page: defines the URI that will be shown for the specified errors.
+    ```
+    Syntax: error_page status_code uri
+    Default: ___
+    Context: server, location
+    ```
+  - method: limits allowed HTTP methods.
+    ```
+    Syntax: method [3 methods] | [2 methods] | [one method]
+    Default: GET
+    Context: server, location
+    ```
+  - showdir: enables or disables the directory listing output.
+    ```
+    Syntax: showdir on | off
+    Default: off
+    Context: server, location
+    ```
+  - upload: enables or disables uploading file.
+    ```
+    Syntax: upload on | off
+    Default: off
+    Context: server, location
+    ```
+  - uploaddir: defines where uploads file.
+    ```
+    Syntax: uploaddir path
+    Default: ___
+    Context: server, location
+    ```
+  - root: specifies the root directory that will be used to search for a file.
+    ```
+    Syntax: root path
+    Default: .
+    Context: server, location
+    ```
+  - client_max_body_size: sets the maximum allowed size of the client request body.
+    ```
+    Syntax: client_max_body_size size
+    Default: 1M
+    Context: server, location
+    ```
+  - index: directive defines the files used as a default response when a directory is requested.
+    ```
+    Syntax: index file ...
+    Default: ___
+    Context: server, location
+    ```
+  - return: To redirect clients who request a specific location to a new page, you should use the return directive in the configuration file. This directive sends an HTTP redirect response to the client, instructing it to load a different URL.
+    ```
+    Syntax: return status_code url
+    Default: 200 ___
+    Context: server, location
+    ```
+  - delete_static_file: Enables deletion of static files. When this option is enabled, users are allowed to delete files within the configured root directory. Use with caution, as it permits removal of any file in that location and may pose a security risk if not properly restricted.
+    ```
+    Syntax: delete_static_file on | off
+    Default: off
+    Context: server, location
+    ```
+  - auth: Takes absolute paths to protected resources. The first path is the login page (used to collect user information and create a `session`). The other paths are protected pages. If a user does not have a valid `session`, they will be redirected to the login page.
+    ```
+    Syntax: auth absolute_path ...
+    Default: ___
+    Context: server, location
+    ```
+  - keyword: This specifies which request parameters are used to create the `session`. If not set, all parameters except `password` are used by default.
+    ```
+    Syntax: keyword username, nickname, ...
+    Default: all excipt password
+    Context: server, location
+    ```
+  - toDelete_session: This directive takes an absolute path. Accessing this path will delete the current session. Sessions are automatically deleted after a defined timeout.
+    ```
+    Syntax: toDelete_session absolute_path
+    Default: delete.d
+    Context: server, location
+    ```
 ---
 
 ### Methods:
