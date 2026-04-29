@@ -107,14 +107,13 @@ class EventManager
 				void	pop(int fd);
 				void	close(int fd);
 				void	closedir();
-				void	unlink(const string& path);
+				int		unlink(const string& path);
 				void	wait(int *wait_data);
 				void	reset();
 				bool	isOk(size_t index);
 				void	shutDownPipes(size_t index);
 				void	setCGIEventCounter();
 				void	removeCGIEvent(size_t index);
-				void	log(logmode mode, int status, string method);
 		};
 		EventManager();
 		~EventManager();
@@ -152,17 +151,14 @@ class EventManager
 		
 		void	clean_fd(size_t index, int fd);
 		void	clean_dir(size_t index);
-		void	clean_fname(size_t index, const string &path);
+		int		clean_fname(size_t index, const string &path);
 		void	clean_pid(size_t index, int *wait_data);
 		void	reset_data(size_t index);
 		bool	isOk(size_t index);
 		void	shutDownPipes(size_t index);
 		void	setCGIEventCounter(size_t index);
 		void	removeCGIEvent(size_t index);
-		void	log(size_t index, string message);
 	private:
-		size_t				_poll_fds;
-		size_t				_file_fds;
 		vector<pollfd>		_fds;
 		vector<json>		_metadata;
 		vector<size_t>		_free_space;

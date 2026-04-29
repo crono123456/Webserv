@@ -206,11 +206,11 @@ void	EventManager::Event::close(int fd){
 	_manager->clean_fd(index, fd);
 }
 
-void	EventManager::Event::unlink(const string& path){
+int	EventManager::Event::unlink(const string& path){
 	size_t	index = _index;
 	if (_input.find("index") != _input.end())
 		index = _input.at("index").toULong();
-	_manager->clean_fname(index, path);
+	return (_manager->clean_fname(index, path));
 }
 
 void	EventManager::Event::wait(int *wait_data){

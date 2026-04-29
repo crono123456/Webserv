@@ -40,36 +40,50 @@ void	EventManager::check(){
 		throw std::runtime_error(strerror(errno));
 }
 
-json	createSocket(int ip, int port){
-	json		data;
+int	createSocket(int ip, int port, json &data){
 	int			sock;
 	sockaddr_in	sockdata;
 	int			opt = 1;
 
 	sock = socket(AF_INET, SOCK_STREAM, 0);
 	if (sock == -1)
-		throw	runtime_error(string("socket: ") + strerror(errno));
+		return (-1);
 	if (setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
-    	(void)close(sock), throw runtime_error(string("setsockopt: ") + strerror(errno));
+    	return (close(sock), -1);
 	sockdata.sin_family = AF_INET;
 	sockdata.sin_addr.s_addr = ip;
 	sockdata.sin_port = port;
 	if (bind(sock, (sockaddr *)&sockdata, sizeof(sockdata)) == -1)
-		(void)close(sock), throw runtime_error(string("bind: ") + strerror(errno));
+		return (close(sock), -1);
 	if (listen(sock, 200) == -1)
-		(void)close(sock), throw runtime_error(string("listen: ") + strerror(errno));
+		return (close(sock), -1);
 	data["fd"] = sock;
 	getIpPort(sockdata, data);
-	return (data);
+	return (sock);
 }
 
 void	EventManager::setupServer(){
 	vector<int>	&ips = _config.servers.back().conf.IP;
 	vector<int>	&ports = _config.servers.back().conf.PORT;
-
+	vector<int> fds;
+	vector<json> data;
+	int fd;
+	json	tmp;
 	for (size_t i = 0; i < ips.size(); i++)
-		createEvent(SOCKET, createSocket(ips[i], ports[i]));
-	
+	{
+		fd = createSocket(ips[i], ports[i], tmp);
+		if (fd == -1)
+		{
+			for (size_t j = 0; j < fds.size(); j++)
+				close(fds[j]);
+			throw std::runtime_error(string("server setup: ") + strerror(errno));
+		}
+		fds.push_back(fd);
+		data.push_back(tmp);
+		tmp.clear();
+	}
+	for (size_t i = 0; i < data.size(); i++)
+		createEvent(SOCKET, data[i]);
 }
 
 void	EventManager::startServer()
@@ -330,12 +344,13 @@ void	EventManager::clean_pid(size_t index, int *wait_data)
 	pid = -1;
 }
 
-void	EventManager::clean_fname(size_t index, const string &path)
+int	EventManager::clean_fname(size_t index, const string &path)
 {
 	vector<JsonValue> &fds = _metadata[index].at("file_names").toVector();
 	vector<JsonValue>::iterator  pos = std::find(fds.begin(), fds.end(), JsonValue(path));
-	std::remove(pos->toString().c_str());
+	int rtn = std::remove(pos->toString().c_str());
 	fds.erase(pos);
+	return (rtn);
 }
 
 bool	EventManager::isOk(size_t index){
