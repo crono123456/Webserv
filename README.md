@@ -268,7 +268,7 @@ If a request path matches a defined prefix in a `location` block, the correspond
 
 ---
 
-### CGI (Common Gateway Interface)
+### Common Gateway Interface
 
 CGI is a standardized protocol that enables web servers to execute external scripts or programs.
 
