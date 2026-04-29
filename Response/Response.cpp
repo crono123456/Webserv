@@ -1,5 +1,194 @@
 #include "Response.hpp"
 
+static int	checkCgiHeaders(std::string &str)
+{
+	size_t	i = 0;
+	while (str[i] && i == ' ')
+		i++;
+	size_t	pos = str.find(":", i);
+	if (pos == std::string::npos || pos == 0)
+		return (0);
+	return (1);
+}
+
+static void	findLocation(Response &response)
+{
+	long	size = 0;
+	long	index = response.request.at("locationIndex").toLong();
+
+	if (index < 0)
+		return ;
+	response.blue_print = response.blue_print.conf.locations[index];
+	size = response.blue_print.wayPoint.size();
+	if (response.request.find("Object") != response.request.end())
+		return ;
+	if (response.blue_print.wayPoint == "/")
+		response.path.insert(0, "/");
+	response.OldPath = response.path.substr(0, size);
+	response.path.erase(0, size);
+}
+
+static void	toUper(std::string &src)
+{
+	size_t	i = 0;
+
+	while (src[i] && src[i] != ':')
+	{
+		src[i] = std::toupper(src[i]);
+		if (src[i] == '-')
+			src[i] = '_';
+		i++;
+	}
+}
+
+static int	tackeCgivalue(std::string src, Response &response, int &checkBodySize)
+{
+	toUper(src);
+    size_t			pos = src.find("STATUS:");
+    size_t          i = 0;
+	char			*end;
+    
+    if (pos != std::string::npos)
+    {
+        std::string str = src.substr(pos + 7);
+        response.status_code = atoi(str.c_str());
+        while (i < str.size() && (str[i] == ' ' || str[i] == '\t'))
+            i++;
+        while (isdigit(str[i]))
+            i++;
+        while (i < str.size() && (str[i] == ' ' || str[i] == '\t'))
+            i++;
+        response.statusText = str.substr(i, str.size() - i);
+		return (1);
+    }
+    pos = src.find("CONTENT_TYPE:");
+    if (pos != std::string::npos && !i)
+	{
+        response.contentType = src.substr(pos + 13);
+		while (i < response.contentType.size() && (response.contentType[i] == ' ' || response.contentType[i] == '\t'))
+            i++;
+		response.contentType.erase(0, i);
+		return (1);
+	}
+    pos = src.find("CONTENT_LENGTH:");
+    if (pos != std::string::npos && !i)
+	{
+		response.bodySize = strtol(src.substr(pos + 15).c_str(), &end, 10);
+		checkBodySize = response.bodySize;
+		return (1);
+	}
+	return (0);
+}
+
+static int	checkStatusCode(int statusCode)
+{
+	std::vector<int>	validStatus;
+
+	validStatus.push_back(200);
+	validStatus.push_back(201);
+	validStatus.push_back(204);
+	validStatus.push_back(301);
+	validStatus.push_back(302);
+	validStatus.push_back(0);
+	if (std::find(validStatus.begin(), validStatus.end(), statusCode) != validStatus.end())
+		return (0);
+	return (1);
+}
+
+static std::string DecToHex(char c)
+{
+    const char *hex = "0123456789ABCDEF";
+    std::string res;
+
+    res += '%';
+    res += hex[c / 16];
+    res += hex[c % 16];
+
+    return (res);
+}
+
+static std::string	generateHref(std::string fileName)
+{
+	size_t				i = 0;
+	std::string			str;
+	std::string			result;
+	std::vector<char>	vector(3);
+
+	vector[0] = '.';
+	vector[1] = '-';
+	vector[2] = '_';
+	while (i < fileName.size())
+	{
+		if (!std::isalpha(fileName[i]) && !std::isdigit(fileName[i])
+			&& std::find(vector.begin(), vector.end(), fileName[i]) == vector.end())
+		{
+			result += DecToHex(fileName[i]);
+		}
+		else
+			result += fileName[i];
+		i++;
+	}
+	return (result);
+}
+
+static std::string	getStatusText(Response &response)
+{
+	std::map<int, std::string>				myMap;
+	std::map<int, std::string>::iterator	it;
+
+	myMap[200] = "OK";
+	myMap[201] = "Created";
+	myMap[204] = "No Content";
+	myMap[301] = "Moved Permanently";
+	myMap[302] = "Moved Temporarily";
+	myMap[400] = "Bad Request";
+	myMap[403] = "Forbidden";
+	myMap[404] = "Not Found";
+	myMap[413] = "Content Too Large";
+	myMap[405] = "Method Not Allowed";
+	myMap[500] = "Internal Server Error";
+	myMap[501] = "Not Implemented";
+	myMap[502] = "Bad Gateway";
+	it = myMap.find(response.status_code);
+	if (it != myMap.end() && it->second == response.statusText)
+		return (response.statusText);
+	else if (response.statusText[0])
+		response.status_code = 200;
+	return (myMap[response.status_code]);
+}
+
+static std::string determinExtension(std::string contentType)
+{
+	std::map<std::string, std::string> mimeTypes;
+
+	mimeTypes["text/html"] = ".html";
+	mimeTypes["text/html"] = ".htm";
+	mimeTypes["text/css"] = ".css";
+	mimeTypes["text/plain"] = ".txt";
+	mimeTypes["text/csv"] = ".csv";
+	mimeTypes["application/xml"] = ".xml";
+	mimeTypes["application/javascript"] = ".js";
+	mimeTypes["image/png"] = ".png";
+	mimeTypes["image/jpeg"] = ".jpg";
+	mimeTypes["image/jpeg"] = ".jpeg";
+	mimeTypes["image/gif"] = ".gif";
+	mimeTypes["image/bmp"] = ".bmp";
+	mimeTypes["image/svg+xml"] = ".svg";
+	mimeTypes["image/x-icon"] = ".ico";
+	mimeTypes["video/mp4"] = ".mp4";
+	mimeTypes["image/webp"] = ".webp";
+	mimeTypes["application/pdf"] = ".pdf";
+	mimeTypes["application/msword"] = ".doc";
+	mimeTypes["application/vnd.openxmlformats-officedocument.wordprocessingml.document"] = ".docx";
+	mimeTypes["application/vnd.ms-excel"] = ".xls"  ;
+	mimeTypes["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"] = ".xlsx";
+	mimeTypes["application/vnd.ms-powerpoint"] = ".ppt"  ;
+	mimeTypes["application/vnd.openxmlformats-officedocument.presentationml.presentation"] = ".pptx";
+	if (mimeTypes.find(contentType) != mimeTypes.end())
+		return (mimeTypes[contentType]);
+	return (".txt");
+}
+
 void	Response::updateStatusCode(int statusCode)
 {
 	std::stringstream	ss;
@@ -9,16 +198,6 @@ void	Response::updateStatusCode(int statusCode)
 	throw std::runtime_error(ss.str());
 }
 
-int	checkCgiHeaders(std::string &str)
-{
-	size_t	i = 0;
-	while (str[i] && i == ' ')
-		i++;
-	size_t	pos = str.find(":", i);
-    if (pos == std::string::npos || pos == 0)
-		return (0);
-    return (1);
-}
 
 void	Response::setOFiles(json &Data)
 {
@@ -258,42 +437,6 @@ void	Response::generateFirstPartFromListingD(void)
 		"        </tr>\n");
 }
 
-std::string DecToHex(char c)
-{
-    const char *hex = "0123456789ABCDEF";
-    std::string res;
-
-    res += '%';
-    res += hex[c / 16];
-    res += hex[c % 16];
-
-    return (res);
-}
-
-std::string	generateHref(std::string fileName)
-{
-	size_t				i = 0;
-	std::string			str;
-	std::string			result;
-	std::vector<char>	vector(3);
-
-	vector[0] = '.';
-	vector[1] = '-';
-	vector[2] = '_';
-	while (i < fileName.size())
-	{
-		if (!std::isalpha(fileName[i]) && !std::isdigit(fileName[i])
-			&& std::find(vector.begin(), vector.end(), fileName[i]) == vector.end())
-		{
-			result += DecToHex(fileName[i]);
-		}
-		else
-			result += fileName[i];
-		i++;
-	}
-	return (result);
-}
-
 void	Response::generateSecondPartFromListingD(void)
 {
 	size_t			i = 0;
@@ -487,59 +630,19 @@ void	Response::findExtensions(std::string str)
 	this->extension = str.substr(index, str.size() - index);
 }
 
-void	toUper(std::string &src)
+void	Response::markAsInvalid(void)
 {
-	size_t	i = 0;
-
-	while (src[i] && src[i] != ':')
-	{
-		src[i] = std::toupper(src[i]);
-		if (src[i] == '-')
-			src[i] = '_';
-		i++;
-	}
+	buffer.clear();
+	removeHeaders = false;
+	icanRead = false;
+	emptyLine = "\r\n";
+	contentType.clear();
+	statusText.clear();
+	bodySize = 0;
+	updateStatusCode(502);
 }
 
-int	tackeCgivalue(std::string src, Response &response, int &checkBodySize)
-{
-	toUper(src);
-    size_t			pos = src.find("STATUS:");
-    size_t          i = 0;
-	char			*end;
-    
-    if (pos != std::string::npos)
-    {
-        std::string str = src.substr(pos + 7);
-        response.status_code = atoi(str.c_str());
-        while (i < str.size() && (str[i] == ' ' || str[i] == '\t'))
-            i++;
-        while (isdigit(str[i]))
-            i++;
-        while (i < str.size() && (str[i] == ' ' || str[i] == '\t'))
-            i++;
-        response.statusText = str.substr(i, str.size() - i);
-		return (1);
-    }
-    pos = src.find("CONTENT_TYPE:");
-    if (pos != std::string::npos && !i)
-	{
-        response.contentType = src.substr(pos + 13);
-		while (i < response.contentType.size() && (response.contentType[i] == ' ' || response.contentType[i] == '\t'))
-            i++;
-		response.contentType.erase(0, i);
-		return (1);
-	}
-    pos = src.find("CONTENT_LENGTH:");
-    if (pos != std::string::npos && !i)
-	{
-		response.bodySize = strtol(src.substr(pos + 15).c_str(), &end, 10);
-		checkBodySize = response.bodySize;
-		return (1);
-	}
-	return (0);
-}
-
-void    Response::removeCgiHeaders(void)
+void	Response::removeCgiHeaders(void)
 {
 	std::string str;
 	size_t		end = 0;
@@ -565,14 +668,10 @@ void    Response::removeCgiHeaders(void)
 				i++;
 			}
 			if (check == 2)
-			{
 				break ;
-			}
 			check = checkCgiHeaders(str);
 			if (!check)
-			{
 				break ;
-			}
 			check = tackeCgivalue(str, *this, checkBodySize);
 			if (check)
 			{
@@ -596,14 +695,7 @@ void    Response::removeCgiHeaders(void)
 			}
 		}
 	}
-	buffer.clear();
-	removeHeaders = false;
-	icanRead = false;
-	emptyLine = "\r\n";
-	contentType.clear();
-	statusText.clear();
-	bodySize = 0;
-	updateStatusCode(502);
+	markAsInvalid();
 }
 
 int	Response::SendBuffer(void)
@@ -831,23 +923,6 @@ void	Response::isPathSafe(void)
 	updateStatusCode(403);
 }
 
-void	findLocation(Response &response)
-{
-	long	size = 0;
-	long	index = response.request.at("locationIndex").toLong();
-
-	if (index < 0)
-		return ;
-	response.blue_print = response.blue_print.conf.locations[index];
-	size = response.blue_print.wayPoint.size();
-	if (response.request.find("Object") != response.request.end())
-		return ;
-	if (response.blue_print.wayPoint == "/")
-		response.path.insert(0, "/");
-	response.OldPath = response.path.substr(0, size);
-	response.path.erase(0, size);
-}
-
 std::string	Response::findCookie(std::string cookies)
 {
 	std::stringstream	ss(cookies);
@@ -908,27 +983,6 @@ int	Response::searchInMap(void)
 		return (1);
 	}
 	return (0);
-}
-
-std::string	generateRandom(int num)
-{
-	int			i = 0;
-	std::string	newstr;
-	const std::string	printable =
-		"!\"#$%&'()*+,-."
-		"0123456789"
-		":<=>?@"
-		"ABCDEFGHIJK\"LMNOPQRSTUVWXYZ"
-		"[\\]^_`"
-		"abcdefghijklmnopqrstuvwxyz"
-		"{|}~";
-
-	while (i < num)
-	{
-		newstr += printable[rand() % printable.size()];
-		i++;
-	}
-	return (newstr);
 }
 
 void	Response::splitInfo()
@@ -1056,25 +1110,6 @@ void	Response::getContentFile(void)
 	}
 }
 
-std::string	removeExtraS(std::string path)
-{
-	int i = 0;
-	std::string	newpath;
-
-    while (path[i])
-    {
-        newpath.append(1, path[i]);
-        if (path[i] == '/')
-        {
-            while (path[i] == '/')
-                i++;
-        }
-        else
-            i++;
-    }
-    return (newpath);
-}
-
 void	Response::pathType(void)
 {
 	struct stat	s;
@@ -1105,32 +1140,6 @@ std::string	Response::getContentLength(void)
 
 	ss << this->bodySize;
 	return ("Content-Length: " + ss.str() + "\r\n");
-}
-
-std::string	getStatusText(Response &response)
-{
-	std::map<int, std::string>				myMap;
-	std::map<int, std::string>::iterator	it;
-
-	myMap[200] = "OK";
-	myMap[201] = "Created";
-	myMap[204] = "No Content";
-	myMap[301] = "Moved Permanently";
-	myMap[302] = "Moved Temporarily";
-	myMap[400] = "Bad Request";
-	myMap[403] = "Forbidden";
-	myMap[404] = "Not Found";
-	myMap[413] = "Content Too Large";
-	myMap[405] = "Method Not Allowed";
-	myMap[500] = "Internal Server Error";
-	myMap[501] = "Not Implemented";
-	myMap[502] = "Bad Gateway";
-	it = myMap.find(response.status_code);
-	if (it != myMap.end() && it->second == response.statusText)
-		return (response.statusText);
-	else if (response.statusText[0])
-		response.status_code = 200;
-	return (myMap[response.status_code]);
 }
 
 std::string Response::getDate(void)
@@ -1236,37 +1245,23 @@ void	Response::Delete(void)
 	}
 }
 
-std::string determinExtension(std::string contentType)
+void	Response::postInDir(void)
 {
-	std::map<std::string, std::string> mimeTypes;
-
-	mimeTypes["text/html"] = ".html";
-	mimeTypes["text/html"] = ".htm";
-	mimeTypes["text/css"] = ".css";
-	mimeTypes["text/plain"] = ".txt";
-	mimeTypes["text/csv"] = ".csv";
-	mimeTypes["application/xml"] = ".xml";
-	mimeTypes["application/javascript"] = ".js";
-	mimeTypes["image/png"] = ".png";
-	mimeTypes["image/jpeg"] = ".jpg";
-	mimeTypes["image/jpeg"] = ".jpeg";
-	mimeTypes["image/gif"] = ".gif";
-	mimeTypes["image/bmp"] = ".bmp";
-	mimeTypes["image/svg+xml"] = ".svg";
-	mimeTypes["image/x-icon"] = ".ico";
-	mimeTypes["video/mp4"] = ".mp4";
-	mimeTypes["image/webp"] = ".webp";
-	mimeTypes["application/pdf"] = ".pdf";
-	mimeTypes["application/msword"] = ".doc";
-	mimeTypes["application/vnd.openxmlformats-officedocument.wordprocessingml.document"] = ".docx";
-	mimeTypes["application/vnd.ms-excel"] = ".xls"  ;
-	mimeTypes["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"] = ".xlsx";
-	mimeTypes["application/vnd.ms-powerpoint"] = ".ppt"  ;
-	mimeTypes["application/vnd.openxmlformats-officedocument.presentationml.presentation"] = ".pptx";
-
-	if (mimeTypes.find(contentType) != mimeTypes.end())
-		return (mimeTypes[contentType]);
-	return (".txt");
+	if (this->blue_print.conf.uploadDir[0] && this->blue_print.conf.uploadDir[this->blue_print.conf.uploadDir.size() - 1] != '/')
+		this->blue_print.conf.uploadDir += "/";
+	if (removeExtraS(this->blue_print.conf.root + this->blue_print.conf.uploadDir) != this->path)
+	{
+		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
+		updateStatusCode(403);
+	}
+	else
+	{
+		if (request.at("headers").toJson().find("content-type") != request.at("headers").toJson().end())
+			path.append("file[" + generateRandom(10) + request.at("ipClient").toString() + "]" + determinExtension(request.at("headers").toJson().at("content-type").toString()));
+		else
+			path.append("file[" + generateRandom(10) + request.at("ipClient").toString() + "]" + determinExtension(""));
+		PosteStaticFile();
+	}
 }
 
 void	Response::PostMethod(void)
@@ -1306,23 +1301,7 @@ void	Response::PostMethod(void)
 		}
 	}
 	else
-	{
-		if (this->blue_print.conf.uploadDir[0] && this->blue_print.conf.uploadDir[this->blue_print.conf.uploadDir.size() - 1] != '/')
-			this->blue_print.conf.uploadDir += "/";
-		if (removeExtraS(this->blue_print.conf.root + this->blue_print.conf.uploadDir) != this->path)
-		{
-			DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
-			updateStatusCode(403);
-		}
-		else
-		{
-			if (request.at("headers").toJson().find("content-type") != request.at("headers").toJson().end())
-				path.append("file[" + generateRandom(10) + request.at("ipClient").toString() + "]" + determinExtension(request.at("headers").toJson().at("content-type").toString()));
-			else
-				path.append("file[" + generateRandom(10) + request.at("ipClient").toString() + "]" + determinExtension(""));
-			PosteStaticFile();
-		}
-	}
+		postInDir();
 }
 
 void	Response::parsURL(void)
@@ -1368,12 +1347,9 @@ void	Response::checkDiUpload(void)
 	}
 }
 
-
-void	Response::PosteStaticFile(void)
+void	Response::verifyStaticFile(void)
 {
-	ssize_t		num;
-	char		buff[BUFFER_SIZE];
-	std::string	requestCookie = findCookie(this->request.at("headers").toJson().at("cookie").toString());
+		std::string	requestCookie = findCookie(this->request.at("headers").toJson().at("cookie").toString());
 
 	if (path == this->blue_print.conf.toDelete_session)
 	{
@@ -1395,6 +1371,39 @@ void	Response::PosteStaticFile(void)
 		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 		updateStatusCode(403);
 	}
+}
+
+void	Response::eventRequeue(void)
+{
+	if (this->bodySize == this->request.at("reqBody").toJson().at("max_size").toULong())
+	{
+		trackedFiles();
+		this->bodySize = 0;
+		this->status_code = 201;
+		this->location = this->path.erase(0, blue_print.conf.root.size());
+		this->path = this->request.at("reqBody").toJson().at("nameFile").toString();
+		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
+		if (!SendBuffer())
+			updateStatusCode(500);
+		if (this->request.at("connected").toBool())
+		{
+			event.setPollEvent(POLLIN);
+			event.nextEvent(READREQUEST, json());
+		}
+		else
+			event.remove();
+		return ;
+	}
+	request["Object"] = toJson();
+	event.requeue();
+}
+
+void	Response::PosteStaticFile(void)
+{
+	ssize_t		num;
+	char		buff[BUFFER_SIZE];
+	
+	verifyStaticFile();
 	if (this->arryFilesO["StaticFileFDP"] < 0)
 	{
 		this->arryFilesO["StaticFileFDP"] = event.open(this->path.c_str(), O_RDWR | O_CREAT | O_TRUNC, 0644);
@@ -1427,27 +1436,7 @@ void	Response::PosteStaticFile(void)
 		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
 		updateStatusCode(500);
 	}
-	if (this->bodySize == this->request.at("reqBody").toJson().at("max_size").toULong() || !num)
-	{
-		trackedFiles();
-		this->bodySize = 0;
-		this->status_code = 201;
-		this->location = this->path.erase(0, blue_print.conf.root.size());
-		this->path = this->request.at("reqBody").toJson().at("nameFile").toString();
-		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());
-		if (!SendBuffer())
-			updateStatusCode(500);
-		if (this->request.at("connected").toBool())
-		{
-			event.setPollEvent(POLLIN);
-			event.nextEvent(READREQUEST, json());
-		}
-		else
-			event.remove();
-		return ;
-	}
-	request["Object"] = toJson();
-	event.requeue();
+	eventRequeue();
 }
 
 void	Response::otherCookies(std::string &header)
@@ -1550,7 +1539,9 @@ void	EventManager::Event::pipeWrite(json &input)
 		writToCGI(response);
 	}
 	catch(const std::exception& e)
-	{}
+	{
+		
+	}
 }
 
 void	EventManager::Event::pipeRead(json &input)
@@ -1575,7 +1566,9 @@ void	EventManager::Event::pipeRead(json &input)
 		ReadCgiOutput(response);
 	}
 	catch(const std::exception& e)
-	{}
+	{
+
+	}
 }
 
 void	Response::fillOtherHeaders(void)
@@ -1610,21 +1603,6 @@ void	Response::treatException(const std::exception &e)
 	}
 	else
 		event.remove();
-}
-
-int	checkStatusCode(int statusCode)
-{
-	std::vector<int>	validStatus;
-
-	validStatus.push_back(200);
-	validStatus.push_back(201);
-	validStatus.push_back(204);
-	validStatus.push_back(301);
-	validStatus.push_back(302);
-	validStatus.push_back(0);
-	if (std::find(validStatus.begin(), validStatus.end(), statusCode) != validStatus.end())
-		return (0);
-	return (1);
 }
 
 Response::Response(json &req, Block blue_print, std::map<std::string, json>	&sess, EventManager::Event &event) : sessions(sess), event(event), request(req)

@@ -70,8 +70,11 @@ class Response
 		int			fillinfo(void);
 		int			readStaticFileForSession(std::string FileName);
 		void	    removeCgiHeaders(void);
+		void	    eventRequeue(void);
 		void		checkDiUpload(void);
         void		setResponseMembers(void);
+		void		markAsInvalid(void);
+		void		postInDir(void);
         void		parsURL(void);
         void		isPathSafe(void);
         void		pathType(void);
@@ -102,10 +105,8 @@ class Response
 		json		toJson(void);
 		void		generateFirstPartFromListingD(void);
 		void		generateSecondPartFromListingD(void);
+		void		verifyStaticFile(void);
 		void		treatException(const std::exception &e);
 };
-
-std::string	getStatusText(Response &response);
-void		findLocation(Response &response);
 
 #endif
