@@ -66,13 +66,13 @@ class Response
         int			findeErrorPage(void);
 		int			searchInMap(void);
         int			checkfile(void);
-        int			findQuary(std::string real, std::string &newstr);
+        int			findQuery(std::string real, std::string &newstr);
 		int			fillinfo(void);
         int			checkForIndexFiles(void);
 		int			readStaticFileForSession(std::string FileName);
 		void	    removeCgiHeaders(void);
 		void	    eventRequeue(void);
-		void		checkDiUpload(void);
+		void		checkDirUpload(void);
         void		setResponseMembers(void);
 		void		markAsInvalid(void);
 		void		postInDir(void);

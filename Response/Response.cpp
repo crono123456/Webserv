@@ -836,7 +836,7 @@ int	Response::readStaticFileForSession(std::string FileName)
 }
 
 
-int	Response::findQuary(std::string real, std::string &newstr)
+int	Response::findQuery(std::string real, std::string &newstr)
 {
 	struct stat	s;
 	std::string	str;
@@ -891,7 +891,7 @@ void	Response::parsPath(void)
 	size_t			index = 0;
 	size_t			size = 0;
 
-	size = findQuary(this->path, str);
+	size = findQuery(this->path, str);
 	index = this->path.find('/', 1);
 	if (index != std::string::npos && !size)
     	str = this->path.substr(0, index);
@@ -1333,7 +1333,7 @@ void	Response::parsURL(void)
 		updateStatusCode(404);
 }
 
-void	Response::checkDiUpload(void)
+void	Response::checkDirUpload(void)
 {
 	std::string	str;
 	std::string	newpath;
@@ -1367,7 +1367,7 @@ void	Response::verifyStaticFile(void)
 		updateStatusCode(302);
 		return ;
 	}
-	checkDiUpload();
+	checkDirUpload();
 	if (!this->blue_print.conf.upload)
 	{
 		DeleteStaticFile(this->request.at("reqBody").toJson().at("nameFile").toString());

@@ -17,5 +17,4 @@ class Evariable
 		char	**getenv(void);
 };
 
-
 #endif
