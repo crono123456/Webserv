@@ -1321,6 +1321,8 @@ void	Response::parsURL(void)
 		ss << this->blue_print.conf.status;
 		throw std::runtime_error(ss.str());
 	}
+	if (!(this->blue_print.conf.methods & this->request.at("request_methodL").toLong()))
+		updateStatusCode(405);
 	if (!this->blue_print.conf.cgi.empty() && this->extension[0] != '\0'
 		&& blue_print.conf.cgi.find(extension) != blue_print.conf.cgi.end())
 	{
