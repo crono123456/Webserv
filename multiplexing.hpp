@@ -22,15 +22,6 @@
 # define TMP "/tmp/"
 #endif
 
-enum	logmode{
-	NEWCONNECTION,
-	ACCEPTED,
-	REFUSED,
-	SENT,
-	DISCONNECT,
-	TIMEOUT
-};
-
 enum	events{
 	ADDFD,
 	ACCEPTCLIENT,

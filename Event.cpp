@@ -1,7 +1,5 @@
 #include "multiplexing.hpp"
 
-//!
-
 static events	chooseEvent(iotype type)
 {
 	events	t[] = {PIPEREAD, PIPEWRITE, READREQUEST, ACCEPTCLIENT};
@@ -25,11 +23,8 @@ static iotype	chooseIoType(events type)
 	}
 }
 
-//!
-
 EventManager::Event::Event(EventManager *manager, size_t index, events type, iotype fdtype, json input) : _manager(manager), _born(std::time(NULL)), _index(index), _event(type), _type(fdtype), _input(input){
 	void	(Event::*callBacks[])(json&) = {&Event::addFd, &Event::acceptClient, &Event::readRequest, &Event::sendResponse, &Event::pipeRead, &Event::pipeWrite, &Event::removeFd};
-	//std::cout << "created Event: " << getEventString() << std::endl;
 	_callBack = callBacks[type];
 }
 
@@ -72,12 +67,10 @@ json	EventManager::Event::toJson() const{
 }
 
 void	EventManager::Event::postpone(){
-	//std::cout << "requeue: " << getEventString() << "\n";
 	_manager->addToFreeQueue(Event(*this));
 }
 
 void	EventManager::Event::requeue(){
-	//std::cout << "requeue: " << getEventString() << "\n";
 	_manager->addToFreeQueue(Event(_manager, _index, _event, _type, _input));
 }
 
@@ -245,13 +238,6 @@ void	EventManager::Event::reset(){
 
 bool	EventManager::Event::timedout()
 {
-	// cout << "hi: " << getEventString();
-	// if (_event != ADDFD)
-	// {
-	// 	cout << " " << _manager->getRevent(_index);
-	// 	// cerr << toJson() << ',' << endl;
-	// }
-	// cout << endl;
 	if (_event == ADDFD || _event == ACCEPTCLIENT || _event == REMOVEFD || _manager->getRevent(_index))
 		return (false);
 	return (std::time(NULL) - _born > MAXTIME);
@@ -259,20 +245,14 @@ bool	EventManager::Event::timedout()
 
 void	EventManager::Event::mark(){
 	_manager->mark(_index);
-	// _manager->stop();
 }
 
 void	EventManager::Event::removeFd(json &input){
 	(void)input;
-	//std::cout << "called remove fd" << std::endl;
-	//std::cout << "<[START]>\n";
-	// _manager->stop();
 	_manager->removeFd(_index);
-	//std::cout << "<[END]>\n";
 }
 
 void	EventManager::Event::addFd(json &input){
-	//std::cout << "called add fd" << std::endl;
 	storage	s = _manager->isfree();
 	pollfd	pfd;
 	json	mt;
@@ -281,7 +261,6 @@ void	EventManager::Event::addFd(json &input){
 
 	if (s == FULL)
 		return (requeue());
-	//std::cout << "<[START]>\n";
 	pfd.fd = input.at("fd").toLong();
 	pfd.events = POLLIN;
 	if (_type == PIPEIN)
@@ -298,7 +277,6 @@ void	EventManager::Event::addFd(json &input){
 	index = _manager->addNewFd(pfd, mt, s);
 	event = chooseEvent(_type);
 	_manager->addToFreeQueue(Event(_manager, index, event, chooseIoType(event), json()));
-	//std::cout << "<[END]>\n";
 }
 
 void	EventManager::Event::addEvent(iotype type, json input){
@@ -307,7 +285,6 @@ void	EventManager::Event::addEvent(iotype type, json input){
 
 void	EventManager::Event::acceptClient(json &input){
 	(void)input;
-	//std::cout << "called accept Client\n";
 	int			pevent = getRevent();
 	int			fd;
 	sockaddr_in	addr;
@@ -319,7 +296,6 @@ void	EventManager::Event::acceptClient(json &input){
 		return (cout << "full" << endl, requeue());
 	if (!(pevent & POLLIN))
 		return (requeue());
-	//std::cout << "<[START]>\n";
 	len = sizeof(addr);
 	std::memset(&addr, 0, sizeof(addr));
 	fd = accept(getFd(), reinterpret_cast<sockaddr *>(&addr), &len);
@@ -330,7 +306,6 @@ void	EventManager::Event::acceptClient(json &input){
 	getIpPort(addr, data);
 	_manager->createEvent(CLIENT, data);
 	requeue();
-	//std::cout << "<[END]>\n";
 }
 
 bool	EventManager::Event::isOk(size_t index){
@@ -349,35 +324,3 @@ void	EventManager::Event::setCGIEventCounter(){
 void	EventManager::Event::removeCGIEvent(size_t index){
 	_manager->removeCGIEvent(index);
 }
-
-// void	EventManager::Event::sendResponse(json &input){
-// 	(void)input;
-// 	//std::cout << "called send response\n";
-// 	int			pevent = getRevent();
-// 	if (pevent & (POLLERR | POLLHUP))
-// 		return (remove());
-// 	if (!(pevent & POLLOUT))
-// 		return (requeue());
-// 	//std::cout << "<[START]>\n";
-// 	ssize_t	size = send(getFd(), input.at("method").toString().c_str(), input.at("method").toString().size(), MSG_DONTWAIT);
-// 	if (size == -1)
-// 		return (requeue());
-// 	cerr << input << endl;
-// 	setPollEvent(POLLIN);
-// 	nextEvent(READREQUEST, json());
-// 	//std::cout << "<[END]>\n";
-// }
-
-// void	EventManager::Event::pipeRead(json &input){
-// 	(void)input;
-// 	//std::cout << "called read pipe\n";
-// 	//std::cout << "<[START]>\n";
-// 	//std::cout << "<[END]>\n";
-// }
-
-// void	EventManager::Event::pipeWrite(json &input){
-// 	(void)input;
-// 	//std::cout << "called write pipe\n";
-// 	//std::cout << "<[START]>\n";
-// 	//std::cout << "<[END]>\n";
-// }

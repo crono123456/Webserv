@@ -51,12 +51,8 @@ Evariable::Evariable(Response &response)
 	size_t				i = 0;
 	std::stringstream	ss;
 	std::string			key;
-	// size_t				size = response.blue_print.conf.root.size();
 
     mymap["GATEWAY_INTERFACE"] = "CGI/1.1";
-	// mymap["SCRIPT_NAME"] = response.cgiFile.substr(size, response.cgiFile.size() - size);
-	// if (mymap["SCRIPT_NAME"][0] != '/')
-		// mymap["SCRIPT_NAME"].insert(0, "/");
 	mymap["QUERY_STRING"] = response.Query_string;
 	if (response.Path_info.empty())
 		mymap["PATH_INFO"] = "/";

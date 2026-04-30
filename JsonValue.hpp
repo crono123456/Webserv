@@ -48,14 +48,8 @@ class JsonValue
 				~BadCastExeption() throw();
 				const char	*what(void) const throw();
 		};
-		// union __safeAlignementStorage__
-		// {
-		// 	char	buffer[DATA_BUFFER_SIZE];
-		// 	long long	align;
-		// };
 		
 		enum _type	_t;
-		// union __safeAlignementStorage__ _val;
 		long long	_buffer[8];
 		void		destroyResources();
 		void		setupData(const long long data[DATA_BUFFER_SIZE]);

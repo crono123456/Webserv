@@ -29,13 +29,10 @@ EventManager::~EventManager(){
 void	EventManager::check(){
 	int	p;
 	int timeout = MAXTIME * 1000;
-	// if (_fds.empty())
-	// 	return ;
+
 	if (_special_event)
 		timeout = 10;
 	p = poll(_fds.data(), _fds.size(), timeout);
-	//std::cout << "poll special: " << _special_event << std::endl;
-	//std::cout << "poll event: " << p << std::endl;
 	if (p < 0)
 		throw std::runtime_error(strerror(errno));
 }
@@ -88,20 +85,13 @@ void	EventManager::setupServer(){
 
 void	EventManager::startServer()
 {
-	// size_t	i = 0;
 	_running = true;
-	// std::cerr << "["; 
-	// for (size_t i = 0; i < 20; i++)
 	while (_running)
 	{
-		// std::cout << "---------------loop "<< i <<"---------------\n" << std::endl;
 		swapQueue();
 		check();
-		// std::cerr << toJson() << "," << std::flush;
 		runEvents();
-		// i++;
 	}
-	// std::cerr << "]" << std::endl;
 }
 
 void	EventManager::stop(){ _running = false; }
@@ -121,15 +111,12 @@ void	EventManager::runEvents(){
 
 	if (queue.empty())
 		throw std::runtime_error("no events");
-	//std::cout << "events: " << queue.size() << "\n";
 	for(size_t i = 0; i < queue.size(); i++)
 	{
 		Event	&ev = queue[i];
-		//std::cout << "type: " << ev.getEventString() << std::endl;
 		if (ev.timedout())
 		{
 			
-			// cout << "timed out" << endl;
 			ev.mark();
 			ev.remove();
 			continue;
@@ -313,8 +300,7 @@ void	EventManager::add_fname(size_t index, const string& path){
 void	EventManager::pop(size_t index, int fd){
 	vector<JsonValue> &fds = _metadata[index].at("files").toVector();
 	vector<JsonValue>::iterator  pos = std::find(fds.begin(), fds.end(), JsonValue(fd));
-	// if (pos == fds.end())
-	// 	return ;
+
 	fds.erase(pos);
 }
 
