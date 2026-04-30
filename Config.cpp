@@ -173,7 +173,8 @@ void	Config::fillDirective(size_t start, size_t end, string& configFile, string 
 		{
 			Block	hostBlock;
 
-			hostBlock.conf = *this;
+			hostBlock.conf.IP = this->IP;
+			hostBlock.conf.PORT = this->PORT;
 			hostBlock.parseBlock(configFile, start, values, servers);
 			servers.push_back(hostBlock);
 			continue;
