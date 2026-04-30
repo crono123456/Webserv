@@ -1159,7 +1159,9 @@ std::string	Response::getContentType(void)
 {
 	std::map<std::string, std::string> mimeTypes;
 
-	if ((this->type == ISFILE || bodySize) && this->contentType[0] == '\0')
+	if ((this->type == ISFILE || bodySize)
+			&& request.at("method").toString() == "GET"
+			&& this->contentType[0] == '\0')
 	{
 		mimeTypes[".html"] = "text/html";
 		mimeTypes[".htm"]  = "text/html";
