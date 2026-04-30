@@ -211,7 +211,7 @@ The following diagram illustrates the request handling flow of the server, model
 ### Methods:
 When a request is sent to the server, it is handled differently depending on the HTTP method specified in the request line:
 ```http
-Method Path HTTP/version
+Method Path HTTP/version\r\n
 ```
 The server supports the following methods: `GET`, `POST`, and `DELETE`.
 #### GET:
@@ -284,7 +284,7 @@ If a request path matches a defined prefix in a `location` block, the correspond
 
 ---
 
-### Common Gateway Interface
+### CGI (Common Gateway Interface)
 
 CGI is a standardized protocol that enables web servers to execute external scripts or programs.
 
@@ -306,23 +306,6 @@ These are the functionalities we provide:
 * Configurable session creation using the `keyword` directive, based on request parameters
 * Manual session deletion via the `toDelete_session` directive
 * Automatic session expiration after a timeout
-
-`auth` takes absolute paths to protected resources:
-The first path is the login page (used to collect user information and create a `session`).
-The other paths are protected pages. If a user does not have a valid `session`, they will be redirected to the login page.
-
-You must also define the `keyword` directive:
-
-* This specifies which request parameters are used to create the `session`.
-* If not set, all parameters except `password` are used by default.
-
-To manually delete a session, use the `toDelete_session` directive:
-
-* This directive takes an absolute path.
-
-* Accessing this path will delete the current session.
-
-* Sessions are automatically deleted after a defined timeout.
 
 ---
 
