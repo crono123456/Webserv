@@ -334,8 +334,9 @@ int	EventManager::clean_fname(size_t index, const string &path)
 {
 	vector<JsonValue> &fds = _metadata[index].at("file_names").toVector();
 	vector<JsonValue>::iterator  pos = std::find(fds.begin(), fds.end(), JsonValue(path));
-	int rtn = std::remove(pos->toString().c_str());
-	fds.erase(pos);
+	int rtn = std::remove(path.c_str());
+	if (pos != fds.end())
+		fds.erase(pos);
 	return (rtn);
 }
 
