@@ -375,6 +375,8 @@ int	Response::checkForIndexFiles(void)
 			this->path = path;
 			this->bodySize = s.st_size;
 			findExtensions(this->path);
+			if (access(path.c_str(), R_OK))
+				updateStatusCode(403);
 			return (1);
 		}
 		path = this->path;
@@ -1087,7 +1089,11 @@ void	Response::getContentFile(void)
 	{
 		checkfile();
 		if (!env || this->extension[0] == '\0')
+		{
+			if (access(path.c_str(), R_OK))
+				updateStatusCode(403);
 			readStaticFile(this->path);
+		}
 		else
 		{
 			char	*arv[] =
@@ -1095,6 +1101,8 @@ void	Response::getContentFile(void)
 				(char *)this->blue_print.conf.cgi[this->extension].c_str(),
 				(char *)this->cgiFile.c_str(), NULL
 			};
+			if (access(arv[0], X_OK))
+				updateStatusCode(403);
 			this->arv = arv;
 			this->bodySize = 0;
 			executCgi(*this);
@@ -1225,6 +1233,8 @@ void	Response::Delete(void)
 				(char *)this->blue_print.conf.cgi[this->extension].c_str(),
 				(char *)this->cgiFile.c_str(), NULL
 			};
+			if (access(arv[0], X_OK))
+				updateStatusCode(403);
 			this->arv = arv;
 			this->bodySize = 0;
 			executCgi(*this);
@@ -1293,6 +1303,8 @@ void	Response::PostMethod(void)
 				(char *)this->blue_print.conf.cgi[this->extension].c_str(),
 				(char *)this->cgiFile.c_str(), NULL
 			};
+			if (access(arv[0], X_OK))
+				updateStatusCode(403);
 			this->arv = arv;
 			this->bodySize = 0;
 			executCgi(*this);

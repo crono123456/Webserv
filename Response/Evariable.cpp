@@ -58,8 +58,6 @@ Evariable::Evariable(Response &response)
 		mymap["PATH_INFO"] = "/";
 	else
 		mymap["PATH_INFO"] = response.Path_info;
-	if (!mymap["PATH_INFO"][0])
-		mymap["PATH_INFO"] = response.path;
 	mymap["SERVER_NAME"] = "serverName";
 	mymap["SERVER_SOFTWARE"] = "MyServer/0.1";
 	mymap["REDIRECT_STATUS"] = "200";
