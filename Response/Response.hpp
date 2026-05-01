@@ -14,8 +14,6 @@
 # define	NUMBER_LISTING 5
 # define	SESSION_TIMEOUT 30
 
-class cgiprocess;
-
 class Response
 {
 	private:
