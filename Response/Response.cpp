@@ -1654,6 +1654,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	}
 	catch (const std::exception &e)
 	{
+		removeHeaders = false;
 		treatException(e);
 	}
 }
