@@ -102,6 +102,7 @@ static int	checkCgiStatusCode(int statusCode)
 	validStatus.push_back(200);
 	validStatus.push_back(201);
 	validStatus.push_back(204);
+	validStatus.push_back(0);
 	if (std::find(validStatus.begin(), validStatus.end(), statusCode) != validStatus.end())
 		return (0);
 	return (1);
