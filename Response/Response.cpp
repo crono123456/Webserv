@@ -370,13 +370,11 @@ int	Response::checkForIndexFiles(void)
 	while (i < this->blue_print.conf.index.size())
 	{
 		path += this->blue_print.conf.index[i];
-		if (!stat(path.c_str(), &s) && !S_ISDIR(s.st_mode))
+		if (!stat(path.c_str(), &s) && !S_ISDIR(s.st_mode) && access(path.c_str(), R_OK))
 		{
 			this->path = path;
 			this->bodySize = s.st_size;
 			findExtensions(this->path);
-			if (access(path.c_str(), R_OK))
-				updateStatusCode(403);
 			return (1);
 		}
 		path = this->path;
