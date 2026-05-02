@@ -95,6 +95,18 @@ static int	checkStatusCode(int statusCode)
 	return (1);
 }
 
+static int	checkCgiStatusCode(int statusCode)
+{
+	std::vector<int>	validStatus;
+
+	validStatus.push_back(200);
+	validStatus.push_back(201);
+	validStatus.push_back(204);
+	if (std::find(validStatus.begin(), validStatus.end(), statusCode) != validStatus.end())
+		return (0);
+	return (1);
+}
+
 static std::string DecToHex(char c)
 {
     const char *hex = "0123456789ABCDEF";
@@ -640,7 +652,7 @@ void	Response::markAsInvalid(void)
 	contentType.clear();
 	statusText.clear();
 	bodySize = 0;
-	updateStatusCode(502);
+	updateStatusCode(status_code);
 }
 
 void	Response::removeCgiHeaders(void)
@@ -692,10 +704,13 @@ void	Response::removeCgiHeaders(void)
 				if (!contentType[0])
 					break ;
 				removeHeaders = 0;
+				if (checkCgiStatusCode(status_code))
+					markAsInvalid();
 				return ;
 			}
 		}
 	}
+	status_code = 502;
 	markAsInvalid();
 }
 
