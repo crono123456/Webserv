@@ -109,13 +109,14 @@ The following diagram illustrates the request handling flow of the server, model
     Default: ___
     Context: server, host
     ```
-- Host Block: The server supports virtual hosts, which are essentially minimal configuration defined through the `host` block. The correct host is determined using the `Host` header. If none is specified, or if it does not match any configured host, the default server configuration is used.
+- Host Block: it likes a server block but host have a domain_name. The server uses the `Host` header from the request to select the matching host block.
+
     ```
     Syntax: host domain_name { ... }
     Default: ___
     Context: server
     ```
-- Directives: are instructions that tells server what to do, there are many of directives but we used the importants are:
+- Directives: are instructions that tell the server how to handle requests or how to behave. There are many directives, but we focus on the most important ones.
   - listen: defines the IP address and port number for binding socket.
     ```
     Syntax: listen IP:Port | IP | Port
@@ -170,7 +171,7 @@ The following diagram illustrates the request handling flow of the server, model
     Default: 1M
     Context: server, location
     ```
-  - index: directive defines the files used as a default response when a directory is requested.
+  - index: defines the files used as a default response when a directory is requested.
     ```
     Syntax: index file ...
     Default: ___
@@ -195,6 +196,7 @@ The following diagram illustrates the request handling flow of the server, model
     Context: server, location
     ```
   - keyword: This specifies which request parameters are used to create the `session`. If not set, all parameters except `password` are used by default.
+
     ```
     Syntax: keyword username, nickname, ...
     Default: all excipt password
