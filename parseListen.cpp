@@ -57,7 +57,7 @@ void	partIP(string str, vector<int>& IP, vector<int>& PORT, int p)
 	memset(&nbr, atoi(strIP[1].c_str()), 3);
 	memset(&nbr, atoi(strIP[2].c_str()), 2);
 	memset(&nbr, atoi(strIP[3].c_str()), 1);
-	IP.push_back(htons(nbr));
+	IP.push_back(htonl(nbr));
 	if (p)
 	{
 		if (!strIsDigit(listen[1]))
