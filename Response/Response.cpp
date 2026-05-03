@@ -654,9 +654,11 @@ void	Response::removeCgiHeaders(void)
 	int			check = 0;
 	int			checkBodySize = 0;
 
-	end = buffer.find("\r\n");
+	end = buffer.find("\r\n\r\n");
+	if (end != (long)std::string::npos)
+		end = buffer.find("\r\n");
 	str = buffer.substr(0, end);
-	if (end != (long)std::string::npos && bodySize <= MAX_CGI_OUTPUT_SIZE)
+	if (end != (long)std::string::npos)
 	{
 		while (1)
 		{
@@ -689,7 +691,10 @@ void	Response::removeCgiHeaders(void)
 			if (end == (long)std::string::npos && !contentType[0])
 				break ;
 			else if (end == (long)std::string::npos)
+			{
+
 				return ;
+			}
 			str = buffer.substr(oend, end - oend);
 			if (end == oend)
 			{
