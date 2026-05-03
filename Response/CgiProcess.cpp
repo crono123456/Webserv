@@ -146,9 +146,9 @@ void	readingFromBufferFile(Response &response, char *buff, ssize_t &n)
 	if (!n)
 	{
 		str = response.request.at("reqBody").toJson().at("nameFile").toString() + ".Buff";
-		stat(str.c_str(), &ss);
+		int returnValue = stat(str.c_str(), &ss);
 		response.normalSize = ss.st_size;
-		if (!response.normalSize)
+		if (!response.normalSize || returnValue == -1)
 		{
 			response.status_code = 502;
 			response.icanRead = false;
@@ -252,7 +252,8 @@ void writToCGI(Response &response)
 
 	if (response.arryFilesO["requestBodyFD"] < 0)
 	{
-		stat(response.request.at("reqBody").toJson().at("nameFile").toString().c_str(), &ss);
+		if (stat(response.request.at("reqBody").toJson().at("nameFile").toString().c_str(), &ss))
+			throwProgramError(response);
 		response.arryFilesO["requestBodyFD"] = response.event.create(response.request.at("reqBody").toJson().at("nameFile").toString(), O_RDONLY | O_CREAT, 0644);
 		if (response.arryFilesO["requestBodyFD"] < 0)
 			throwProgramError(response);

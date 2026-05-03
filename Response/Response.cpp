@@ -531,7 +531,11 @@ void	Response::listDir(void)
 			event.closedir();
 			trackedFiles();
 			struct stat	s;
-			stat(this->BufferListingDName.c_str(), &s);
+			if (stat(this->BufferListingDName.c_str(), &s))
+			{
+				trackedFiles();
+				updateStatusCode(500);
+			}
 			this->bodySize = s.st_size;
 		}
 		readStaticFile(this->BufferListingDName);
@@ -817,7 +821,8 @@ int	Response::readStaticFileForSession(std::string FileName)
 	
 	if (this->arryFilesO[FileName.c_str()] < 0)
 	{
-		stat(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), &ss);
+		if (stat(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), &ss))
+			updateStatusCode(500);
 		bodySize = ss.st_size;
 		this->arryFilesO[FileName.c_str()] = event.create(this->request.at("reqBody").toJson().at("nameFile").toString().c_str(), O_RDONLY, 0644);
 		if (this->arryFilesO[FileName.c_str()] < 0)
