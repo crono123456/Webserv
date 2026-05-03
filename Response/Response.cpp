@@ -692,7 +692,7 @@ void	Response::removeCgiHeaders(void)
 				break ;
 			else if (end == (long)std::string::npos)
 			{
-
+				removeHeaders = 0;
 				return ;
 			}
 			str = buffer.substr(oend, end - oend);
