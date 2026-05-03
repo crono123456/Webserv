@@ -52,7 +52,7 @@ int	createSocket(int ip, int port, json &data){
 	sockdata.sin_port = port;
 	if (bind(sock, (sockaddr *)&sockdata, sizeof(sockdata)) == -1)
 		return (close(sock), -1);
-	if (listen(sock, 200) == -1)
+	if (listen(sock, MAXPOLLFD) == -1)
 		return (close(sock), -1);
 	data["fd"] = sock;
 	getIpPort(sockdata, data);
