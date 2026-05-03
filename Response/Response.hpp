@@ -10,7 +10,6 @@
 # define	ISDIRE			1
 # define	ISFILE			2
 # define	BUFFER_SIZE		8000
-# define	MAX_CGI_OUTPUT_SIZE		8000
 # define	NUMBER_LISTING 5
 # define	SESSION_TIMEOUT 30
 
