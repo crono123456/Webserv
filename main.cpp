@@ -18,12 +18,10 @@ void checkConfigFile(WebServer &web, string av)
 		throw runtime_error("[" + av + "] Is Directory");
 	}
 	else if (!readFile.is_open())
-	{
-		close(fd);
 		throw runtime_error("[" + av + "] not found");
-	}
-	close(fd);
 	getline(readFile, configFile, '\0');
+	if (readFile.fail())
+		throw runtime_error("can not read file");
 	readFile.close();
 	web.parseConfigFile(configFile);
 }

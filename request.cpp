@@ -104,7 +104,14 @@ int parseBody_TransferEnconding(json& obj, EventManager::Event& e)
 			body.erase("fd");
 			return 1;
 		}
-		write(fd, data.c_str(), hexNbr);
+		if (write(fd, data.c_str(), hexNbr) == -1)
+		{
+			e.close(fd);
+			buff.clear();
+			body.erase("fd");
+			obj["status"] = 500;
+			return 1;
+		}
 		start = dataEnd + 2;
 		hexEnd = buff.find("\r\n", start);
 		if (hexEnd != string::npos)
@@ -131,13 +138,21 @@ int	parseBody_ContentLength(json& obj, EventManager::Event& e)
 	}
 	if (buff.length() + size >= (size_t)cLength) //@ Complete Body
 	{
-		write(fd, buff.c_str(), cLength - size);
+		if (write(fd, buff.c_str(), cLength - size) == -1)
+			obj["status"] = 500;
 		e.close(fd);
 		body.erase("fd");
 		buff.clear();
 		return 1;
 	}
-	write(fd, buff.c_str(), buff.length());
+	if (write(fd, buff.c_str(), buff.length()) == -1)
+	{
+		e.close(fd);
+		body.erase("fd");
+		buff.clear();
+		obj["status"] = 500;
+		return 1;
+	}
 	size += buff.length();
 	buff.clear();
 	return 0;
@@ -291,7 +306,7 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	if (f == string::npos)
 		return 0;
 	reqLine = buff.substr(0, f);
-	if (reqLine.size() > MAXLINE)
+	if (reqLine.size() > MAXLINE || std::count(reqLine.begin(), reqLine.end(), ' ') != 2)
 		return (obj["status"] = 400, 1);
 	splitStr(reqLine, words);
 	if (words.size() != 3 || !isupper(reqLine[0]) || !isdigit(reqLine[reqLine.length() - 1])
@@ -317,7 +332,7 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 void	EventManager::Event::readRequest(json &obj){
 	ssize_t	numBytes;
 	int		pevent = getRevent();
-	char	buff[8000];
+	char	buff[MAXBUFF];
 	int		(*arrFunc[])(json&, Event&) = {&parseRequestLine, &parseHeaders, &parseBody_ContentLength, &parseBody_TransferEnconding};
 
 	if (pevent & (POLLERR | POLLHUP))
@@ -334,7 +349,7 @@ void	EventManager::Event::readRequest(json &obj){
 		obj["status"] = 200;
 		obj["parse"] = 0;
 	}
-	numBytes = recv(getFd(), buff, 8000, MSG_DONTWAIT);
+	numBytes = recv(getFd(), buff, MAXBUFF, MSG_DONTWAIT);
 	if (numBytes <= 0)
 		return (remove());
 	obj.at("reqMssg").toString().append(buff, numBytes);
