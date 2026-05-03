@@ -109,6 +109,7 @@ void	checkStatusCode(Response &response)
 	{
 		response.icanRead = false;
 		response.removeHeaders = false;
+		response.timeOut= true;
 		response.emptyLine = "\r\n";
 		response.request["Object"] = response.toJson();
 		response.event.remove();

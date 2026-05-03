@@ -95,21 +95,6 @@ static int	checkStatusCode(int statusCode)
 	return (1);
 }
 
-static int	checkCgiStatusCode(int statusCode)
-{
-	std::vector<int>	validStatus;
-
-	validStatus.push_back(200);
-	validStatus.push_back(201);
-	validStatus.push_back(204);
-	validStatus.push_back(301);
-	validStatus.push_back(302);
-	validStatus.push_back(0);
-	if (std::find(validStatus.begin(), validStatus.end(), statusCode) != validStatus.end())
-		return (0);
-	return (1);
-}
-
 static std::string DecToHex(char c)
 {
     const char *hex = "0123456789ABCDEF";
@@ -246,6 +231,7 @@ json	Response::toJson(void)
 	Data["icanRead"] = icanRead;
 	Data["statusText"] = statusText;
 	Data["Cookie"] = Cookie;
+	Data["timeOut"] = timeOut;
 	Data["location"] = location;
 	Data["filesToCloseJ"] = filesToCloseJ;
 	Data["haveHeaderFormat"] = haveHeaderFormat;
@@ -286,6 +272,7 @@ void	Response::toValue(json &Data)
 	contentType = Data.at("contentType").toString();
 	bodySize = Data.at("bodySize").toULong();
 	normalSize = Data.at("normalSize").toULong();
+	timeOut = Data.at("timeOut").toBool();
 	icanRead = Data.at("icanRead").toBool();
 	statusText = Data.at("statusText").toString();
 	Cookie = Data.at("Cookie").toString();
@@ -611,6 +598,7 @@ void	Response::setResponseMembers(void)
 	this->bodySize = 0;
 	this->normalSize = 0;
 	this->bytesSent = 0;
+	this->timeOut = false;
 	this->icanRead = false;
 	this->emptyLine = "\r\n";
 	this->haveHeaderFormat = true;
@@ -661,19 +649,18 @@ void	Response::markAsInvalid(void)
 void	Response::removeCgiHeaders(void)
 {
 	std::string str;
-	size_t		end = 0;
-	size_t		oend = 0;
+	long		end = 0;
+	long		oend = 0;
 	int			check = 0;
-	size_t		i;
 	int			checkBodySize = 0;
 
 	end = buffer.find("\r\n");
 	str = buffer.substr(0, end);
-	if (end != std::string::npos || bodySize <= MAX_CGI_OUTPUT_SIZE)
+	if (end != (long)std::string::npos && bodySize <= MAX_CGI_OUTPUT_SIZE)
 	{
 		while (1)
 		{
-			i = 0;
+			size_t i = 0;
 			while (i < str.size() && str[i] != '\r')
 			{
 				if (str[i] == '\0' || str[i] == '\n')
@@ -699,6 +686,10 @@ void	Response::removeCgiHeaders(void)
 			if (!checkBodySize)
 				bodySize -= str.size() + 2;
 			end = buffer.find("\r\n", end + 2);
+			if (end == (long)std::string::npos && !contentType[0])
+				break ;
+			else if (end == (long)std::string::npos)
+				return ;
 			str = buffer.substr(oend, end - oend);
 			if (end == oend)
 			{
@@ -707,8 +698,6 @@ void	Response::removeCgiHeaders(void)
 				if (!contentType[0])
 					break ;
 				removeHeaders = 0;
-				if (checkCgiStatusCode(status_code))
-					markAsInvalid();
 				return ;
 			}
 		}
@@ -1648,7 +1637,7 @@ Response::Response(json &req, Block blue_print, std::map<std::string, json>	&ses
 	{
 		setResponseMembers();
 		fillOtherHeaders();
-		if (checkStatusCode(status_code))
+		if (checkStatusCode(status_code) && timeOut)
 			updateStatusCode(status_code);
 		if (icanRead)
 		{

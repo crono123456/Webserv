@@ -33,6 +33,7 @@ class Response
 		bool						haveHeaderFormat;
 		bool						sendStatus;
 		bool						removeHeaders;
+		bool						timeOut;
 		bool						icanRead;
 		bool						icanReadListing;
 		std::map<std::string, json>	&sessions;
