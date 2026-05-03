@@ -123,7 +123,7 @@ The following diagram illustrates the request handling flow of the server, model
     Default: 8000
     Context: server
     ```
-  - cgi: defines to execute external programs.
+  - cgi: Allows executing CGI scripts based on their file extension and associated executable.
     ```
     Syntax: cgi extention executable
     Default: ___
