@@ -1,10 +1,7 @@
 #ifndef __BLUE_PRINT_HPP__
 #define __BLUE_PRINT_HPP__
 
-#include <sys/socket.h>
 #include <netinet/in.h>
-#include <unistd.h>
-#include <stdlib.h>
 #include <fcntl.h>
 #include "Json.hpp"
 

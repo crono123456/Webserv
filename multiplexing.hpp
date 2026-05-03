@@ -2,12 +2,8 @@
 #define __MULTIPLEXING_HPP__
 
 #include <poll.h>
-#include <sys/socket.h>
 #include <arpa/inet.h>
-#include <unistd.h>
 #include <ctime>
-#include <algorithm>
-#include <signal.h>
 #include <wait.h>
 #include <dirent.h>
 #include "blue_prints.hpp"
