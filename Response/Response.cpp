@@ -95,7 +95,7 @@ static int	checkStatusCode(int statusCode)
 	return (1);
 }
 
-static std::string DecToHex(char c)
+static std::string DecToHex(unsigned char c)
 {
     const char *hex = "0123456789ABCDEF";
     std::string res;
@@ -103,7 +103,7 @@ static std::string DecToHex(char c)
     res += '%';
     res += hex[c / 16];
     res += hex[c % 16];
-
+	cout << hex [c / 16] << endl;
     return (res);
 }
 
