@@ -312,6 +312,13 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	if (words.size() != 3 || !isupper(reqLine[0]) || !isdigit(reqLine[reqLine.length() - 1])
 		|| reqLine.find('\r') != string::npos || reqLine.find('\n') != string::npos)
 		return (obj["status"] = 400, 1);
+	size_t i = 0;
+	while (i < reqLine.length())
+	{
+		if (reqLine[i] == ' ' && (isspace(reqLine[i - 1]) || isspace(reqLine[i + 1])))
+			return (obj["status"] = 400, 1);
+		i++;
+	}
 	if (words[0] != "DELETE" && words[0] != "POST" && words[0] != "GET")
 		return (obj["status"] = 405, 1);
 	if (words[2] != "HTTP/1.1" && words[2] != "HTTP/1.0")
