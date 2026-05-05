@@ -103,7 +103,6 @@ static std::string DecToHex(unsigned char c)
     res += '%';
     res += hex[c / 16];
     res += hex[c % 16];
-	cout << hex [c / 16] << endl;
     return (res);
 }
 
