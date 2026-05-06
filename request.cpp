@@ -192,9 +192,11 @@ int	getKeyValue(json& headers, json& obj, size_t& end, string& line)
 	value = line.substr(dPoint + 1, end - dPoint + 1);
 	skipWhiteSpaces(value);
 	//^	check limits of header
-	if (key.length() + value.length() > MAXLINE || num_headers > MAXHEADERS
-		|| value.find('\r') != string::npos || value.find('\n') != string::npos || value.find('\0') != string::npos)
+	if (num_headers > MAXHEADERS)
 		return (obj["status"] = 400, 0);
+	//if (key.length() + value.length() > MAXLINE || num_headers > MAXHEADERS
+	//	|| value.find('\r') != string::npos || value.find('\n') != string::npos || value.find('\0') != string::npos)
+	//	return (obj["status"] = 400, 0);
 	strtoLower(key);
 	if ((key == "host" || key == "transfer-encoding") && httpV == "HTTP/1.0")
 		return (obj["status"] = 400, 0);
@@ -222,6 +224,8 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 	while (end != string::npos)
 	{
 		line = buff.substr(start, end - start);
+		if (line.length() > MAXLINE || !strIsPrint(line))
+			return (obj["status"] = 400, 1);
 		if (line.empty()) //@ Complete Headers
 		{
 			headers.erase("num_headers");
@@ -274,7 +278,7 @@ int	parseHeaders(json& obj, EventManager::Event& e)
 	return 0;
 }
 
-void	percentEncoding(string& path)
+int	percentEncoding(string& path)
 {
 	size_t	f = path.find('%');
 	size_t	a = path.find('+');
@@ -287,13 +291,17 @@ void	percentEncoding(string& path)
 	}
 	while (f != string::npos)
 	{
-		size_t nbr = 0;
+		size_t	nbr = 0;
+		string	str = path.substr(f + 1, 2);
 
-		if (HexToDec(nbr, path.substr(f + 1, 2)) && f + 1 < path.length())
+		if (str.length() == 2 && HexToDec(nbr, str) && f + 1 < path.length())
 			path.replace(f, 3, 1, nbr);
+		else if (!nbr)
+			return 0;
 		pos = f + 1;
 		f = path.find('%', pos);
 	}
+	return 1;
 }
 
 int	parseRequestLine(json &obj, EventManager::Event& e)
@@ -309,8 +317,7 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	if (reqLine.size() > MAXLINE || std::count(reqLine.begin(), reqLine.end(), ' ') != 2)
 		return (obj["status"] = 400, 1);
 	splitStr(reqLine, words);
-	if (words.size() != 3 || !isupper(reqLine[0]) || !isdigit(reqLine[reqLine.length() - 1])
-		|| reqLine.find('\r') != string::npos || reqLine.find('\n') != string::npos)
+	if (words.size() != 3 || !isupper(reqLine[0]) || !isdigit(reqLine[reqLine.length() - 1]) || !strIsPrint(reqLine))
 		return (obj["status"] = 400, 1);
 	size_t i = 0;
 	while (i < reqLine.length())
@@ -324,7 +331,8 @@ int	parseRequestLine(json &obj, EventManager::Event& e)
 	if (words[2] != "HTTP/1.1" && words[2] != "HTTP/1.0")
 		return (obj["status"] = 400, 1);
 	obj["method"] = words[0];
-	percentEncoding(words[1]);
+	if (!percentEncoding(words[1]))
+		return (obj["status"] = 400, 1);
 	if (words[1][0] != '/')
 		return (obj["status"] = 400, 1);
 	obj["path"] = removeExtraS(words[1]);

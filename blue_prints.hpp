@@ -90,6 +90,7 @@ void	checkSimilarity(string& key, map<string, string>& m);
 void	skipWhiteSpaces(string& str);
 void	splitWithSep(string str, vector<string>& values, string seperator);
 void	splitStr(string str, vector<string>& values);
+bool	strIsPrint(string& str);
 bool	strIsDigit(string& str);
 bool	strIsSpace(string& str);
 void	strToUpper(string& str);

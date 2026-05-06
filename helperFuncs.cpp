@@ -1,5 +1,17 @@
 #include "blue_prints.hpp"
 
+bool	strIsPrint(string& str)
+{
+	size_t	i = 0;
+	while (i < str.length())
+	{
+		if (!isprint(str[i]))
+			return false;
+		i++;
+	}
+	return true;
+}
+
 void	strToUpper(string& str)
 {
 	size_t i = 0;
