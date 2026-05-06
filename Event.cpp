@@ -293,7 +293,7 @@ void	EventManager::Event::acceptClient(json &input){
 	if (pevent & (POLLERR | POLLHUP))
 		return (remove());
 	if (_manager->isfree() == FULL)
-		return (cout << "full" << endl, requeue());
+		return (requeue());
 	if (!(pevent & POLLIN))
 		return (requeue());
 	len = sizeof(addr);
