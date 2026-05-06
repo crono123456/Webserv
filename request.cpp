@@ -296,7 +296,7 @@ int	percentEncoding(string& path)
 
 		if (str.length() == 2 && HexToDec(nbr, str) && f + 1 < path.length())
 			path.replace(f, 3, 1, nbr);
-		else if (!nbr)
+		if (!nbr)
 			return 0;
 		pos = f + 1;
 		f = path.find('%', pos);
