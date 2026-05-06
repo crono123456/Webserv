@@ -928,8 +928,6 @@ void	Response::parsPath(void)
         	index = this->path.size();
         str = this->path.substr(0, index);
     }
-	std::cerr << path.size() << std::endl;
-	std::cerr << size << std::endl;
 	if (index != std::string::npos)
 		searchForAnyQuary(size, str.size());
 	findExtensions(str);
