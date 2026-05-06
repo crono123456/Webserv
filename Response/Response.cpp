@@ -457,7 +457,7 @@ void	Response::generateSecondPartFromListingD(void)
 			checkNewurl(this->request.at("path").toString(), generateHref(smydir->d_name)));
 		this->buffer.append(
 			"\" style=\"text-decoration:none;color:#0066cc;\">");
-		this->buffer.append(smydir->d_name);
+		this->buffer.append(string("{") + smydir->d_name + "}");
 		this->buffer.append(
 			"</a>\n"
 			"            </td>\n"
